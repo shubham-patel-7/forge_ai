@@ -1,0 +1,120 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+
+import { ApiError, NetworkError } from '@/api/client';
+import { api, forge, onSessionEnded, type Preferences, type Profile } from '@/api/forge';
+
+/**
+ * Where the person is in the app:
+ *   loading      checking the stored session
+ *   signedOut    no session
+ *   onboarding   signed in, profile not completed yet
+ *   ready        signed in with a profile
+ *   unreachable  a session exists but the server cannot be reached; nothing is assumed
+ */
+export type Phase = 'loading' | 'signedOut' | 'onboarding' | 'ready' | 'unreachable';
+
+interface SessionValue {
+  phase: Phase;
+  profile: Profile | null;
+  preferences: Preferences | null;
+  /** What registration stored, available while onboarding is unfinished. */
+  registered: Registered | null;
+  /** Re-read the session from the server (after sign-in, onboarding or a profile edit). */
+  reload: () => Promise<void>;
+  setPreferences: (next: Preferences) => void;
+  signOut: () => Promise<void>;
+}
+
+export interface Registered {
+  date_of_birth: string;
+  timezone: string;
+}
+
+const SessionContext = createContext<SessionValue | null>(null);
+
+export function SessionProvider({ children }: { children: ReactNode }) {
+  const [phase, setPhase] = useState<Phase>('loading');
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [preferences, setPreferences] = useState<Preferences | null>(null);
+  const [registered, setRegistered] = useState<Registered | null>(null);
+
+  const reload = useCallback(async () => {
+    if (!(await api.hasSession())) {
+      setProfile(null);
+      setPreferences(null);
+      setPhase('signedOut');
+      return;
+    }
+    try {
+      const prefs = await forge.preferences();
+      setPreferences(prefs);
+      try {
+        setProfile(await forge.profile());
+        setPhase('ready');
+      } catch (error) {
+        if (error instanceof ApiError && error.code === 'profile_not_found') {
+          setRegistered(error.details as Registered);
+          setProfile(null);
+          setPhase('onboarding');
+          return;
+        }
+        throw error;
+      }
+    } catch (error) {
+      if (error instanceof NetworkError) setPhase('unreachable');
+      else if (error instanceof ApiError && error.status === 401) setPhase('signedOut');
+      else setPhase('unreachable');
+    }
+  }, []);
+
+  useEffect(() => {
+    onSessionEnded(() => {
+      setProfile(null);
+      setPreferences(null);
+      setPhase('signedOut');
+    });
+    let active = true;
+    void (async () => {
+      if (active) await reload();
+    })();
+    return () => {
+      active = false;
+    };
+  }, [reload]);
+
+  const signOut = useCallback(async () => {
+    try {
+      await forge.logout();
+    } catch {
+      // The local session is cleared either way; the server copy expires on its own.
+    }
+    setProfile(null);
+    setPreferences(null);
+    setPhase('signedOut');
+  }, []);
+
+  const value = useMemo(
+    () => ({ phase, profile, preferences, registered, reload, setPreferences, signOut }),
+    [phase, profile, preferences, registered, reload, signOut],
+  );
+  return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
+}
+
+export function useSession(): SessionValue {
+  const value = useContext(SessionContext);
+  if (!value) throw new Error('useSession must be used inside SessionProvider');
+  return value;
+}
+
+/** A message a person can act on, whatever went wrong. */
+export function describeError(error: unknown): string {
+  if (error instanceof NetworkError) {
+    return 'Can’t reach the server. Check your connection and try again.';
+  }
+  if (error instanceof ApiError) {
+    if (error.code === 'validation_error') return 'Please check what you entered and try again.';
+    if (error.code === 'rate_limited') return 'Too many attempts. Please wait a few minutes and try again.';
+    return error.message;
+  }
+  return 'Something went wrong. Please try again.';
+}

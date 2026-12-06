@@ -1,0 +1,241 @@
+# FORGE AI — API specification
+
+Status: **approved at the end of M0; M1 routes are live.** Changes made in M1 are listed at the end.
+
+The machine-readable contract is [`openapi.json`](openapi.json), generated from the FastAPI app by `make openapi`. This page is the human summary. A test fails if the committed `openapi.json` differs from the app, and CI fails if the generated TypeScript client differs from `openapi.json`.
+
+> **Unverified against the product spec.** Spec §20 (endpoint list) was not available. The endpoints the build plan names are all present and are asserted by `tests/unit/test_contract.py`. The rest are the additions the build plan asks for in §1 #11, plus what the ERD needs. Compare with spec §20 before approving.
+
+## Conventions
+
+| Topic | Rule |
+|---|---|
+| Base path | `/api/v1`. Only `/health` sits outside it. |
+| Auth | `Authorization: Bearer <access token>`. Short-lived JWT plus a rotating, single-use refresh token. Reusing a refresh token revokes its whole family. |
+| Public routes | `/health`, `/auth/register`, `/auth/login`, `/auth/refresh`, `/data-sources`. Every other route answers `401` without a token (tested for all of them). |
+| Ownership | A resource owned by another user answers `404`, the same as a missing one. |
+| Errors | `{"error": {"code", "message", "details", "request_id"}}` for every non-2xx response. `403` not allowed (for example under 18), `409` conflicts with current state, `422` validation or a safety rule, `429` too many attempts (`details.retry_after_s`). |
+| Request ID | `X-Request-ID` is echoed, or generated when absent. |
+| Units | Metric only (`_kg`, `_cm`, `_m`, `_s`, `_kcal`, `_g`). Clients convert for display. |
+| Dates | Daily logs use `local_date` plus an IANA `timezone`. Instants are ISO 8601 with offset. |
+| Pagination | Cursor based: `?cursor=&limit=` returns `{"items": [...], "next_cursor": ...}`. |
+| Idempotency | Offline-writable resources take a client-generated `id` and a `client_op_id`. A repeat returns the first result. Other retryable writes take an `Idempotency-Key` header. |
+| Labelled values | Calculated numbers are `{value, unit, source, formula_name, formula_version, caveat}` with `source` one of `measured`, `calculated`, `estimated`, `user_entered`. |
+| Safety rails | When a rail changes a result the response carries `rail_notices` so the user is told. |
+| Not built yet | A declared route that is not implemented answers `501` with `{"details": {"milestone": "M3"}}`. |
+| Coach off | Coach routes answer `503` when the feature flag or circuit breaker is off. Nothing else depends on them. |
+
+## Endpoints (109 operations)
+
+### Meta and sync
+
+| Method | Path | Purpose | Auth | Built in |
+|---|---|---|---|---|
+| GET | `/api/v1/data-sources` | Licences and attribution | public | M2 (live) |
+| GET | `/api/v1/sync/changes` | Pull changes made on other devices | token | M3 |
+| GET | `/health` | Liveness | public | M0 (live) |
+
+### Accounts, consent, export
+
+| Method | Path | Purpose | Auth | Built in |
+|---|---|---|---|---|
+| POST | `/api/v1/auth/login` | Exchange credentials for tokens | public | M1 (live) |
+| POST | `/api/v1/auth/logout` | Revoke the current token family | token | M1 (live) |
+| POST | `/api/v1/auth/refresh` | Rotate the refresh token | public | M1 (live) |
+| POST | `/api/v1/auth/register` | Create an account | public | M1 (live) |
+| DELETE | `/api/v1/users/me` | Delete the account | token | M1 (live) |
+| GET | `/api/v1/users/me` | Current account | token | M1 (live) |
+| PATCH | `/api/v1/users/me` | Change email or password | token | M1 (live) |
+| GET | `/api/v1/users/me/consents` | Current consent state | token | M1 (live) |
+| POST | `/api/v1/users/me/consents` | Record consent | token | M1 (live) |
+| POST | `/api/v1/users/me/export` | Start an export | token | M1 (live) |
+| GET | `/api/v1/users/me/export/{job_id}` | Export job status | token | M1 (live) |
+| GET | `/api/v1/users/me/preferences` | Display preferences | token | M1 (live) |
+| PUT | `/api/v1/users/me/preferences` | Replace preferences | token | M1 (live) |
+
+### Profile, screening, assessment
+
+| Method | Path | Purpose | Auth | Built in |
+|---|---|---|---|---|
+| GET | `/api/v1/profile` | Onboarding profile | token | M1 (live) |
+| PUT | `/api/v1/profile` | Create or replace the profile | token | M1 (live) |
+| GET | `/api/v1/profile/assessment` | BMI, BMR, TDEE and body composition | token | M1 (live) |
+| GET | `/api/v1/profile/limitations` | Injury and joint limitations | token | M1 (live) |
+| PUT | `/api/v1/profile/limitations` | Replace limitations | token | M1 (live) |
+| GET | `/api/v1/profile/measurements` | Body measurements | token | M1 (live) |
+| PUT | `/api/v1/profile/measurements` | Upsert a measurement for a day | token | M1 (live) |
+| GET | `/api/v1/profile/screening` | Current screening flags | token | M1 (live) |
+| POST | `/api/v1/profile/screening` | Safety screen | token | M1 (live) |
+| POST | `/api/v1/profile/screening/clearance` | Confirm a doctor has cleared the user | token | M1 (live) |
+
+### Exercises and alternatives
+
+| Method | Path | Purpose | Auth | Built in |
+|---|---|---|---|---|
+| GET | `/api/v1/exercises` | Search and filter exercises | token | M2 (live) |
+| POST | `/api/v1/exercises` | Create a custom exercise | token | M2 (live) |
+| POST | `/api/v1/exercises/alternatives` | 3-5 alternatives with fidelity labels, or an honest 'no comparable option' | token | M4 |
+| DELETE | `/api/v1/exercises/{exercise_id}` | Soft-delete a custom exercise | token | M2 (live) |
+| GET | `/api/v1/exercises/{exercise_id}` | Exercise detail | token | M2 (live) |
+| PATCH | `/api/v1/exercises/{exercise_id}` | Edit a custom exercise | token | M2 (live) |
+| DELETE | `/api/v1/exercises/{exercise_id}/favourite` | Clear favourite or dislike | token | M2 (live) |
+| PUT | `/api/v1/exercises/{exercise_id}/favourite` | Mark favourite or dislike | token | M2 (live) |
+
+### Equipment
+
+| Method | Path | Purpose | Auth | Built in |
+|---|---|---|---|---|
+| GET | `/api/v1/equipment` | Equipment master list | token | M2 (live) |
+| PUT | `/api/v1/equipment/overrides` | Not accessible today | token | M4 |
+| GET | `/api/v1/equipment/profile` | My equipment | token | M2 (live) |
+| PUT | `/api/v1/equipment/profile` | Replace my equipment | token | M2 (live) |
+
+### Programmes
+
+| Method | Path | Purpose | Auth | Built in |
+|---|---|---|---|---|
+| GET | `/api/v1/programs` | My programmes | token | M2 (live) |
+| POST | `/api/v1/programs` | Create a programme | token | M2 (live) |
+| POST | `/api/v1/programs/generate` | Rule-based plan | token | M2 (live) |
+| GET | `/api/v1/programs/library` | Curated block programmes | token | M2 (live) |
+| POST | `/api/v1/programs/library/{program_id}/start` | Start a library programme, resolved to my equipment and limitations | token | M2 (live) |
+| DELETE | `/api/v1/programs/{program_id}` | Archive (history is kept) | token | M2 (live) |
+| GET | `/api/v1/programs/{program_id}` | Programme with its current version | token | M2 (live) |
+| PATCH | `/api/v1/programs/{program_id}` | Edit: creates a new version | token | M2 (live) |
+| POST | `/api/v1/programs/{program_id}/activate` | Make this the active plan | token | M2 (live) |
+| GET | `/api/v1/programs/{program_id}/versions` | Version history | token | M2 (live) |
+| GET | `/api/v1/programs/{program_id}/versions/{version_id}` | One version | token | M2 (live) |
+
+### Workouts and sync
+
+| Method | Path | Purpose | Auth | Built in |
+|---|---|---|---|---|
+| GET | `/api/v1/workouts/active` | The one active session, if any | token | M3 |
+| GET | `/api/v1/workouts/history` | Past sessions, newest first | token | M3 |
+| POST | `/api/v1/workouts/sets` | Apply an ordered batch of idempotent operations from the client outbox | token | M3 |
+| POST | `/api/v1/workouts/start` | Start a session and snapshot the prescription | token | M3 |
+| GET | `/api/v1/workouts/today` | Today's planned day, rest and play included | token | M2 (live) |
+| GET | `/api/v1/workouts/{session_id}` | One session as it was performed | token | M3 |
+| POST | `/api/v1/workouts/{session_id}/complete` | Finish a session | token | M3 |
+
+### Progression and analytics
+
+| Method | Path | Purpose | Auth | Built in |
+|---|---|---|---|---|
+| GET | `/api/v1/analytics/consistency` | Training consistency | token | M5 |
+| GET | `/api/v1/analytics/strength` | Strength trend | token | M5 |
+| GET | `/api/v1/analytics/volume` | Weekly volume per muscle | token | M5 |
+| GET | `/api/v1/progression/history` | Past recommendations | token | M5 |
+| GET | `/api/v1/progression/recommendations` | Next-session recommendation per exercise, with reason and evidence | token | M5 |
+| GET | `/api/v1/progression/records` | Personal records | token | M5 |
+
+### Nutrition, weight, maintenance, food log, diet plans
+
+| Method | Path | Purpose | Auth | Built in |
+|---|---|---|---|---|
+| POST | `/api/v1/nutrition/calculate` | Calorie and macro calculator | token | M6 |
+| PUT | `/api/v1/nutrition/days/{local_date}` | Mark a day as completely logged | token | M7 |
+| GET | `/api/v1/nutrition/diet-plans/current` | Active meal plan | token | M7 |
+| POST | `/api/v1/nutrition/diet-plans/generate` | Generate a weekly plan | token | M7 |
+| POST | `/api/v1/nutrition/diet-plans/{plan_id}/activate` | Accept a plan | token | M7 |
+| GET | `/api/v1/nutrition/diet-plans/{plan_id}/shopping-list` | Derived shopping list | token | M7 |
+| GET | `/api/v1/nutrition/food-log` | A day's food log with totals | token | M7 |
+| POST | `/api/v1/nutrition/food-log` | Log a food (idempotent) | token | M7 |
+| DELETE | `/api/v1/nutrition/food-log/{entry_id}` | Delete a log entry | token | M7 |
+| PATCH | `/api/v1/nutrition/food-log/{entry_id}` | Edit a log entry | token | M7 |
+| POST | `/api/v1/nutrition/goals` | Set a goal (rails enforced) | token | M6 |
+| GET | `/api/v1/nutrition/goals/current` | Active goal and targets | token | M6 |
+| GET | `/api/v1/nutrition/habits` | Step and sleep targets | token | M6 |
+| PUT | `/api/v1/nutrition/habits/log` | Log steps or sleep for a day | token | M6 |
+| GET | `/api/v1/nutrition/macros` | Targets for a day, by day type | token | M6 |
+| GET | `/api/v1/nutrition/maintenance` | Adaptive maintenance estimate | token | M6 |
+| POST | `/api/v1/nutrition/maintenance/{estimate_id}/decision` | Approve or ignore a proposed adjustment | token | M6 |
+| GET | `/api/v1/nutrition/summary` | Intake and adherence over a range | token | M7 |
+| GET | `/api/v1/nutrition/weight-log` | Weigh-ins with trend weight | token | M1 (live) |
+| POST | `/api/v1/nutrition/weight-log` | Upsert a weigh-in | token | M1 (live) |
+| DELETE | `/api/v1/nutrition/weight-log/{local_date}` | Remove a weigh-in | token | M1 (live) |
+
+### Foods, recipes, saved meals
+
+| Method | Path | Purpose | Auth | Built in |
+|---|---|---|---|---|
+| POST | `/api/v1/foods` | Create a custom food | token | M7 |
+| GET | `/api/v1/foods/barcode/{code}` | Barcode lookup | token | M7 |
+| GET | `/api/v1/foods/search` | Search foods | token | M7 |
+| DELETE | `/api/v1/foods/{food_id}` | Soft-delete a custom food | token | M7 |
+| GET | `/api/v1/foods/{food_id}` | Food detail | token | M7 |
+| PATCH | `/api/v1/foods/{food_id}` | Edit a custom food | token | M7 |
+| GET | `/api/v1/meals/saved` | Saved meals | token | M7 |
+| POST | `/api/v1/meals/saved` | Save a meal | token | M7 |
+| DELETE | `/api/v1/meals/saved/{meal_id}` | Delete a saved meal | token | M7 |
+| GET | `/api/v1/recipes` | My recipes | token | M7 |
+| POST | `/api/v1/recipes` | Create a recipe | token | M7 |
+| DELETE | `/api/v1/recipes/{recipe_id}` | Delete a recipe | token | M7 |
+| GET | `/api/v1/recipes/{recipe_id}` | Recipe detail | token | M7 |
+| PUT | `/api/v1/recipes/{recipe_id}` | Replace a recipe | token | M7 |
+
+### Recovery
+
+| Method | Path | Purpose | Auth | Built in |
+|---|---|---|---|---|
+| GET | `/api/v1/recovery/logs` | Recovery logs | token | M9 |
+| PUT | `/api/v1/recovery/logs/{local_date}` | Upsert a day's recovery log | token | M9 |
+| GET | `/api/v1/recovery/summary` | Readiness for today | token | M7 |
+
+### Coach
+
+| Method | Path | Purpose | Auth | Built in |
+|---|---|---|---|---|
+| GET | `/api/v1/coach/actions` | Proposals awaiting my decision | token | M8 |
+| POST | `/api/v1/coach/actions/{action_id}/confirm` | Confirm a proposal (safety rails are re-checked here) | token | M8 |
+| POST | `/api/v1/coach/actions/{action_id}/decline` | Decline a proposal | token | M8 |
+| POST | `/api/v1/coach/analyze` | Cross-domain review | token | M8 |
+| POST | `/api/v1/coach/chat` | Ask the coach | token | M8 |
+| GET | `/api/v1/coach/conversations` | Conversations | token | M8 |
+| DELETE | `/api/v1/coach/conversations/{conversation_id}` | Delete a conversation | token | M8 |
+| GET | `/api/v1/coach/conversations/{conversation_id}` | Messages | token | M8 |
+| GET | `/api/v1/coach/recommendations` | Daily action plan | token | M5 |
+
+## Behaviour that the contract fixes now
+
+- **`POST /workouts/sets`** takes an ordered batch of operations (`upsert_set`, `delete_set`, `swap_exercise`, `add_exercise`, `reorder`, `flag_exercise`, `session_state`). Each result is `applied`, `duplicate`, `stale_ignored` or `rejected`. See ADR 0003.
+- **`POST /workouts/start`** answers `409` with the existing session when one is already active.
+- **`ExerciseSession.done`** is read-only and derived from sets. There is no way to write it.
+- **`SetLog.metrics`** is a union discriminated by `modality` (`distance_time`, `jump`, `throw`, `cardio_zone`, `assisted_reps`, `free_activity`).
+- **`PATCH /programs/{program_id}`** creates a new immutable version. Earlier versions stay readable.
+- **`POST /exercises/alternatives`** returns 3 to 5 results with a fidelity label and differences, or `no_comparable_option` with the nearest regression and progression. A score of 1.0 is not representable.
+- **`POST /profile/screening`** accepts answers and stores only the outcome flags. It returns a list, because one special-situations submission can raise several flags. Answers are scored by position for the named `questionnaire_version` (`parq-style-1`: 7, `scoff-style-1`: 5, `special-situations-1`: 5).
+- **`POST /nutrition/calculate`** and **`POST /nutrition/goals`** return `withheld` or rail notices instead of unsafe targets.
+- **`POST /coach/actions/{action_id}/confirm`** is the only path by which a coach proposal changes data, and it re-checks the safety rails.
+- **`Preferences.exercise_calories_added`** only accepts `false` (ADR 0005).
+
+## Changes made in M1 (after the M0 approval)
+
+| Change | Why |
+|---|---|
+| `POST/GET/DELETE /nutrition/weight-log` built in M1; `trend_weight_kg` stays `null` until M6 | BMI, BMR and TDEE need body weight, which lives only in `weight_logs`. |
+| `POST /profile/screening` returns a list | Several special situations can apply at once. |
+| New `POST /profile/screening/clearance` | The science spec limits intensity "until the user confirms clearance"; nothing could confirm it. |
+| `GET /profile` answers `404 profile_not_found` until onboarding is saved; `details` carries the `date_of_birth` and `timezone` given at registration | A client finishing onboarding on another device needs them for `PUT /profile`. |
+| `Preferences.bmr_equation` (`mifflin_st_jeor` default, `katch_mcardle`) | Build plan §1 #7: the user may choose; Katch-McArdle is only used with measured or user-entered body fat. |
+| `Assessment.whtr_band` and `Assessment.safety_notices` | So the user is told when a safety rule shapes what they see (body metrics hidden, weight-loss goal unavailable). |
+| `Measurement.source` is `measured`, `user_entered` or `estimated` | A measurement cannot be `calculated`. |
+| Documented `403`, `409`, `429` | Age gate, email taken, rate limit. |
+
+## Changes made in M2
+
+| Change | Why |
+|---|---|
+| `ExerciseSummary.review_status` (`draft`, `reviewed`, `custom`) | So unreviewed content is labelled. |
+| `Exercise.data_source` may be `null` | A user's own exercise has no licensed source. |
+| `WeekInput` gains `intensity_band`, `focus`, `notes` | An edit would otherwise lose them. |
+| Equipment accepts only the state `available` | The five states arrive in M4. |
+| `409 library_unavailable`, `409 onboarding_required`, `422 unsafe_prescription`, `422 low_intensity_only` | Refusals the planner can give. |
+| The export adds custom exercises and programme trees | They are the user's data. |
+
+## Open questions
+
+1. Spec §20: any endpoint named there that is missing here?
+2. Photo food recognition: in M7 or later? No endpoint is declared for it yet.
+3. Health integrations (Apple Health, Health Connect): device-side only, or do they need server endpoints in M9?
+4. Password reset and email verification need an email provider. Which one, and is it in M1?

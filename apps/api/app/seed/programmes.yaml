@@ -1,0 +1,124 @@
+# Original FORGE programme structure. Numbers come from `scheme_*` entries in science_defaults.yaml
+# (rule 13); this file only says which slots make up which day. DRAFT: not expert reviewed.
+
+slots:
+  # speed and power: no RIR, no failure (rule 14)
+  sprint_short: {intent: Short sprints, category: speed_power, patterns: [sprint], modality: distance_time, scheme: scheme_sprint_build}
+  sprint_strides: {intent: Easy strides, category: speed_power, patterns: [sprint], modality: distance_time, scheme: scheme_strides}
+  sprint_full: {intent: Full-effort short sprints, category: speed_power, patterns: [sprint], modality: distance_time, scheme: scheme_sprint_full}
+  jump_low: {intent: Low-impact jump practice, category: speed_power, patterns: [jump], modality: jump, scheme: scheme_jump_low, low_impact: true}
+  jump_box: {intent: Box jumps, category: speed_power, patterns: [box_jump, jump], modality: jump, scheme: scheme_jump}
+  jump_bounds: {intent: Jumps and bounds, category: speed_power, patterns: [jump], modality: jump, scheme: scheme_jump}
+  jump_depth: {intent: Reactive jumps, category: speed_power, patterns: [depth_jump, jump], modality: jump, scheme: scheme_jump}
+  throw: {intent: Explosive throws, category: speed_power, patterns: [throw], modality: throw, scheme: scheme_throw}
+  swing: {intent: Hip power swings, category: speed_power, patterns: [swing], modality: load_reps, scheme: scheme_jump}
+
+  # main lifts
+  main_squat: {intent: Heavy squat or trap-bar lift, category: strength, patterns: [squat], modality: load_reps, scheme: main, main: true}
+  main_hinge: {intent: Heavy hinge, category: strength, patterns: [hinge], modality: load_reps, scheme: main, main: true}
+  main_h_press: {intent: Main horizontal press, category: strength, patterns: [horizontal_push], modality: load_reps, scheme: main, main: true}
+  main_v_press: {intent: Main overhead press, category: strength, patterns: [vertical_push], modality: load_reps, scheme: main, main: true}
+  main_v_pull: {intent: Main vertical pull, category: strength, patterns: [vertical_pull], modality: load_reps, scheme: main, main: true}
+  main_h_pull: {intent: Main row, category: strength, patterns: [horizontal_pull], modality: load_reps, scheme: main, main: true}
+
+  # accessories
+  squat: {intent: Squat pattern, category: accessory, patterns: [squat], modality: load_reps, scheme: scheme_compound}
+  lunge: {intent: Single-leg work, category: accessory, patterns: [lunge], modality: load_reps, scheme: scheme_compound}
+  hinge: {intent: Hinge pattern, category: accessory, patterns: [hinge], modality: load_reps, scheme: scheme_compound}
+  hip_thrust: {intent: Hip extension, category: accessory, patterns: [hip_thrust], modality: load_reps, scheme: scheme_compound}
+  h_press: {intent: Horizontal press, category: accessory, patterns: [horizontal_push], modality: load_reps, scheme: scheme_compound}
+  v_press: {intent: Overhead press, category: accessory, patterns: [vertical_push], modality: load_reps, scheme: scheme_compound}
+  h_pull: {intent: Row, category: accessory, patterns: [horizontal_pull], modality: load_reps, scheme: scheme_compound}
+  v_pull: {intent: Vertical pull, category: accessory, patterns: [vertical_pull], modality: load_reps, scheme: scheme_compound}
+  leg_curl: {intent: Hamstring curl, category: accessory, patterns: [knee_flexion], modality: load_reps, scheme: scheme_isolation}
+  leg_extension: {intent: Quad isolation, category: accessory, patterns: [knee_extension], modality: load_reps, scheme: scheme_isolation}
+  calf: {intent: Calves, category: accessory, patterns: [calf], modality: load_reps, scheme: scheme_isolation}
+  curl: {intent: Biceps, category: accessory, patterns: [elbow_flexion], modality: load_reps, scheme: scheme_isolation}
+  triceps: {intent: Triceps, category: accessory, patterns: [elbow_extension], modality: load_reps, scheme: scheme_isolation}
+  shoulders: {intent: Shoulder accessory, category: accessory, patterns: [shoulder_isolation], modality: load_reps, scheme: scheme_isolation}
+  core: {intent: Trunk, category: accessory, patterns: [core], modality: bodyweight_reps, scheme: scheme_core}
+  anti_rotation: {intent: Resist rotation, category: accessory, patterns: [anti_rotation, carry], modality: bodyweight_reps, scheme: scheme_core}
+  light_squat: {intent: Light squat pattern, category: accessory, patterns: [squat], modality: load_reps, scheme: scheme_light}
+  light_lunge: {intent: Light single-leg work, category: accessory, patterns: [lunge], modality: load_reps, scheme: scheme_light}
+
+  # conditioning, mobility, play
+  zone2: {intent: Easy aerobic work, category: conditioning, patterns: [zone2], modality: cardio_zone, scheme: scheme_zone2}
+  mobility_hips: {intent: Hip mobility, category: mobility, patterns: [mobility_hip], modality: mobility, scheme: scheme_mobility}
+  mobility_upper: {intent: Upper back and shoulders, category: mobility, patterns: [mobility_upper], modality: mobility, scheme: scheme_mobility}
+  mobility_lower: {intent: Hamstrings and ankles, category: mobility, patterns: [mobility_lower], modality: mobility, scheme: scheme_mobility}
+  play: {intent: Sport, play or hill sprints, category: free_activity, patterns: [free_activity], modality: free_activity, scheme: scheme_free_activity}
+
+days:
+  full_a: {title: Full body A, slots: [main_squat, main_h_press, h_pull, hinge, v_press, core]}
+  full_b: {title: Full body B, slots: [main_hinge, main_v_press, v_pull, lunge, h_press, anti_rotation]}
+  upper_a: {title: Upper A, slots: [main_h_press, main_h_pull, v_press, v_pull, curl, triceps]}
+  upper_b: {title: Upper B, slots: [main_v_press, main_v_pull, h_press, h_pull, shoulders, curl, triceps]}
+  lower_a: {title: Lower A, slots: [main_squat, hinge, lunge, leg_curl, calf, core]}
+  lower_b: {title: Lower B, slots: [main_hinge, squat, hip_thrust, leg_extension, calf, anti_rotation]}
+  push_a: {title: Push A, slots: [main_h_press, v_press, h_press, shoulders, triceps]}
+  push_b: {title: Push B, slots: [main_v_press, h_press, shoulders, triceps]}
+  pull_a: {title: Pull A, slots: [main_v_pull, h_pull, shoulders, curl]}
+  pull_b: {title: Pull B, slots: [main_h_pull, v_pull, curl, core]}
+  legs_a: {title: Legs A, slots: [main_squat, hinge, lunge, leg_curl, calf]}
+  legs_b: {title: Legs B, slots: [main_hinge, squat, hip_thrust, leg_extension, calf]}
+  mobility: {title: Mobility, slots: [mobility_hips, mobility_upper, mobility_lower, core]}
+  easy_cardio: {title: Easy cardio, slots: [zone2, mobility_hips]}
+
+# days per week -> day templates and the weekday each falls on (0 = Monday)
+splits:
+  2: {days: [full_a, full_b], weekdays: [0, 3]}
+  3: {days: [full_a, full_b, full_a], weekdays: [0, 2, 4]}
+  4: {days: [upper_a, lower_a, upper_b, lower_b], weekdays: [0, 1, 3, 4]}
+  5: {days: [upper_a, lower_a, push_a, pull_a, legs_a], weekdays: [0, 1, 2, 4, 5]}
+  6: {days: [push_a, pull_a, legs_a, push_b, pull_b, legs_b], weekdays: [0, 1, 2, 3, 4, 5]}
+
+# category goal modifiers (science spec §4.1)
+categories:
+  strength: {name: Strength, main_scheme: scheme_strength}
+  hypertrophy: {name: Muscle building, main_scheme: scheme_compound}
+  fat_loss: {name: Lean and strong, main_scheme: scheme_strength, easy_cardio_days: 2}
+  general_fitness: {name: General fitness, main_scheme: scheme_compound, prepend: [jump_low]}
+  athletic: {name: Athletic, main_scheme: scheme_strength, prepend: [throw, jump_bounds]}
+  mobility: {name: Mobility, main_scheme: scheme_light, all_days: mobility}
+
+library:
+  athletic_block:
+    name: Athletic foundations, 4 weeks
+    category: athletic
+    # weekday: [title, intensity, optional, slots]. Sunday is an explicit rest day.
+    weeks:
+      - phase: Reset
+        focus: Technique and tendon preparation
+        band: moderate
+        days:
+          0: [Speed and squat, moderate, false, [sprint_strides, jump_low, "main_squat:scheme_reset_main", core]]
+          1: [Upper strength, moderate, false, ["main_h_press:scheme_reset_main", v_pull, h_pull, core]]
+          2: [Easy aerobic and mobility, easy, false, [zone2, mobility_hips, mobility_lower]]
+          3: [Power and light legs, moderate, false, [throw, jump_low, swing, light_lunge]]
+          4: [Speed and hinge, moderate, false, [sprint_strides, "main_hinge:scheme_reset_main", curl, triceps]]
+          5: [Play day, play, true, [play]]
+      - phase: Strength
+        focus: Build toward heavy sets of 3 to 5
+        band: heavy
+        days:
+          0: [Speed and heavy squat, heavy, false, [sprint_short, jump_box, "main_squat:scheme_heavy_main", core]]
+          1: [Upper strength, heavy, false, ["main_h_press:scheme_heavy_main", v_pull, h_pull, core]]
+          2: [Easy aerobic and mobility, easy, false, [zone2, mobility_hips, mobility_lower]]
+          3: [Power and light legs, moderate, false, [throw, jump_bounds, swing, light_lunge]]
+          4: [Speed and heavy hinge, heavy, false, [sprint_short, "main_hinge:scheme_heavy_main", curl, triceps]]
+          5: [Play day, play, true, [play]]
+      - phase: Speed and power
+        focus: Full-effort efforts with full recovery
+        band: heavy
+        days:
+          0: [Speed and heavy squat, heavy, false, [sprint_full, jump_depth, "main_squat:scheme_heavy_main", core]]
+          1: [Upper strength, heavy, false, ["main_h_press:scheme_heavy_main", v_pull, h_pull, core]]
+          2: [Easy aerobic and mobility, easy, false, [zone2, mobility_hips, mobility_lower]]
+          3: [Power and light legs, moderate, false, [throw, jump_box, swing, light_lunge]]
+          4: [Speed and heavy hinge, heavy, false, [sprint_full, "main_hinge:scheme_heavy_main", curl, triceps]]
+          5: [Play day, play, true, [play]]
+      - phase: Sharpen
+        focus: Same effort, less volume
+        band: heavy
+        deload: true
+        days: same_as_previous

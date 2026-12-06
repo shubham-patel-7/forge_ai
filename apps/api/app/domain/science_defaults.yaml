@@ -1,0 +1,570 @@
+# FORGE AI science defaults.
+#
+# Every training and nutrition number the engines use lives here (rule 13). Nothing is
+# hard-coded in Python. Each entry carries its evidence grade and source.
+#
+#   A = meta-analysis, systematic review or major position stand
+#   B = controlled trials or narrower evidence
+#   C = expert / practitioner consensus (a reasonable default, not proven)
+#
+# NOT REVIEWED. `reviewed_by` and `reviewed_at` stay null until a qualified exercise
+# professional and a registered dietitian have signed off (science spec §10). Do not
+# present these values as medically validated.
+#
+# M0 contains the safety rails only (science spec §2). Training and nutrition defaults
+# are added by the milestone that first uses them, each with a golden test.
+#
+# Safety rails must not be weakened without asking the product owner. A test compares
+# them with the science-spec values and fails if any is weaker.
+
+schema_version: 1
+
+safety_rails:
+  min_age_years:
+    value: 18
+    unit: years
+    evidence_grade: C
+    source: "Science spec §2.1 eligibility (launch policy)"
+    reviewed_by: null
+    reviewed_at: null
+  min_daily_calories_male_kcal:
+    value: 1500
+    unit: kcal/day
+    evidence_grade: C
+    source: "Science spec §2.2"
+    reviewed_by: null
+    reviewed_at: null
+  min_daily_calories_female_kcal:
+    value: 1200
+    unit: kcal/day
+    evidence_grade: C
+    source: "Science spec §2.2. Users selecting 'other' get the higher of the two floors."
+    reviewed_by: null
+    reviewed_at: null
+  max_deficit_pct_of_maintenance:
+    value: 25
+    unit: percent
+    evidence_grade: C
+    source: "Science spec §2.2"
+    reviewed_by: null
+    reviewed_at: null
+  max_planned_loss_rate_pct_bw_per_week:
+    value: 1.0
+    unit: percent body weight/week
+    evidence_grade: B/C
+    source: "Science spec §2.2; Garthe et al. 2011, Helms et al. 2014 (citations to re-verify)"
+    reviewed_by: null
+    reviewed_at: null
+  observed_loss_flag_pct_bw_per_week:
+    value: 1.25
+    unit: percent body weight/week
+    evidence_grade: C
+    source: "Science spec §2.2"
+    reviewed_by: null
+    reviewed_at: null
+  observed_loss_flag_consecutive_weeks:
+    value: 2
+    unit: weeks
+    evidence_grade: C
+    source: "Science spec §2.2"
+    reviewed_by: null
+    reviewed_at: null
+  low_energy_availability_kcal_per_kg_ffm:
+    value: 30
+    unit: kcal/kg fat-free mass/day
+    evidence_grade: B
+    source: "Science spec §2.2 (IOC/ISSN position stands, citations to re-verify)"
+    reviewed_by: null
+    reviewed_at: null
+  max_weekly_hard_sets_per_muscle:
+    value: 25
+    unit: hard sets/week
+    evidence_grade: C
+    source: "Science spec §2.2"
+    reviewed_by: null
+    reviewed_at: null
+  max_single_load_jump_pct:
+    value: 10
+    unit: percent
+    evidence_grade: C
+    source: "Science spec §2.2"
+    reviewed_by: null
+    reviewed_at: null
+  min_rir_heavy_barbell_without_spotter:
+    value: 1
+    unit: RIR
+    evidence_grade: C
+    source: "Science spec §2.3: squat, bench, deadlift without spotter/safeties acknowledgement"
+    reviewed_by: null
+    reviewed_at: null
+  max_protein_g_per_kg_kidney_flag:
+    value: 2.0
+    unit: g/kg/day
+    evidence_grade: C
+    source: "Science spec §2.1 special situations"
+    reviewed_by: null
+    reviewed_at: null
+  scoff_positive_threshold:
+    value: 2
+    unit: positive answers
+    evidence_grade: B
+    source: "Science spec §2.1 (SCOFF-style screen; wording needs clinical review)"
+    reviewed_by: null
+    reviewed_at: null
+  min_bmi_for_weight_loss_goal:
+    value: 18.5
+    unit: kg/m^2
+    evidence_grade: A
+    source: "Science spec §2.1 underweight rule (WHO BMI categories)"
+    reviewed_by: null
+    reviewed_at: null
+
+# Assessment and body metrics (science spec §3). Added in M1.
+assessment:
+  # Activity multipliers. The product spec's own values were not available when this was
+  # written, so these are the standard published activity factors. CONFIRM against spec.
+  # Policy (ADR 0005): the multiplier already includes planned training.
+  activity_multiplier_sedentary:
+    value: 1.2
+    unit: x BMR
+    evidence_grade: B
+    source: "Standard activity factors (McArdle, Katch & Katch). Product spec values not available; confirm."
+    reviewed_by: null
+    reviewed_at: null
+  activity_multiplier_light:
+    value: 1.375
+    unit: x BMR
+    evidence_grade: B
+    source: "Standard activity factors (McArdle, Katch & Katch). Product spec values not available; confirm."
+    reviewed_by: null
+    reviewed_at: null
+  activity_multiplier_moderate:
+    value: 1.55
+    unit: x BMR
+    evidence_grade: B
+    source: "Standard activity factors; matches the science spec §9 golden case (1.55)."
+    reviewed_by: null
+    reviewed_at: null
+  activity_multiplier_high:
+    value: 1.725
+    unit: x BMR
+    evidence_grade: B
+    source: "Standard activity factors (McArdle, Katch & Katch). Product spec values not available; confirm."
+    reviewed_by: null
+    reviewed_at: null
+  activity_multiplier_very_high:
+    value: 1.9
+    unit: x BMR
+    evidence_grade: B
+    source: "Standard activity factors (McArdle, Katch & Katch). Product spec values not available; confirm."
+    reviewed_by: null
+    reviewed_at: null
+
+  # BMI cut-offs. BMI is shown with a caveat and is never used to compute targets.
+  bmi_underweight_below:
+    value: 18.5
+    unit: kg/m^2
+    evidence_grade: A
+    source: "WHO BMI classification (science spec §3)"
+    reviewed_by: null
+    reviewed_at: null
+  bmi_who_overweight_from:
+    value: 25
+    unit: kg/m^2
+    evidence_grade: A
+    source: "WHO BMI classification (science spec §3)"
+    reviewed_by: null
+    reviewed_at: null
+  bmi_who_obese_from:
+    value: 30
+    unit: kg/m^2
+    evidence_grade: A
+    source: "WHO BMI classification (science spec §3)"
+    reviewed_by: null
+    reviewed_at: null
+  bmi_asian_overweight_from:
+    value: 23
+    unit: kg/m^2
+    evidence_grade: A
+    source: "WHO Expert Consultation 2004, Asian populations (science spec §3)"
+    reviewed_by: null
+    reviewed_at: null
+  bmi_asian_obese_from:
+    value: 27.5
+    unit: kg/m^2
+    evidence_grade: A
+    source: "WHO Expert Consultation 2004, Asian populations (science spec §3)"
+    reviewed_by: null
+    reviewed_at: null
+  bmi_india_overweight_from:
+    value: 23
+    unit: kg/m^2
+    evidence_grade: B
+    source: "India consensus cut-offs (Misra et al. 2009), science spec §3"
+    reviewed_by: null
+    reviewed_at: null
+  bmi_india_obese_from:
+    value: 25
+    unit: kg/m^2
+    evidence_grade: B
+    source: "India consensus cut-offs (Misra et al. 2009), science spec §3"
+    reviewed_by: null
+    reviewed_at: null
+
+  whtr_increased_risk_from:
+    value: 0.5
+    unit: ratio
+    evidence_grade: B
+    source: "Science spec §3 (waist-to-height ratio; Ashwell et al. 2012)"
+    reviewed_by: null
+    reviewed_at: null
+  waist_increased_risk_male_cm:
+    value: 90
+    unit: cm
+    evidence_grade: B
+    source: "IDF South Asian reference (science spec §3)"
+    reviewed_by: null
+    reviewed_at: null
+  waist_increased_risk_female_cm:
+    value: 80
+    unit: cm
+    evidence_grade: B
+    source: "IDF South Asian reference (science spec §3)"
+    reviewed_by: null
+    reviewed_at: null
+
+  # Equation coefficients. Kept here so no number lives in Python (rule 13).
+  mifflin_weight_coefficient:
+    value: 10
+    unit: kcal/kg
+    evidence_grade: A/B
+    source: "Mifflin et al. 1990"
+    reviewed_by: null
+    reviewed_at: null
+  mifflin_height_coefficient:
+    value: 6.25
+    unit: kcal/cm
+    evidence_grade: A/B
+    source: "Mifflin et al. 1990"
+    reviewed_by: null
+    reviewed_at: null
+  mifflin_age_coefficient:
+    value: 5
+    unit: kcal/year
+    evidence_grade: A/B
+    source: "Mifflin et al. 1990"
+    reviewed_by: null
+    reviewed_at: null
+  mifflin_constant_male:
+    value: 5
+    unit: kcal
+    evidence_grade: A/B
+    source: "Mifflin et al. 1990"
+    reviewed_by: null
+    reviewed_at: null
+  mifflin_constant_female:
+    value: -161
+    unit: kcal
+    evidence_grade: A/B
+    source: "Mifflin et al. 1990. The 'average' option uses the midpoint of the two constants (build plan §1 #7)."
+    reviewed_by: null
+    reviewed_at: null
+  katch_mcardle_constant:
+    value: 370
+    unit: kcal
+    evidence_grade: B
+    source: "Katch-McArdle (science spec §3). Only with measured or user-entered body fat."
+    reviewed_by: null
+    reviewed_at: null
+  katch_mcardle_lean_mass_coefficient:
+    value: 21.6
+    unit: kcal/kg lean mass
+    evidence_grade: B
+    source: "Katch-McArdle (science spec §3)"
+    reviewed_by: null
+    reviewed_at: null
+  # 495 / (a - b*log10(girth) + c*log10(height)) - 450, as [495, a, b, c, 450]
+  navy_male_coefficients:
+    value: [495, 1.0324, 0.19077, 0.15456, 450]
+    unit: formula coefficients
+    evidence_grade: B
+    source: "US Navy circumference method, metric form (Hodgdon & Beckett 1984), science spec §3"
+    reviewed_by: null
+    reviewed_at: null
+  navy_female_coefficients:
+    value: [495, 1.29579, 0.35004, 0.22100, 450]
+    unit: formula coefficients
+    evidence_grade: B
+    source: "US Navy circumference method, metric form (Hodgdon & Beckett 1984), science spec §3"
+    reviewed_by: null
+    reviewed_at: null
+  # Results outside this range are treated as a measuring error and not shown.
+  body_fat_plausible_min_pct:
+    value: 2
+    unit: percent
+    evidence_grade: C
+    source: "Plausibility bound for the Navy estimate (practitioner judgement)"
+    reviewed_by: null
+    reviewed_at: null
+  body_fat_plausible_max_pct:
+    value: 70
+    unit: percent
+    evidence_grade: C
+    source: "Plausibility bound for the Navy estimate (practitioner judgement)"
+    reviewed_by: null
+    reviewed_at: null
+
+# Training defaults (science spec §4). Added in M2.
+training:
+  scheme_strength:
+    value: [4, 3, 6, 2, 180]
+    unit: sets, rep min, rep max, RIR, rest s
+    evidence_grade: A/B
+    source: "Science spec §4: strength 1-6 reps, heavy compound rest 2-3 min or more"
+    reviewed_by: null
+    reviewed_at: null
+  scheme_compound:
+    value: [3, 6, 12, 2, 150]
+    unit: sets, rep min, rep max, RIR, rest s
+    evidence_grade: A/B
+    source: "Science spec §4: compounds 6-12 reps, 1-3 RIR, rest 2-3 min"
+    reviewed_by: null
+    reviewed_at: null
+  scheme_isolation:
+    value: [2, 10, 20, 1, 90]
+    unit: sets, rep min, rep max, RIR, rest s
+    evidence_grade: A/B
+    source: "Science spec §4: isolation 10-20 reps, 0-2 RIR, rest 60-120 s"
+    reviewed_by: null
+    reviewed_at: null
+  scheme_core:
+    value: [2, 8, 15, 2, 75]
+    unit: sets, rep min, rep max, RIR, rest s
+    evidence_grade: C
+    source: "Science spec §4 (practitioner default for trunk work)"
+    reviewed_by: null
+    reviewed_at: null
+  scheme_light:
+    value: [2, 8, 12, 3, 90]
+    unit: sets, rep min, rep max, RIR, rest s
+    evidence_grade: C
+    source: "Science spec §4: easier work, technique emphasis RIR 3-4"
+    reviewed_by: null
+    reviewed_at: null
+  scheme_reset_main:
+    value: [3, 5, 5, 3, 150]
+    unit: sets, rep min, rep max, RIR, rest s
+    evidence_grade: C
+    source: "Science spec §4.2 Reset week: moderate loads, RIR 3-4"
+    reviewed_by: null
+    reviewed_at: null
+  scheme_heavy_main:
+    value: [5, 3, 5, 2, 180]
+    unit: sets, rep min, rep max, RIR, rest s
+    evidence_grade: C
+    source: "Science spec §4.2: build toward 5 x 3-5"
+    reviewed_by: null
+    reviewed_at: null
+  beginner_rir:
+    value: 3
+    unit: RIR
+    evidence_grade: B/C
+    source: "Science spec §4: beginners 2-3 RIR; upper end chosen"
+    reviewed_by: null
+    reviewed_at: null
+  scheme_strides:
+    value: [4, 40, 55, 90]
+    unit: sets, distance m, effort %, rest s
+    evidence_grade: C
+    source: "Science spec §4.2: strides at about 50-60% effort"
+    reviewed_by: null
+    reviewed_at: null
+  scheme_sprint_build:
+    value: [4, 30, 75, 120]
+    unit: sets, distance m, effort %, rest s
+    evidence_grade: C
+    source: "Science spec §4.2: ramp effort over at least 2 weeks"
+    reviewed_by: null
+    reviewed_at: null
+  scheme_sprint_full:
+    value: [5, 30, 95, 150]
+    unit: sets, distance m, effort %, rest s
+    evidence_grade: C
+    source: "Science spec §4.2: full effort 20-40 m, 1.5-3 min rest"
+    reviewed_by: null
+    reviewed_at: null
+  scheme_jump_low:
+    value: [3, 5, 90]
+    unit: sets, contacts per set, rest s
+    evidence_grade: C
+    source: "Science spec §4.2: low-impact start"
+    reviewed_by: null
+    reviewed_at: null
+  scheme_jump:
+    value: [4, 5, 120]
+    unit: sets, contacts per set, rest s
+    evidence_grade: C
+    source: "Science spec §4.2: quality over fatigue"
+    reviewed_by: null
+    reviewed_at: null
+  scheme_throw:
+    value: [4, 5, 120]
+    unit: sets, reps, rest s
+    evidence_grade: C
+    source: "Science spec §4.2: quality over fatigue"
+    reviewed_by: null
+    reviewed_at: null
+  scheme_zone2:
+    value: [2100]
+    unit: seconds
+    evidence_grade: B/C
+    source: "Science spec §4.2: zone 2, 30-40 min"
+    reviewed_by: null
+    reviewed_at: null
+  scheme_mobility:
+    value: [2, 30, 15]
+    unit: sets, hold s, rest s
+    evidence_grade: B
+    source: "Science spec §4: stretches held at least 30 s"
+    reviewed_by: null
+    reviewed_at: null
+  scheme_free_activity:
+    value: [3600]
+    unit: seconds
+    evidence_grade: C
+    source: "Science spec §4.2: play or sport logged as duration and effort"
+    reviewed_by: null
+    reviewed_at: null
+  quality_stop_drop_pct:
+    value: 5
+    unit: percent
+    evidence_grade: C
+    source: "Science spec §4.2: stop when output drops about 5%"
+    reviewed_by: null
+    reviewed_at: null
+  max_days_beginner:
+    value: 4
+    unit: days/week
+    evidence_grade: C
+    source: "Science spec §4.1: beginners capped at 3-4 days"
+    reviewed_by: null
+    reviewed_at: null
+  max_days_intermediate:
+    value: 5
+    unit: days/week
+    evidence_grade: C
+    source: "Science spec §4.1: 6 days only for experienced users"
+    reviewed_by: null
+    reviewed_at: null
+  weekly_sets_cap_beginner:
+    value: 10
+    unit: hard sets/muscle/week
+    evidence_grade: A/B
+    source: "Science spec §4: beginners start 6-10"
+    reviewed_by: null
+    reviewed_at: null
+  weekly_sets_cap_other:
+    value: 20
+    unit: hard sets/muscle/week
+    evidence_grade: A/B
+    source: "Science spec §4: intermediate and advanced 10-20"
+    reviewed_by: null
+    reviewed_at: null
+  secondary_set_credit:
+    value: 0.5
+    unit: sets
+    evidence_grade: C
+    source: "Science spec §4: indirect work counts 0.5"
+    reviewed_by: null
+    reviewed_at: null
+  work_seconds_per_set:
+    value: 45
+    unit: s
+    evidence_grade: C
+    source: "Science spec §4: session length estimate 40-45 s work"
+    reviewed_by: null
+    reviewed_at: null
+  transition_seconds_per_exercise:
+    value: 75
+    unit: s
+    evidence_grade: C
+    source: "Science spec §4: 60-90 s transition"
+    reviewed_by: null
+    reviewed_at: null
+  warmup_seconds:
+    value: 300
+    unit: s
+    evidence_grade: C
+    source: "Science spec §4: 5 min general warm-up"
+    reviewed_by: null
+    reviewed_at: null
+  deload_volume_multiplier:
+    value: 0.7
+    unit: multiplier
+    evidence_grade: C
+    source: "Science spec §4: planned deload cuts volume about 30%"
+    reviewed_by: null
+    reviewed_at: null
+  deload_min_block_weeks:
+    value: 4
+    unit: weeks
+    evidence_grade: C
+    source: "Science spec §4: deload every 4-8 weeks"
+    reviewed_by: null
+    reviewed_at: null
+  readiness_min_training_months:
+    value: 3
+    unit: months
+    evidence_grade: C
+    source: "Science spec §4.2 readiness gate"
+    reviewed_by: null
+    reviewed_at: null
+  contacts_cap_beginner:
+    value: 80
+    unit: ground contacts/session
+    evidence_grade: C
+    source: "Science spec §4.2 (lower bound of range; verify)"
+    reviewed_by: null
+    reviewed_at: null
+  contacts_cap_intermediate:
+    value: 100
+    unit: ground contacts/session
+    evidence_grade: C
+    source: "Science spec §4.2 (lower bound of range; verify)"
+    reviewed_by: null
+    reviewed_at: null
+  contacts_cap_advanced:
+    value: 120
+    unit: ground contacts/session
+    evidence_grade: C
+    source: "Science spec §4.2 (lower bound of range; verify)"
+    reviewed_by: null
+    reviewed_at: null
+  max_consecutive_high_neural_days:
+    value: 2
+    unit: days
+    evidence_grade: C
+    source: "Science spec §4.2 weekly spacing"
+    reviewed_by: null
+    reviewed_at: null
+  beginner_max_skill:
+    value: 3
+    unit: skill demand 1-5
+    evidence_grade: C
+    source: "Science spec §2.3: beginners get low-skill variations first"
+    reviewed_by: null
+    reviewed_at: null
+  timed_set_seconds:
+    value: 30
+    unit: s
+    evidence_grade: C
+    source: "Practitioner default for held or timed accessory sets"
+    reviewed_by: null
+    reviewed_at: null
+  sprint_timed_seconds:
+    value: 10
+    unit: s
+    evidence_grade: C
+    source: "Practitioner default for a short sprint done on the spot"
+    reviewed_by: null
+    reviewed_at: null

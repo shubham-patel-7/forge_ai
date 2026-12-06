@@ -1,0 +1,38 @@
+name: mobile
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - "apps/mobile/**"
+      - "packages/api-client/**"
+      - "docs/openapi.json"
+      - ".github/workflows/mobile.yml"
+
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Generated client is current
+        working-directory: packages/api-client
+        run: |
+          npm ci
+          npm run generate
+          git diff --exit-code -- src/schema.d.ts
+      - name: Install
+        working-directory: apps/mobile
+        run: npm ci
+      - name: Type-check
+        working-directory: apps/mobile
+        run: npm run typecheck
+      - name: Lint
+        working-directory: apps/mobile
+        run: npm run lint
+      - name: Tests
+        working-directory: apps/mobile
+        run: npm test

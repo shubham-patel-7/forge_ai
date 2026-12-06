@@ -1,0 +1,227 @@
+# Original FORGE content (data source "FORGE original"). Written for this project; nothing copied
+# from another app, database or the reference programme (rules 11 and 15).
+# EVERY EXERCISE IS A DRAFT: not reviewed by a qualified professional. Hidden outside local/test.
+# Within a movement pattern, file order is the planner's order of preference.
+
+data_source:
+  name: FORGE original
+  licence: Proprietary (owned by the FORGE project)
+  attribution_text: Written by the FORGE project. Draft, not expert reviewed.
+
+muscles:
+  chest: [Chest, push]
+  front_delts: [Front shoulders, push]
+  side_delts: [Side shoulders, push]
+  rear_delts: [Rear shoulders, pull]
+  triceps: [Triceps, push]
+  biceps: [Biceps, pull]
+  forearms: [Forearms, pull]
+  lats: [Lats, pull]
+  upper_back: [Upper back, pull]
+  lower_back: [Lower back, trunk]
+  abs: [Abs, trunk]
+  obliques: [Obliques, trunk]
+  glutes: [Glutes, legs]
+  quads: [Quads, legs]
+  hamstrings: [Hamstrings, legs]
+  adductors: [Inner thigh, legs]
+  calves: [Calves, legs]
+  hip_flexors: [Hip flexors, legs]
+
+equipment:
+  barbell: [Barbell and plates, free_weight]
+  squat_rack: [Squat or power rack, free_weight]
+  bench: [Bench, free_weight]
+  dumbbell: [Dumbbells, free_weight]
+  kettlebell: [Kettlebell, free_weight]
+  trap_bar: [Trap bar, free_weight]
+  landmine: [Landmine, free_weight]
+  cable: [Cable station, machine]
+  lat_pulldown: [Lat pulldown, machine]
+  chest_press_machine: [Chest press machine, machine]
+  leg_press: [Leg press, machine]
+  leg_curl_machine: [Leg curl machine, machine]
+  leg_extension_machine: [Leg extension machine, machine]
+  pull_up_bar: [Pull-up bar, bodyweight]
+  dip_bars: [Dip bars, bodyweight]
+  resistance_band: [Resistance band, bodyweight]
+  box: [Plyo box or sturdy step, power]
+  medicine_ball: [Medicine ball, power]
+  sled: [Sled, conditioning]
+  track: [Running track or flat straight, space]
+  hill: [Hill, space]
+  treadmill: [Treadmill, cardio]
+  bike: [Stationary bike, cardio]
+  rower: [Rowing machine, cardio]
+
+# pattern: {plane, setup, bracing, mistake}. Used when an exercise does not give its own.
+patterns:
+  horizontal_push: {plane: transverse, setup: "Set your shoulder blades before the first rep.", bracing: "Breathe in on the way down, out as you press.", mistake: "Elbows flaring straight out to the sides."}
+  vertical_push: {plane: frontal, setup: "Stack ribs over hips before pressing.", bracing: "Brace as if about to be pushed; exhale at the top.", mistake: "Arching the lower back to finish the press."}
+  horizontal_pull: {plane: transverse, setup: "Start with arms long and chest steady.", bracing: "Exhale as you pull, keep the trunk still.", mistake: "Swinging the torso to move the weight."}
+  vertical_pull: {plane: frontal, setup: "Start from a full, controlled hang or reach.", bracing: "Keep ribs down and exhale as you pull.", mistake: "Shrugging instead of drawing the elbows down."}
+  squat: {plane: sagittal, setup: "Feet about shoulder width, whole foot on the floor.", bracing: "Big breath and brace before you go down.", mistake: "Knees caving inwards."}
+  hinge: {plane: sagittal, setup: "Soft knees, hips travel back, weight close to you.", bracing: "Brace before the weight leaves the floor.", mistake: "Rounding the back to reach further."}
+  lunge: {plane: sagittal, setup: "Take a stride long enough to stay balanced.", bracing: "Brace lightly and breathe between reps.", mistake: "Pushing off the back leg to cheat the front one."}
+  hip_thrust: {plane: sagittal, setup: "Upper back supported, shins near vertical at the top.", bracing: "Exhale as the hips rise.", mistake: "Finishing by arching the lower back."}
+  knee_flexion: {plane: sagittal, setup: "Hips stay level and still.", bracing: "Breathe steadily.", mistake: "Dropping the lowering phase."}
+  knee_extension: {plane: sagittal, setup: "Line the knee up with the machine pivot.", bracing: "Breathe steadily.", mistake: "Kicking the weight up with momentum."}
+  calf: {plane: sagittal, setup: "Full foot control, balance near a support.", bracing: "Breathe steadily.", mistake: "Bouncing out of the bottom."}
+  elbow_flexion: {plane: sagittal, setup: "Upper arms stay by your sides.", bracing: "Exhale as you curl.", mistake: "Swinging from the hips."}
+  elbow_extension: {plane: sagittal, setup: "Upper arms stay still.", bracing: "Exhale as you straighten.", mistake: "Elbows drifting around."}
+  shoulder_isolation: {plane: frontal, setup: "Light load, arms move in an easy arc.", bracing: "Breathe steadily.", mistake: "Shrugging and swinging."}
+  core: {plane: sagittal, setup: "Move slowly enough to feel the trunk working.", bracing: "Exhale and keep the ribs down.", mistake: "Pulling with the neck or hip flexors."}
+  anti_rotation: {plane: transverse, setup: "Square hips and shoulders and hold them there.", bracing: "Brace and keep breathing.", mistake: "Letting the trunk twist."}
+  carry: {plane: sagittal, setup: "Stand tall before you walk.", bracing: "Short breaths while keeping the brace.", mistake: "Leaning towards or away from the load."}
+  swing: {plane: sagittal, setup: "Hinge and hike the bell back before the first rep.", bracing: "Sharp exhale at the top.", mistake: "Squatting and lifting with the arms."}
+  sprint: {plane: sagittal, setup: "Warm up fully and build speed gradually.", bracing: "Relax face and shoulders.", mistake: "Chasing extra reps after speed has dropped."}
+  jump: {plane: sagittal, setup: "Clear space and a firm surface.", bracing: "Brace on take-off and landing.", mistake: "Landing stiff or with knees caving."}
+  box_jump: {plane: sagittal, setup: "Start with a low box; step down, never jump down.", bracing: "Brace on take-off and landing.", mistake: "Choosing a box you can only reach by tucking the knees."}
+  depth_jump: {plane: sagittal, setup: "Step off a low box, do not leap off it.", bracing: "Be stiff and quick off the floor.", mistake: "Sinking low and pausing on the ground."}
+  throw: {plane: transverse, setup: "Clear space; know where the ball will go.", bracing: "Sharp exhale on release.", mistake: "Throwing with the arms only."}
+  zone2: {plane: sagittal, setup: "Keep a pace at which you can talk in sentences.", bracing: "Breathe through the nose if you can.", mistake: "Drifting into a hard effort."}
+  mobility_hip: {plane: multi, setup: "Move to a mild stretch, never into pain.", bracing: "Slow breaths.", mistake: "Forcing the range."}
+  mobility_upper: {plane: multi, setup: "Move to a mild stretch, never into pain.", bracing: "Slow breaths.", mistake: "Forcing the range."}
+  mobility_lower: {plane: multi, setup: "Move to a mild stretch, never into pain.", bracing: "Slow breaths.", mistake: "Forcing the range."}
+  free_activity: {plane: multi, setup: "Pick something you enjoy and warm up first.", bracing: "Breathe normally.", mistake: "Turning an easy day into a maximal one."}
+
+# keys: n name, p pattern, m modality (default load_reps), eq equipment (list = all needed, "a|b" = either),
+# mu primary muscles, mu2 secondary muscles, uni, hi (high impact), sk skill 1-5 (default 2),
+# adv (not beginner suitable), no contraindications, heavy (barbell squat/bench/deadlift rail),
+# cues (max 3), reg regression, pro progression
+exercises:
+  barbell_bench_press: {n: Barbell bench press, p: horizontal_push, eq: [barbell, bench, squat_rack], mu: [chest], mu2: [front_delts, triceps], sk: 3, heavy: true, cues: [Feet planted, Bar to lower chest], reg: dumbbell_bench_press}
+  dumbbell_bench_press: {n: Dumbbell bench press, p: horizontal_push, eq: [dumbbell, bench], mu: [chest], mu2: [front_delts, triceps], cues: [Wrists over elbows, Lower with control], reg: machine_chest_press, pro: barbell_bench_press}
+  machine_chest_press: {n: Machine chest press, p: horizontal_push, eq: [chest_press_machine], mu: [chest], mu2: [front_delts, triceps], sk: 1, cues: [Handles level with mid chest, Press without locking hard]}
+  dumbbell_floor_press: {n: Dumbbell floor press, p: horizontal_push, eq: [dumbbell], mu: [chest], mu2: [triceps, front_delts], cues: [Upper arms touch the floor softly, Press straight up]}
+  push_up: {n: Push-up, p: horizontal_push, m: bodyweight_reps, mu: [chest], mu2: [triceps, front_delts, abs], no: [wrist], cues: [Straight line from head to heels, Chest to the floor], reg: incline_push_up, pro: deficit_push_up}
+  incline_push_up: {n: Incline push-up, p: horizontal_push, m: bodyweight_reps, mu: [chest], mu2: [triceps, front_delts], sk: 1, cues: [Hands on a sturdy raised surface, Body moves as one piece], pro: push_up}
+  deficit_push_up: {n: Deficit push-up, p: horizontal_push, m: bodyweight_reps, eq: [box], mu: [chest], mu2: [triceps, front_delts], no: [wrist, shoulder], adv: true, cues: [Hands raised, chest below hand level, Stay tight], reg: push_up}
+  dip: {n: Parallel bar dip, p: horizontal_push, m: bodyweight_reps, eq: [dip_bars], mu: [chest, triceps], mu2: [front_delts], sk: 3, adv: true, no: [shoulder], cues: [Shoulders down, Stop where it stays comfortable]}
+
+  barbell_overhead_press: {n: Standing barbell press, p: vertical_push, eq: [barbell, squat_rack], mu: [front_delts], mu2: [side_delts, triceps, abs], sk: 3, no: [shoulder, low_back], cues: [Glutes tight, Bar travels close to the face], reg: seated_dumbbell_press}
+  seated_dumbbell_press: {n: Seated dumbbell shoulder press, p: vertical_push, eq: [dumbbell, bench], mu: [front_delts], mu2: [side_delts, triceps], cues: [Back supported, Elbows slightly forward], pro: barbell_overhead_press}
+  landmine_press: {n: Half-kneeling landmine press, p: vertical_push, eq: [landmine, barbell], mu: [front_delts], mu2: [triceps, chest, abs], uni: true, cues: [Squeeze the rear glute, Press up and slightly forward]}
+  dumbbell_standing_press: {n: Standing dumbbell press, p: vertical_push, eq: [dumbbell], mu: [front_delts], mu2: [side_delts, triceps], cues: [Ribs down, Finish with arms by the ears]}
+  band_overhead_press: {n: Band overhead press, p: vertical_push, eq: [resistance_band], mu: [front_delts], mu2: [triceps, side_delts], sk: 1, cues: [Stand on the band, Press straight up]}
+  pike_push_up: {n: Pike push-up, p: vertical_push, m: bodyweight_reps, mu: [front_delts], mu2: [triceps], sk: 3, no: [wrist, shoulder], cues: [Hips high, Head travels forward of hands]}
+
+  chest_supported_row: {n: Chest-supported dumbbell row, p: horizontal_pull, eq: [dumbbell, bench], mu: [upper_back, lats], mu2: [biceps, rear_delts], cues: [Chest stays on the bench, Elbows past the ribs]}
+  seated_cable_row: {n: Seated cable row, p: horizontal_pull, eq: [cable], mu: [upper_back, lats], mu2: [biceps, rear_delts], sk: 1, cues: [Sit tall, Pull to the lower ribs]}
+  one_arm_dumbbell_row: {n: One-arm dumbbell row, p: horizontal_pull, eq: [dumbbell], mu: [lats, upper_back], mu2: [biceps], uni: true, cues: [Free hand on a support, Pull towards the hip]}
+  barbell_row: {n: Bent-over barbell row, p: horizontal_pull, eq: [barbell], mu: [upper_back, lats], mu2: [biceps, lower_back], sk: 3, no: [low_back], cues: [Hinge and hold, Bar to the stomach]}
+  inverted_row: {n: Inverted row, p: horizontal_pull, m: bodyweight_reps, eq: [squat_rack, barbell], mu: [upper_back, lats], mu2: [biceps, rear_delts], cues: [Body straight, Chest to the bar]}
+  band_row: {n: Band row, p: horizontal_pull, eq: [resistance_band], mu: [upper_back, lats], mu2: [biceps], sk: 1, cues: [Anchor firmly, Squeeze for a beat]}
+  prone_floor_pull: {n: Prone floor pull-down, p: horizontal_pull, m: bodyweight_reps, mu: [upper_back], mu2: [rear_delts, lats], sk: 1, cues: [Lie face down and lift the chest slightly, Draw elbows to the ribs]}
+
+  lat_pulldown: {n: Lat pulldown, p: vertical_pull, eq: [lat_pulldown], mu: [lats], mu2: [biceps, upper_back], sk: 1, cues: [Chest up, Bar to the collarbones], pro: pull_up}
+  pull_up: {n: Pull-up, p: vertical_pull, m: bodyweight_reps, eq: [pull_up_bar], mu: [lats], mu2: [biceps, upper_back], sk: 3, adv: true, cues: [Start from a hang, Chin over the bar], reg: band_assisted_pull_up}
+  band_assisted_pull_up: {n: Band-assisted pull-up, p: vertical_pull, m: assisted_reps, eq: [pull_up_bar, resistance_band], mu: [lats], mu2: [biceps, upper_back], cues: [Foot or knee in the band, Control the way down], pro: pull_up}
+  band_pulldown: {n: Band pulldown, p: vertical_pull, eq: [resistance_band], mu: [lats], mu2: [biceps], sk: 1, cues: [Anchor the band high, Elbows down to the sides]}
+  towel_slide_pulldown: {n: Floor slide pulldown, p: vertical_pull, m: bodyweight_reps, mu: [lats], mu2: [upper_back], sk: 1, cues: [Lie face down on a smooth floor, Drag your body towards your hands]}
+
+  barbell_back_squat: {n: Barbell back squat, p: squat, eq: [barbell, squat_rack], mu: [quads, glutes], mu2: [adductors, lower_back], sk: 4, adv: true, no: [knee, low_back], heavy: true, cues: [Brace then sit down, Drive the floor away], reg: goblet_squat}
+  trap_bar_deadlift: {n: Trap bar deadlift, p: squat, eq: [trap_bar], mu: [quads, glutes], mu2: [hamstrings, upper_back], heavy: true, cues: [Hips down chest up, Push through the floor]}
+  leg_press: {n: Leg press, p: squat, eq: [leg_press], mu: [quads], mu2: [glutes, adductors], sk: 1, cues: [Lower back stays on the pad, Stop short of locking hard]}
+  goblet_squat: {n: Goblet squat, p: squat, eq: ["dumbbell|kettlebell"], mu: [quads, glutes], mu2: [adductors, abs], cues: [Hold the weight at the chest, Elbows inside the knees], pro: barbell_back_squat}
+  box_squat_dumbbell: {n: Dumbbell box squat, p: squat, eq: [dumbbell, "box|bench"], mu: [quads, glutes], mu2: [adductors], cues: [Sit back to the box, Stand without rocking]}
+  bodyweight_squat: {n: Bodyweight squat, p: squat, m: bodyweight_reps, mu: [quads, glutes], mu2: [adductors], sk: 1, cues: [Sit between your heels, Stand tall], pro: goblet_squat}
+
+  barbell_deadlift: {n: Barbell deadlift, p: hinge, eq: [barbell], mu: [glutes, hamstrings], mu2: [lower_back, upper_back, quads], sk: 4, adv: true, no: [low_back], heavy: true, cues: [Bar over mid-foot, Take the slack out first], reg: romanian_deadlift}
+  romanian_deadlift: {n: Romanian deadlift, p: hinge, eq: ["barbell|dumbbell"], mu: [hamstrings, glutes], mu2: [lower_back], sk: 3, cues: [Hips back until hamstrings are tight, Weight stays close]}
+  kettlebell_deadlift: {n: Kettlebell deadlift, p: hinge, eq: [kettlebell], mu: [glutes, hamstrings], mu2: [lower_back], sk: 1, cues: [Bell between the feet, Push hips forward to stand], pro: romanian_deadlift}
+  barbell_good_morning: {n: Barbell good morning, p: hinge, eq: [barbell, squat_rack], mu: [hamstrings, glutes], mu2: [lower_back], sk: 4, adv: true, no: [low_back], cues: [Light load, Hips back]}
+  hip_hinge_reach: {n: Single-leg hinge reach, p: hinge, m: bodyweight_reps, mu: [hamstrings, glutes], mu2: [lower_back], uni: true, cues: [Soft standing knee, Reach back with the free leg]}
+
+  barbell_hip_thrust: {n: Barbell hip thrust, p: hip_thrust, eq: [barbell, bench], mu: [glutes], mu2: [hamstrings], cues: [Chin tucked, Ribs down at the top]}
+  dumbbell_hip_thrust: {n: Dumbbell hip thrust, p: hip_thrust, eq: [dumbbell, bench], mu: [glutes], mu2: [hamstrings], cues: [Weight across the hips, Pause at the top]}
+  glute_bridge: {n: Glute bridge, p: hip_thrust, m: bodyweight_reps, mu: [glutes], mu2: [hamstrings], sk: 1, cues: [Heels close, Squeeze at the top]}
+
+  split_squat: {n: Dumbbell split squat, p: lunge, eq: [dumbbell], mu: [quads, glutes], mu2: [adductors], uni: true, cues: [Drop the back knee straight down, Front foot flat]}
+  rear_foot_elevated_split_squat: {n: Rear-foot-raised split squat, p: lunge, eq: [dumbbell, bench], mu: [quads, glutes], mu2: [adductors], uni: true, sk: 3, adv: true, no: [knee], cues: [Slight forward lean, Control the bottom]}
+  walking_lunge: {n: Walking lunge, p: lunge, eq: [dumbbell], mu: [quads, glutes], mu2: [hamstrings], uni: true, no: [knee], cues: [Long easy steps, Stand tall between reps]}
+  step_up: {n: Step-up, p: lunge, eq: ["box|bench"], m: bodyweight_reps, mu: [quads, glutes], mu2: [calves], uni: true, sk: 1, cues: [Whole foot on the step, Lower slowly]}
+  reverse_lunge: {n: Reverse lunge, p: lunge, m: bodyweight_reps, mu: [quads, glutes], mu2: [hamstrings], uni: true, sk: 1, cues: [Step back softly, Push through the front foot]}
+
+  lying_leg_curl: {n: Leg curl machine, p: knee_flexion, eq: [leg_curl_machine], mu: [hamstrings], mu2: [calves], sk: 1, cues: [Hips down, Slow return]}
+  dumbbell_leg_curl: {n: Dumbbell lying leg curl, p: knee_flexion, eq: [dumbbell, bench], mu: [hamstrings], mu2: [calves], cues: [Hold the weight between the feet, Light and controlled]}
+  slider_leg_curl: {n: Sliding hamstring curl, p: knee_flexion, m: bodyweight_reps, mu: [hamstrings], mu2: [glutes], cues: [Heels on towels, Hips stay up]}
+  nordic_curl: {n: Nordic hamstring curl, p: knee_flexion, m: bodyweight_reps, eq: [bench], mu: [hamstrings], sk: 4, adv: true, no: [hamstring, knee], cues: [Anchor the ankles, Lower as slowly as you can]}
+
+  leg_extension: {n: Leg extension, p: knee_extension, eq: [leg_extension_machine], mu: [quads], sk: 1, no: [knee], cues: [Pause at the top, Lower slowly]}
+  wall_sit: {n: Wall sit, p: knee_extension, m: timed, mu: [quads], mu2: [glutes], sk: 1, cues: [Back flat on the wall, Thighs as low as comfortable]}
+
+  dumbbell_calf_raise: {n: Dumbbell calf raise, p: calf, eq: [dumbbell], mu: [calves], no: [achilles], cues: [Full height, Slow lower]}
+  single_leg_calf_raise: {n: Single-leg calf raise, p: calf, m: bodyweight_reps, mu: [calves], uni: true, sk: 1, no: [achilles], cues: [Hold a support, Pause at the top]}
+  seated_soleus_raise: {n: Seated calf raise, p: calf, eq: [dumbbell, bench], mu: [calves], sk: 1, cues: [Weight on the knees, Move slowly]}
+
+  dumbbell_curl: {n: Dumbbell curl, p: elbow_flexion, eq: [dumbbell], mu: [biceps], mu2: [forearms], sk: 1, cues: [Palms turn up as you lift, Lower fully]}
+  cable_curl: {n: Cable curl, p: elbow_flexion, eq: [cable], mu: [biceps], mu2: [forearms], sk: 1, cues: [Elbows still, Squeeze at the top]}
+  barbell_curl: {n: Straight-bar curl, p: elbow_flexion, eq: [barbell], mu: [biceps], mu2: [forearms], no: [wrist, elbow], cues: [Do not rock, Full range]}
+  hammer_curl: {n: Hammer curl, p: elbow_flexion, eq: [dumbbell], mu: [biceps, forearms], sk: 1, cues: [Palms face each other, No swinging]}
+  band_curl: {n: Band curl, p: elbow_flexion, eq: [resistance_band], mu: [biceps], sk: 1, cues: [Stand on the band, Control the return]}
+  towel_curl: {n: Self-resisted towel curl, p: elbow_flexion, m: bodyweight_reps, mu: [biceps], mu2: [forearms], sk: 1, cues: [Loop a towel under one foot, Resist with the leg]}
+
+  cable_pushdown: {n: Cable triceps pushdown, p: elbow_extension, eq: [cable], mu: [triceps], sk: 1, cues: [Elbows pinned, Straighten fully]}
+  dumbbell_overhead_extension: {n: Overhead dumbbell extension, p: elbow_extension, eq: [dumbbell], mu: [triceps], no: [shoulder, elbow], cues: [Elbows point up, Deep controlled stretch]}
+  skull_crusher: {n: Lying triceps extension, p: elbow_extension, eq: [barbell, bench], mu: [triceps], sk: 3, adv: true, no: [elbow, wrist], cues: [Bar to the forehead line, Upper arms still]}
+  band_pushdown: {n: Band pushdown, p: elbow_extension, eq: [resistance_band], mu: [triceps], sk: 1, cues: [Anchor high, Elbows by the sides]}
+  close_grip_push_up: {n: Close-grip push-up, p: elbow_extension, m: bodyweight_reps, mu: [triceps], mu2: [chest, front_delts], no: [wrist, elbow], cues: [Hands under the chest, Elbows brush the ribs]}
+  bench_dip: {n: Bench dip, p: elbow_extension, m: bodyweight_reps, eq: [bench], mu: [triceps], mu2: [front_delts], no: [shoulder, wrist], cues: [Hips close to the bench, Small comfortable range]}
+
+  dumbbell_lateral_raise: {n: Dumbbell lateral raise, p: shoulder_isolation, eq: [dumbbell], mu: [side_delts], cues: [Lead with the elbows, Stop at shoulder height]}
+  cable_face_pull: {n: Cable face pull, p: shoulder_isolation, eq: [cable], mu: [rear_delts], mu2: [upper_back], cues: [Rope to the eyes, Thumbs back]}
+  band_pull_apart: {n: Band pull-apart, p: shoulder_isolation, eq: [resistance_band], mu: [rear_delts], mu2: [upper_back], sk: 1, cues: [Arms long, Squeeze the shoulder blades]}
+  floor_y_raise: {n: Floor Y raise, p: shoulder_isolation, m: bodyweight_reps, mu: [rear_delts, upper_back], sk: 1, cues: [Lie face down, Lift arms into a Y]}
+
+  cable_crunch: {n: Cable crunch, p: core, eq: [cable], mu: [abs], cues: [Curl the ribs to the hips, Hips stay still]}
+  dead_bug: {n: Dead bug, p: core, m: bodyweight_reps, mu: [abs], mu2: [hip_flexors], sk: 1, cues: [Lower back stays down, Move opposite arm and leg]}
+  hanging_knee_raise: {n: Hanging knee raise, p: core, m: bodyweight_reps, eq: [pull_up_bar], mu: [abs, hip_flexors], mu2: [forearms], sk: 3, cues: [No swinging, Tuck the pelvis]}
+  front_plank: {n: Front plank, p: core, m: timed, mu: [abs], mu2: [obliques], sk: 1, cues: [Elbows under shoulders, Squeeze glutes]}
+  sit_up: {n: Sit-up, p: core, m: bodyweight_reps, mu: [abs, hip_flexors], no: [low_back], cues: [Move smoothly, Do not pull the head]}
+
+  pallof_press: {n: Band or cable anti-twist press, p: anti_rotation, eq: ["cable|resistance_band"], mu: [obliques], mu2: [abs], cues: [Stand side-on, Press out and resist]}
+  side_plank: {n: Side plank, p: anti_rotation, m: timed, mu: [obliques], mu2: [abs, glutes], uni: true, sk: 1, cues: [Elbow under shoulder, Hips forward]}
+
+  farmer_carry: {n: Farmer carry, p: carry, m: timed, eq: ["dumbbell|kettlebell"], mu: [forearms], mu2: [upper_back, abs], sk: 1, cues: [Walk tall, Short steady steps]}
+  bear_crawl: {n: Bear crawl, p: carry, m: timed, mu: [abs], mu2: [front_delts, quads], no: [wrist], cues: [Knees just off the floor, Move slowly]}
+
+  kettlebell_swing: {n: Kettlebell swing, p: swing, eq: [kettlebell], mu: [glutes, hamstrings], mu2: [lower_back, abs], sk: 3, no: [low_back], cues: [Snap the hips, Arms are ropes]}
+  dumbbell_swing: {n: Dumbbell swing, p: swing, eq: [dumbbell], mu: [glutes, hamstrings], mu2: [lower_back], sk: 3, no: [low_back], cues: [Both hands under one head, Snap the hips]}
+  broad_hinge_snap: {n: Hip snap drill, p: swing, m: bodyweight_reps, mu: [glutes, hamstrings], sk: 1, cues: [Hinge slowly, Stand up fast]}
+
+  track_sprint: {n: Flat sprint, p: sprint, m: distance_time, eq: [track], mu: [hamstrings, glutes], mu2: [calves, quads], hi: true, sk: 3, no: [hamstring, achilles, ankle, knee], cues: [Tall posture, Stop when speed drops]}
+  hill_sprint: {n: Hill sprint, p: sprint, m: distance_time, eq: [hill], mu: [glutes, quads], mu2: [calves, hamstrings], hi: true, no: [achilles, ankle], cues: [Short sharp steps, Walk down to recover]}
+  treadmill_incline_sprint: {n: Incline treadmill sprint, p: sprint, m: distance_time, eq: [treadmill], mu: [glutes, quads], mu2: [calves, hamstrings], hi: true, no: [achilles, ankle, hamstring], cues: [Use the safety clip, Step off to the side rails carefully]}
+  bike_sprint: {n: Bike sprint, p: sprint, m: distance_time, eq: [bike], mu: [quads, glutes], mu2: [hamstrings], sk: 1, cues: [Set the saddle first, Build over a few seconds]}
+  sled_push: {n: Sled push, p: sprint, m: distance_time, eq: [sled], mu: [quads, glutes], mu2: [calves], cues: [Low body angle, Drive with each step]}
+  high_knees: {n: High-knee run on the spot, p: sprint, m: timed, mu: [hip_flexors, calves], hi: true, sk: 1, no: [achilles, ankle], cues: [Quick light feet, Stop while still sharp]}
+  seated_arm_drive: {n: Seated arm-drive intervals, p: sprint, m: timed, mu: [front_delts], mu2: [abs], sk: 1, cues: [Sit tall, Drive arms fast]}
+
+  box_jump: {n: Box jump, p: box_jump, m: jump, eq: [box], mu: [quads, glutes], mu2: [calves], hi: true, sk: 3, cues: [Land softly, Step down]}
+  depth_jump: {n: Depth jump, p: depth_jump, m: jump, eq: [box], mu: [quads, calves], mu2: [glutes], hi: true, sk: 4, adv: true, no: [knee, achilles, ankle, low_back], cues: [Step off, Spring up immediately]}
+  broad_jump: {n: Standing broad jump, p: jump, m: jump, mu: [glutes, quads], mu2: [hamstrings, calves], hi: true, cues: [Swing the arms, Stick the landing]}
+  split_bounds: {n: Alternating bounds, p: jump, m: jump, mu: [glutes, calves], mu2: [quads, hamstrings], hi: true, sk: 3, uni: true, cues: [Cover distance, Stay tall]}
+  squat_jump: {n: Squat jump, p: jump, m: jump, mu: [quads, glutes], mu2: [calves], hi: true, cues: [Quarter squat, Quiet landing]}
+  pogo_hop: {n: Low pogo hops, p: jump, m: jump, mu: [calves], mu2: [quads], sk: 1, no: [achilles], cues: [Stiff ankles, Small quick hops]}
+  snap_down: {n: Snap-down landing drill, p: jump, m: jump, mu: [quads, glutes], sk: 1, cues: [Rise to the toes, Drop into a quiet athletic stance]}
+
+  med_ball_chest_throw: {n: Medicine ball chest pass, p: throw, m: throw, eq: [medicine_ball], mu: [chest], mu2: [triceps, front_delts], cues: [Step in, Throw hard]}
+  med_ball_rotational_throw: {n: Medicine ball side throw, p: throw, m: throw, eq: [medicine_ball], mu: [obliques], mu2: [glutes, front_delts], uni: true, cues: [Load the back hip, Turn then release]}
+  med_ball_slam: {n: Medicine ball slam, p: throw, m: throw, eq: [medicine_ball], mu: [abs], mu2: [lats], no: [low_back], cues: [Reach tall, Slam through the hips]}
+  band_rotational_snap: {n: Band rotation snap, p: throw, m: throw, eq: [resistance_band], mu: [obliques], mu2: [abs], uni: true, sk: 1, cues: [Anchor at chest height, Turn fast and return slowly]}
+  shadow_throw: {n: Fast shadow throw, p: throw, m: throw, mu: [obliques], mu2: [front_delts], uni: true, sk: 1, cues: [No weight needed, Move as fast as is comfortable]}
+
+  zone2_bike: {n: Easy bike ride, p: zone2, m: cardio_zone, eq: [bike], mu: [quads], mu2: [glutes, calves], sk: 1, cues: [Talk-test pace, Light steady resistance]}
+  zone2_incline_walk: {n: Incline treadmill walk, p: zone2, m: cardio_zone, eq: [treadmill], mu: [glutes, calves], sk: 1, cues: [No holding the rails, Talk-test pace]}
+  zone2_row: {n: Easy rowing, p: zone2, m: cardio_zone, eq: [rower], mu: [upper_back, quads], mu2: [lats, glutes], cues: [Legs then arms, Relaxed rate]}
+  zone2_walk: {n: Brisk walk, p: zone2, m: cardio_zone, mu: [calves], mu2: [glutes], sk: 1, cues: [Comfortable stride, Talk-test pace]}
+
+  hip_flexor_stretch: {n: Half-kneeling hip stretch, p: mobility_hip, m: mobility, mu: [hip_flexors], mu2: [quads], uni: true, sk: 1, cues: [Tuck the pelvis, Breathe slowly]}
+  deep_squat_hold: {n: Supported deep squat hold, p: mobility_hip, m: mobility, mu: [adductors], mu2: [glutes, calves], sk: 1, no: [knee], cues: [Hold a support, Sink gently]}
+  thoracic_rotation: {n: Side-lying chest rotation, p: mobility_upper, m: mobility, mu: [upper_back], mu2: [chest], uni: true, sk: 1, cues: [Knees stay together, Follow the hand with your eyes]}
+  hamstring_floss: {n: Lying hamstring mobiliser, p: mobility_lower, m: mobility, mu: [hamstrings], uni: true, sk: 1, cues: [Hold behind the thigh, Straighten and bend gently]}
+  ankle_rocks: {n: Knee-to-wall ankle rocks, p: mobility_lower, m: mobility, mu: [calves], uni: true, sk: 1, cues: [Heel down, Knee tracks over toes]}
+  shoulder_wall_slide: {n: Wall slide, p: mobility_upper, m: mobility, mu: [front_delts], mu2: [upper_back], sk: 1, cues: [Ribs down, Slide only as far as comfortable]}
+
+  sport_or_play: {n: Sport or active play, p: free_activity, m: free_activity, mu: [quads], mu2: [glutes, calves], sk: 1, cues: [Warm up first, Keep it enjoyable]}

@@ -1,0 +1,44 @@
+# FORGE AI
+
+AI-powered fitness and nutrition app. Working rules are in `CLAUDE.md`, the build order in
+`FORGE_AI_BUILD_PLAN.md`, and the binding training and nutrition rules in
+`FORGE_AI_SCIENCE_SPEC.md`.
+
+**Status: M2 (exercise library and programmes).** All exercise content is draft and hidden outside local and test (ADR 0011). A new user can register, complete onboarding with the safety checks and see source-labelled BMI, BMR and TDEE. Everything after M1 is still contract only (those routes answer 501).
+
+## Run it
+
+Needs [uv](https://docs.astral.sh/uv/), Node 22 and Xcode, plus either Docker/OrbStack or the
+Docker-free local services (ADR 0010).
+
+```bash
+make infra            # Postgres, Redis, MinIO in Docker ...
+make infra-local      # ... or without Docker (first time: scripts/local-infra.sh install)
+make migrate          # apply migrations
+make seed             # load the draft exercise catalogue
+make api              # the API on :8000
+make worker           # second terminal: background jobs (data export, account purge)
+make mobile           # third terminal: the app in the iOS simulator
+```
+
+## Check it
+
+```bash
+make check    # lint, type-check, API and app tests, OpenAPI freshness (needs the services running)
+make migrate-check   # upgrade from empty, downgrade to base, upgrade again (test database)
+make client   # regenerate docs/openapi.json and packages/api-client
+```
+
+## Where things are
+
+| Path | What |
+|---|---|
+| `docs/erd.md` | Data model |
+| `docs/adr/` | Architecture decisions |
+| `docs/api-spec.md`, `docs/openapi.json` | API contract |
+| `docs/srs.md`, `docs/ux-blueprint.md` | Requirements and screens |
+| `apps/api/app/domain/` | Pure engines and `science_defaults.yaml` |
+| `apps/api/app/modules/` | One folder per module: router, service, repo |
+| `apps/mobile/src/theme/` | Design tokens |
+| `apps/mobile/src/app/` | Screens (expo-router) |
+| `scripts/local-infra.sh` | Postgres, Redis and MinIO without Docker |

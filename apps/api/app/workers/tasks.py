@@ -1,0 +1,78 @@
+"""Background jobs. Synchronous: Celery workers do not run the API's event loop."""
+
+import logging
+from datetime import UTC, datetime, timedelta
+from uuid import UUID
+
+from sqlalchemy import delete, select
+
+from app import storage
+from app.config import get_settings
+from app.db.models import AccountJob, AuditLog, User
+from app.db.session import sync_session
+from app.workers import export
+from app.workers.celery_app import celery_app
+
+log = logging.getLogger(__name__)
+
+
+def export_prefix(user_id: UUID) -> str:
+    return f"exports/{user_id}/"
+
+
+@celery_app.task(name="forge.export_user_data")  # type: ignore[untyped-decorator]
+def export_user_data(job_id: str) -> str:
+    """Write the user's data as JSON to object storage and mark the job done."""
+    with sync_session() as session:
+        job = session.get(AccountJob, UUID(job_id))
+        if job is None or job.kind != "export" or job.status not in ("queued", "running"):
+            return "skipped"
+        job.status = "running"
+        session.commit()
+        try:
+            document = export.build_export(session, job.user_id)
+            key = f"{export_prefix(job.user_id)}{job.id}.json"
+            storage.put_object(key, export.to_json(document), "application/json")
+        except Exception:
+            log.exception("export job failed")
+            session.rollback()
+            job.status = "failed"
+            job.completed_at = datetime.now(UTC)
+            session.commit()
+            return "failed"
+        job.status = "done"
+        job.result_object_key = key
+        job.completed_at = datetime.now(UTC)
+        session.add(
+            AuditLog(
+                user_id=job.user_id,
+                action="export.completed",
+                resource_type="account_job",
+                resource_id=job.id,
+            )
+        )
+        session.commit()
+        return "done"
+
+
+@celery_app.task(name="forge.purge_deleted_accounts")  # type: ignore[untyped-decorator]
+def purge_deleted_accounts(now_iso: str | None = None) -> int:
+    """Permanently remove accounts whose deletion grace period has ended.
+
+    Deleting the user row cascades to everything the user owns. Audit rows are kept with
+    the user reference removed. `now_iso` exists so the grace period can be tested.
+    """
+    now = datetime.fromisoformat(now_iso) if now_iso else datetime.now(UTC)
+    cutoff = now - timedelta(days=get_settings().account_deletion_grace_days)
+    purged = 0
+    with sync_session() as session:
+        due = session.execute(
+            select(User.id).where(User.deleted_at.is_not(None), User.deleted_at <= cutoff)
+        ).scalars()
+        for user_id in list(due):
+            storage.delete_prefix(export_prefix(user_id))
+            session.add(AuditLog(user_id=None, action="account.purged"))
+            session.execute(delete(User).where(User.id == user_id))
+            session.commit()
+            purged += 1
+    return purged

@@ -1,0 +1,16 @@
+.DS_Store
+.env
+.env.local
+*.pyc
+__pycache__/
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+node_modules/
+.expo/
+dist/
+# Large seed sources stay out of git (build plan §3)
+data/raw/
