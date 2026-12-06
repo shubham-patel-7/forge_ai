@@ -15,6 +15,7 @@ from app import seed
 from app.common.ids import uuid7
 from app.common.time import local_today, utcnow
 from app.db.models import (
+    PLAN_STATES,
     Equipment,
     Exercise,
     ProgramDay,
@@ -68,7 +69,7 @@ async def athlete_for(
     equipment = await session.execute(
         select(Equipment.slug)
         .join(UserEquipment, UserEquipment.equipment_id == Equipment.id)
-        .where(UserEquipment.user_id == user_id)
+        .where(UserEquipment.user_id == user_id, UserEquipment.state.in_(PLAN_STATES))
     )
     limitations = set(
         (

@@ -62,7 +62,7 @@ Root stack
 | M1 | Welcome, register (age gate, consents), sign in, onboarding steps (every spec §3 field, optional ones skippable), PAR-Q+-style screen, SCOFF-style screen, special situations, result and acknowledgement, assessment (BMI, BMR, TDEE, WHtR, body fat with source labels), profile edit, privacy (export, delete) |
 | M2 | Exercise search and filters, exercise detail, custom exercise form, programme list, programme detail (weeks → days → slots), plan editor, generate-plan flow, programme library |
 | M3 | Today card, active workout, set entry sheets per modality, rest timer, swap/skip/reorder, finish summary, history list and detail |
-| M4 | Equipment manager, "equipment unavailable" sheet with alternatives |
+| M4 | Equipment manager, "equipment unavailable" sheet with alternatives. **As built:** each ticked item has "Yes / Light only / Often taken / Some days"; the workout card has "Equipment unavailable" (ask what is missing, then ranked swaps with a fidelity label, explanation and differences, or an honest "nothing is a fair swap" with the easier step) next to the library "Swap"; a one-time safety-pins note before heavy bench or squat; a warning on sign-out with unsent workout changes. |
 | M5 | Recommendation chips, strength and volume charts, PR list, consistency |
 | M6 | Calorie and maintenance calculators, goal setup with rail notices, macro dashboard, weight log and trend, maintenance review |
 | M7 | Food search, barcode scan, food detail and serving picker, day log, recipe and custom food builders, meal plan, shopping list |

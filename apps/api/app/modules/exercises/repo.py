@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import get_settings
 from app.db.models import (
+    NOW_STATES,
     Equipment,
     Exercise,
     ExerciseEquipment,
@@ -20,6 +21,7 @@ from app.db.models import (
     Muscle,
     UserEquipment,
 )
+from app.domain.alternatives import default_ceiling, load_profile
 from app.domain.planner import ExerciseInfo
 
 
@@ -32,7 +34,9 @@ def visible_to(user_id: UUID) -> ColumnElement[bool]:
 
 def doable_with(user_id: UUID) -> ColumnElement[bool]:
     """True when every equipment group of the exercise has at least one owned option."""
-    owned = select(UserEquipment.equipment_id).where(UserEquipment.user_id == user_id)
+    owned = select(UserEquipment.equipment_id).where(
+        UserEquipment.user_id == user_id, UserEquipment.state.in_(NOW_STATES)
+    )
     missing_group = (
         select(ExerciseEquipment.option_group)
         .where(ExerciseEquipment.exercise_id == Exercise.id)
@@ -50,6 +54,7 @@ class Details:
     muscles: list[tuple[str, float, str]] = field(default_factory=list)
     patterns: list[str] = field(default_factory=list)  # primary first
     equipment: dict[int, list[str]] = field(default_factory=dict)  # option group -> slugs
+    categories: dict[str, str] = field(default_factory=dict)  # equipment slug -> category
     favourite: bool = False
 
     @property
@@ -80,12 +85,18 @@ async def details(session: AsyncSession, ids: Iterable[UUID], user_id: UUID) -> 
     for exercise_id, slug in patterns:
         out[exercise_id].patterns.append(slug)
     equipment = await session.execute(
-        select(ExerciseEquipment.exercise_id, ExerciseEquipment.option_group, Equipment.slug)
+        select(
+            ExerciseEquipment.exercise_id,
+            ExerciseEquipment.option_group,
+            Equipment.slug,
+            Equipment.category,
+        )
         .join(Equipment, Equipment.id == ExerciseEquipment.equipment_id)
         .where(ExerciseEquipment.exercise_id.in_(out))
     )
-    for exercise_id, group, slug in equipment:
+    for exercise_id, group, slug, category in equipment:
         out[exercise_id].equipment.setdefault(group, []).append(slug)
+        out[exercise_id].categories[slug] = category
     favourites = await session.execute(
         select(ExerciseFavourite.exercise_id).where(
             ExerciseFavourite.user_id == user_id,
@@ -108,13 +119,15 @@ async def visible_rows(
 
 
 def planner_info(row: Exercise, found: Details) -> ExerciseInfo:
+    groups = tuple(frozenset(found.equipment[g]) for g in sorted(found.equipment))
+    profile = load_profile(row.logging_modality, groups, found.categories)
     return ExerciseInfo(
         id=str(row.id),
         name=row.name,
         pattern=found.patterns[0],
         modality=row.logging_modality,
         muscles={slug: activation for slug, activation, _ in found.muscles},
-        equipment=tuple(frozenset(found.equipment[g]) for g in sorted(found.equipment)),
+        equipment=groups,
         high_impact=row.impact_level == "high",
         skill=row.skill_demand,
         beginner=row.beginner_suitable,
@@ -122,6 +135,9 @@ def planner_info(row: Exercise, found: Details) -> ExerciseInfo:
         heavy_barbell=row.heavy_barbell,
         order=row.preference_order,
         auto=row.owner_user_id is None,
+        unilateral=row.laterality == "unilateral",
+        profile=profile,
+        ceiling=row.resistance_ceiling or default_ceiling(profile),
     )
 
 

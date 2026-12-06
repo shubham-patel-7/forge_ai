@@ -1,8 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Alert, Platform } from 'react-native';
 
 import { ApiError, NetworkError } from '@/api/client';
 import { api, forge, lastUser, onSessionEnded, rememberUser, type Preferences, type Profile } from '@/api/forge';
-import { hasLiveWorkout, startWorkoutRuntime, stopWorkoutRuntime } from '@/workout/runtime';
+import { flush, hasLiveWorkout, pendingChanges, startWorkoutRuntime, stopWorkoutRuntime } from '@/workout/runtime';
 
 /**
  * Where the person is in the app:
@@ -114,6 +115,27 @@ export function useSession(): SessionValue {
   const value = useContext(SessionContext);
   if (!value) throw new Error('useSession must be used inside SessionProvider');
   return value;
+}
+
+/** Sign out, but say so first when workout changes have not reached the server yet. */
+export function useSignOut(): () => void {
+  const { signOut } = useSession();
+  return useCallback(() => {
+    const pending = pendingChanges();
+    if (pending === 0 || Platform.OS === 'web') {
+      void signOut();
+      return;
+    }
+    Alert.alert(
+      'Workout changes not sent yet',
+      `${pending} ${pending === 1 ? 'change is' : 'changes are'} only on this phone. They stay here and are sent the next time you sign in on this phone.`,
+      [
+        { text: 'Try sending now', onPress: () => void flush() },
+        { text: 'Sign out anyway', style: 'destructive', onPress: () => void signOut() },
+        { text: 'Cancel', style: 'cancel' },
+      ],
+    );
+  }, [signOut]);
 }
 
 /** A message a person can act on, whatever went wrong. */

@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
-import { useState, type ComponentProps, type ReactNode } from 'react';
+import { Children, useState, type ComponentProps, type ReactNode } from 'react';
 import { Pressable, TextInput, View, type TextInputProps } from 'react-native';
 
 import { useTheme } from '@/theme';
@@ -336,7 +336,11 @@ export function Notice({ tone = 'info', title, children }: NoticeProps) {
       <Ionicons name={icon} size={22} color={color} />
       <View style={{ flex: 1, gap: space.xs }}>
         {title ? <AppText variant="bodyStrong">{title}</AppText> : null}
-        {typeof children === 'string' ? <AppText tone="muted">{children}</AppText> : children}
+        {Children.toArray(children).every((c) => typeof c === 'string' || typeof c === 'number') ? (
+          <AppText tone="muted">{children}</AppText>
+        ) : (
+          children
+        )}
       </View>
     </View>
   );

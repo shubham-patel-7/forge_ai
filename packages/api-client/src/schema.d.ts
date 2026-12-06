@@ -4030,9 +4030,11 @@ export interface components {
             } | null;
             /**
              * State
-             * @description One of the five availability states in product spec §8
+             * @description available: use freely. limited: light or narrow load range. busy: shared and often taken. occasional: only some days, so plans do not rely on it. unavailable: no.
+             * @default available
+             * @enum {string}
              */
-            state: string;
+            state: "available" | "limited" | "busy" | "occasional" | "unavailable";
         };
         /** UserUpdate */
         UserUpdate: {

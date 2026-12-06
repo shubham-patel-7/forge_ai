@@ -51,6 +51,9 @@ class ScienceDefaults(BaseModel):
     safety_rails: dict[str, ScienceValue]
     assessment: dict[str, ScienceValue] = Field(default_factory=dict)
     training: dict[str, ScienceValue] = Field(default_factory=dict)
+    alternatives: dict[str, ScienceValue] = Field(default_factory=dict)
+    pattern_similarity: dict[str, ScienceValue] = Field(default_factory=dict)
+    profile_similarity: dict[str, ScienceValue] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def _known_schema(self) -> "ScienceDefaults":
@@ -93,6 +96,21 @@ class ScienceDefaults(BaseModel):
             return self.training[key].numbers()
         except KeyError:
             raise KeyError(f"unknown training default: {key}") from None
+
+    def alt(self, key: str) -> ScienceValue:
+        """An alternatives-engine default (build plan §5.3). Unknown keys fail loudly."""
+        try:
+            return self.alternatives[key]
+        except KeyError:
+            raise KeyError(f"unknown alternatives default: {key}") from None
+
+    def pair(self, table: str, a: str, b: str) -> float:
+        """Similarity of two different values; 1 when equal, 0 when the pair is not listed."""
+        if a == b:
+            return 1.0
+        pairs = self.pattern_similarity if table == "pattern" else self.profile_similarity
+        found = pairs.get(f"{a}|{b}") or pairs.get(f"{b}|{a}")
+        return found.number() if found else 0.0
 
     def unreviewed(self) -> list[str]:
         return sorted(k for k, v in self.safety_rails.items() if not v.is_reviewed)

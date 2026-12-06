@@ -60,6 +60,8 @@ export type ProgramDay = Schemas['ProgramDay'];
 export type Slot = Schemas['Slot'];
 export type TodayWorkout = Schemas['TodayWorkout'];
 export type EquipmentItem = Schemas['EquipmentItem'];
+export type EquipmentState = Schemas['UserEquipmentEntry']['state'];
+export type Alternative = Schemas['Alternative'];
 export type LimitationTag = Schemas['Limitations']['active'][number];
 export type LoggingModality = ExerciseSummary['logging_modality'];
 
@@ -198,14 +200,14 @@ export const forge = {
       : api.request<void>('DELETE', `${V1}/exercises/${id}/favourite`),
 
   equipment: () => api.request<EquipmentItem[]>('GET', `${V1}/equipment`),
-  myEquipment: async () => {
-    const profile = await api.request<Schemas['EquipmentProfile']>('GET', `${V1}/equipment/profile`);
-    return profile.items.map((item) => item.equipment_id);
-  },
-  saveEquipment: (ids: string[]) =>
-    api.request<Schemas['EquipmentProfile']>('PUT', `${V1}/equipment/profile`, {
-      body: { items: ids.map((id) => ({ equipment_id: id, state: 'available' })) },
-    }),
+  myEquipment: async () =>
+    (await api.request<Schemas['EquipmentProfile']>('GET', `${V1}/equipment/profile`)).items,
+  saveEquipment: (items: Schemas['UserEquipmentEntry'][]) =>
+    api.request<Schemas['EquipmentProfile']>('PUT', `${V1}/equipment/profile`, { body: { items } }),
+  notAccessibleToday: (body: Schemas['EquipmentOverrides']) =>
+    api.request<Schemas['EquipmentOverrides']>('PUT', `${V1}/equipment/overrides`, { body }),
+  alternatives: (body: Schemas['AlternativesRequest']) =>
+    api.request<Schemas['AlternativesResponse']>('POST', `${V1}/exercises/alternatives`, { body }),
   limitations: async () =>
     (await api.request<Schemas['Limitations']>('GET', `${V1}/profile/limitations`)).active,
   saveLimitations: (active: LimitationTag[]) =>

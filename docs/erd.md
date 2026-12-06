@@ -430,7 +430,7 @@ erDiagram
 | Table | Delta | Why |
 |---|---|---|
 | `exercises` | New `heavy_barbell`, `preference_order`. | RIR rail for heavy lifts; planner order. |
-| `exercise_media`, `exercise_equivalencies`, `user_equipment_state`, `science_config` | Not created. | No licensed media; M4; YAML is the source of truth. |
+| `exercise_media`, `science_config` | Not created. | No licensed media; YAML is the source of truth. `exercise_equivalencies` and `user_equipment_state` arrived in M4 (§4c). |
 | `user_equipment` | Primary key `(user_id, equipment_id)`. | |
 | `training_programs` | No `data_source_id`, `library_program_id` or `current_version_id`; new `library_key`, `activated_on`. `user_id` is not null. | The library lives in the content file; current version is the highest number; `today` needs the start date. |
 
@@ -445,6 +445,15 @@ erDiagram
 | `set_logs` | New `user_id` (authorisation), `deleted_at` (tombstone), `server_received_at`. UQ `(exercise_session_id, set_index)` applies to live rows only. | A late older edit must not undo a delete. |
 | `client_operations` | `(id, user_id, client_op_id, op_type, result, reason, created_at)`, UQ `(user_id, client_op_id)`. Pruned after 30 days by `prune_client_operations`. | Idempotent writes (rule 5). |
 | `working_set_logs` (view) | Live set rows of type working, drop or failure. | One definition of "counts towards volume" (warm-ups excluded). |
+
+### 4c. Deltas made in M4 (section 3)
+
+| Table | Delta | Why |
+|---|---|---|
+| `user_equipment` | Check on `state`: `available`, `limited`, `busy`, `occasional`, `unavailable`. | ADR 0013 answers open question 2. |
+| `user_equipment_state` | `(id, user_id, equipment_id, local_date, workout_session_id, created_at, updated_at)`, UQ `(user_id, equipment_id, local_date)`. No `state` column: a row means "not accessible that day". | "Not accessible today". |
+| `exercise_equivalencies` | As drawn, plus `data_source_id` (required) and timestamps; UQ `(original_exercise_id, alternative_exercise_id)`; `reviewed_by` and `reviewed_at` set together. Seeded with the science spec §5 table, unreviewed. | Rule 11; reviewed pairs outrank computed ones. |
+| `exercises` | New `resistance_ceiling` (`high`, `medium`, `low`, or null = judged from equipment). | Resistance adequacy (ADR 0013). |
 
 ## 5. Live workouts and progression
 
@@ -878,7 +887,7 @@ erDiagram
 ## 10. Open questions for the product owner
 
 1. Spec §19 entity list: anything named there that is missing here?
-2. Spec §8 "five equipment states": exact names?
+2. ~~Spec §8 "five equipment states": exact names?~~ Chosen in M4: ADR 0013.
 3. Spec §5 "six programme categories": exact names?
 4. Spec §3 onboarding fields: any field not covered by `user_profiles` / `user_preferences`?
 5. Should `coach_messages.content` and workout/food `notes` be app-level encrypted (cost: no server-side search)?

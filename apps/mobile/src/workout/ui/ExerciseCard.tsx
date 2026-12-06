@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native';
 import type { ExerciseSummary } from '@/api/forge';
 import { AppText } from '@/components/AppText';
 import { Button, Card, Pill } from '@/components/Card';
-import { Checkbox } from '@/components/Form';
+import { Checkbox, Notice } from '@/components/Form';
 import { describePrescription, DraftTag } from '@/features/training';
 import type { UnitSystem } from '@/lib/units';
 import { useTheme } from '@/theme';
@@ -14,10 +14,12 @@ import { exerciseDone, type LocalExercise, type SetLog } from '@/workout/model';
 import * as run from '@/workout/runtime';
 import type { Schemas } from '@forge/api-client';
 
+import { Alternatives } from './Alternatives';
 import { Picker } from './Picker';
 import { SetRow } from './SetRow';
 
 interface Props {
+  sessionId: string;
   exercise: LocalExercise;
   open: boolean;
   first: boolean;
@@ -28,11 +30,19 @@ interface Props {
 }
 
 const WORKING = ['working', 'drop', 'failure'];
+// Lifts where a bar can pin you: bench and squat (science spec §2.3). Deadlifts can be dropped.
+const PINNABLE = ['horizontal_push', 'squat'];
 
-export function ExerciseCard({ exercise, open, first, last, system, disabled, onToggle }: Props) {
+export function ExerciseCard({ sessionId, exercise, open, first, last, system, disabled, onToggle }: Props) {
   const { space } = useTheme();
   const [previous, setPrevious] = useState<Schemas['LastPerformance'] | null>(null);
-  const [swapping, setSwapping] = useState(false);
+  const [mode, setMode] = useState<'actions' | 'search' | 'alternatives'>('actions');
+  const [spotterSeen, setSpotterSeen] = useState(() => run.spotterAcknowledged(sessionId));
+  const needsSpotterNote =
+    !spotterSeen &&
+    exercise.performed.rir_floor > 0 &&
+    exercise.performed.equipment.includes('barbell') &&
+    PINNABLE.includes(exercise.performed.primary_pattern);
   const done = exerciseDone(exercise);
   const swapped = exercise.performed.id !== exercise.planned.id;
 
@@ -104,6 +114,22 @@ export function ExerciseCard({ exercise, open, first, last, system, disabled, on
 
       {open ? (
         <View style={{ gap: space.md }}>
+          {needsSpotterNote ? (
+            <Notice tone="warning">
+              Heavy {exercise.performed.name.toLowerCase()}: set safety pins or arms just below the bottom of the
+              lift, or have a spotter. Sets to failure stay off for this lift in the app.
+            </Notice>
+          ) : null}
+          {needsSpotterNote ? (
+            <Button
+              label="Got it"
+              variant="secondary"
+              onPress={() => {
+                run.acknowledgeSpotter(sessionId);
+                setSpotterSeen(true);
+              }}
+            />
+          ) : null}
           {exercise.prescription.notes ? (
             <AppText variant="caption" tone="warning">
               {exercise.prescription.notes}
@@ -148,18 +174,29 @@ export function ExerciseCard({ exercise, open, first, last, system, disabled, on
               Noted. This exercise will not be progressed. If pain keeps coming back, see a clinician.
             </AppText>
           ) : null}
-          {swapping ? (
+          {mode === 'search' ? (
             <Picker
               askReason
-              onClose={() => setSwapping(false)}
+              onClose={() => setMode('actions')}
               onPick={(to, reason) => {
-                setSwapping(false);
+                setMode('actions');
+                void run.swapExercise(exercise.id, to, reason);
+              }}
+            />
+          ) : mode === 'alternatives' ? (
+            <Alternatives
+              sessionId={sessionId}
+              exercise={exercise}
+              onClose={() => setMode('actions')}
+              onSwap={(to, reason) => {
+                setMode('actions');
                 void run.swapExercise(exercise.id, to, reason);
               }}
             />
           ) : (
             <View style={{ flexDirection: 'row', gap: space.md, flexWrap: 'wrap' }}>
-              <Button label="Swap" variant="secondary" disabled={disabled} onPress={() => setSwapping(true)} />
+              <Button label="Equipment unavailable" variant="secondary" disabled={disabled} onPress={() => setMode('alternatives')} />
+              <Button label="Swap" variant="secondary" disabled={disabled} onPress={() => setMode('search')} />
               {!exercise.skipped ? (
                 <Button label="Skip exercise" variant="secondary" disabled={disabled} onPress={() => void run.skipExercise(exercise.id, true)} />
               ) : null}

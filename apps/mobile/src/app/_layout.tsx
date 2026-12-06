@@ -3,7 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, View } from 'react-native';
 
 import { API_URL } from '@/api/forge';
-import { SessionProvider, useSession } from '@/auth/session';
+import { SessionProvider, useSession, useSignOut } from '@/auth/session';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Card';
 import { useTheme } from '@/theme';
@@ -11,7 +11,8 @@ import { useTheme } from '@/theme';
 /** Shown while the stored session is checked, or when the server cannot be reached. */
 function Gate() {
   const { colors, space } = useTheme();
-  const { phase, reload, signOut } = useSession();
+  const { phase, reload } = useSession();
+  const signOut = useSignOut();
   return (
     <View
       style={{
@@ -37,7 +38,7 @@ function Gate() {
           </AppText>
           <View style={{ alignSelf: 'stretch', gap: space.sm }}>
             <Button label="Try again" onPress={() => void reload()} />
-            <Button label="Sign out" variant="secondary" onPress={() => void signOut()} />
+            <Button label="Sign out" variant="secondary" onPress={signOut} />
           </View>
         </>
       )}

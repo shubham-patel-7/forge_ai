@@ -1,6 +1,6 @@
 # FORGE AI — Software requirements
 
-Status: approved at the end of M0. **M1 (ACC, ONB, ASM), M2 (EXR, PRG) and M3 (WKT) requirements are built and tested, with the limits noted under each milestone.**
+Status: approved at the end of M0. **M1 (ACC, ONB, ASM), M2 (EXR, PRG), M3 (WKT) and M4 (EQP, ALT) requirements are built and tested, with the limits noted under each milestone.**
 
 > **Unverified against the product spec.** The *FORGE AI Master Product Requirements* (§3–§16, §23) was not available. These requirements are derived from `FORGE_AI_BUILD_PLAN.md` and `FORGE_AI_SCIENCE_SPEC.md`. Where the product spec says more, it wins unless the science spec is safer.
 
@@ -91,6 +91,8 @@ Each requirement has an ID, the milestone that delivers it, and acceptance crite
 | ALT-2 | Honesty | Never presented as identical; below threshold returns "no comparable option" with nearest regression/progression. |
 | ALT-3 | Quality | Gold set: top 3 contains an expert-approved alternative in ≥ 90% of cases; zero hard-filter violations; SS §5 fidelity table reproduced. |
 | ALT-4 | Slot fallbacks | No track → hill, bike, treadmill or sled; no box → step-ups or low-impact jumps; no medicine ball → other explosive throws or jumps. |
+
+**Built in M4, with these limits:** EQP-1: the five states are named in ADR 0013 (the product spec was not in the repository, so the product owner chose them). Plate and dumbbell inventory is stored but not yet used to judge load. ALT-3: the gold set (108 cases, 99% top-3) is a **draft written by the project, not expert-approved**; the "expert-approved" part of the criterion is open until a coach reviews it. No curated pair is reviewed yet, so no result is labelled "coach reviewed". ALT-4: a missing box falls back to low-impact jumps (pogo hops, snap-downs), not step-ups, because the engine keeps jumps with jumps. The "equipment unavailable" swap needs a connection, like every swap. Also built: a one-time note before heavy bench or squat to set safety pins or have a spotter (it does not lift the no-failure rule), and a warning when signing out with workout changes not yet sent.
 
 ### M5 — Progression and analytics
 

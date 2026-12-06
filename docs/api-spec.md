@@ -74,7 +74,7 @@ The machine-readable contract is [`openapi.json`](openapi.json), generated from 
 |---|---|---|---|---|
 | GET | `/api/v1/exercises` | Search and filter exercises | token | M2 (live) |
 | POST | `/api/v1/exercises` | Create a custom exercise | token | M2 (live) |
-| POST | `/api/v1/exercises/alternatives` | 3-5 alternatives with fidelity labels, or an honest 'no comparable option' | token | M4 |
+| POST | `/api/v1/exercises/alternatives` | 3-5 alternatives with fidelity labels, or an honest 'no comparable option' | token | M4 (live) |
 | DELETE | `/api/v1/exercises/{exercise_id}` | Soft-delete a custom exercise | token | M2 (live) |
 | GET | `/api/v1/exercises/{exercise_id}` | Exercise detail | token | M2 (live) |
 | PATCH | `/api/v1/exercises/{exercise_id}` | Edit a custom exercise | token | M2 (live) |
@@ -86,7 +86,7 @@ The machine-readable contract is [`openapi.json`](openapi.json), generated from 
 | Method | Path | Purpose | Auth | Built in |
 |---|---|---|---|---|
 | GET | `/api/v1/equipment` | Equipment master list | token | M2 (live) |
-| PUT | `/api/v1/equipment/overrides` | Not accessible today | token | M4 |
+| PUT | `/api/v1/equipment/overrides` | Not accessible today | token | M4 (live) |
 | GET | `/api/v1/equipment/profile` | My equipment | token | M2 (live) |
 | PUT | `/api/v1/equipment/profile` | Replace my equipment | token | M2 (live) |
 
@@ -248,6 +248,16 @@ The machine-readable contract is [`openapi.json`](openapi.json), generated from 
 | `GET /sync/changes` moved to M9 | Not needed for M3's exit criteria. |
 | The export adds workout sessions, exercises, sets and client operations | They are the user's data. |
 | Instants are returned in UTC (`Z`) | A retry used to return a different offset. |
+
+## Changes made in M4
+
+| Change | Why |
+|---|---|
+| `UserEquipmentEntry.state` is one of `available`, `limited`, `busy`, `occasional`, `unavailable` | The five states (ADR 0013). Plans rely only on the first three. |
+| `PUT /equipment/overrides` replaces the day's "not accessible today" list; `422 invalid_date` if the date is not today (±1 day for time zones), `422 unknown_equipment`, `404` for someone else's workout | One list per local date. |
+| `POST /exercises/alternatives` is live. `409 onboarding_required` before a profile exists; `404` for an exercise or workout the user cannot see. `unavailable_equipment` takes equipment slugs. `engine_version` is `alternatives-1`. | Build plan §5.3. |
+| `GET /exercises?available_only=true` counts `occasional` equipment and ignores `unavailable` | "What can I do with what is here". |
+| The export adds `user_equipment_state` | It is the user's data. |
 
 ## Open questions
 

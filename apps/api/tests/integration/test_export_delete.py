@@ -28,6 +28,7 @@ def test_every_user_owned_table_is_in_the_export() -> None:
         "account_jobs", "assessment_snapshots", "audit_logs", "body_measurements",
         "client_operations", "consents", "exercise_favourites", "exercise_sessions",
         "refresh_tokens", "safety_screenings", "set_logs", "training_programs", "user_equipment",
+        "user_equipment_state",
         "user_limitations", "user_preferences", "user_profiles", "weight_logs", "workout_sessions",
     ]  # fmt: skip
 

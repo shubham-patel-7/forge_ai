@@ -11,6 +11,7 @@ from app.db.models import (
     Equipment,
     Exercise,
     ExerciseEquipment,
+    ExerciseEquivalency,
     ExerciseMuscle,
     ExercisePattern,
     ExerciseRelation,
@@ -85,6 +86,7 @@ def run(session: Session) -> int:
         row.preference_order = order
         row.contraindication_tags = spec.get("no", [])
         row.joint_stress_tags = spec.get("no", [])
+        row.resistance_ceiling = spec.get("cap")
         row.coaching = {
             "cues": spec["cues"],
             "common_mistakes": [pattern["mistake"]],
@@ -133,8 +135,33 @@ def run(session: Session) -> int:
                         relation=relation,
                     )
                 )
+    _equivalencies(session, data, rows, source.id)
     session.commit()
     return len(rows)
+
+
+def _equivalencies(
+    session: Session, data: dict[str, Any], rows: dict[str, Exercise], source_id: Any
+) -> None:
+    """Upsert the curated pairs. A reviewer's sign-off on an existing pair is never touched."""
+    for original, pairs in data.get("equivalencies", {}).items():
+        for alternative, fidelity, differences in pairs:
+            row = session.execute(
+                select(ExerciseEquivalency).where(
+                    ExerciseEquivalency.original_exercise_id == rows[original].id,
+                    ExerciseEquivalency.alternative_exercise_id == rows[alternative].id,
+                )
+            ).scalar_one_or_none()
+            if row is None:
+                row = ExerciseEquivalency(
+                    original_exercise_id=rows[original].id,
+                    alternative_exercise_id=rows[alternative].id,
+                )
+                session.add(row)
+            if row.reviewed_by is None:
+                row.fidelity = fidelity
+                row.differences = differences
+                row.data_source_id = source_id
 
 
 if __name__ == "__main__":

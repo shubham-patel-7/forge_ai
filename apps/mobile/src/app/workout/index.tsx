@@ -158,6 +158,7 @@ export default function WorkoutScreen() {
       {session.exercises.map((e, i) => (
         <ExerciseCard
           key={e.id}
+          sessionId={session.id}
           exercise={e}
           open={current === e.id}
           first={i === 0}

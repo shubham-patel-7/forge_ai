@@ -6,7 +6,7 @@ Human-readable companion to the `data_sources` table (ADR 0007). A source is add
 
 | Source | Use | Licence | Attribution text | Legal review | Status |
 |---|---|---|---|---|---|
-| FORGE original content | Exercise descriptions, cues, programmes | Owned | none needed | n/a | Written from M2 |
+| FORGE original content | Exercise descriptions, cues, programmes; from M4 the curated swap pairs (from the science spec §5 table) and the alternatives gold set | Owned | none needed | n/a | Written from M2 |
 | User generated | Custom foods, exercises, recipes | User's own; stays in the user's namespace | none | Terms of service wording needed | From M2 |
 | USDA FoodData Central | Generic foods | To confirm | To confirm | Not done | Candidate (M7) |
 | Open Food Facts | Packaged foods, barcodes | To confirm (ODbL expected: attribution and share-alike) | To confirm | Not done | Candidate (M7) |

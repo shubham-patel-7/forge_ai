@@ -1,0 +1,141 @@
+# Alternatives gold set (build plan §5.3 #6, M4 exit criterion).
+#
+# DRAFT, AWAITING COACH REVIEW. Written by the FORGE project from the draft catalogue. The test
+# needs an acceptable answer in the top 3 for at least 90% of cases and zero hard-filter breaks.
+# When a coach reviews this file, record who and when here, and fix any case they disagree with.
+reviewed_by: null
+reviewed_at: null
+
+presets:
+  gym: all
+  home: [dumbbell, kettlebell, bench, resistance_band, pull_up_bar]
+  bands: [resistance_band]
+  none: []
+
+# x: original, eq: preset, minus: equipment not accessible today, lvl: experience
+# (default intermediate), lim: limitations, ok: acceptable answers (any one in the top 3)
+cases:
+  # horizontal push
+  - {x: barbell_bench_press, eq: gym, minus: [barbell], ok: [dumbbell_bench_press, machine_chest_press]}
+  - {x: barbell_bench_press, eq: home, ok: [dumbbell_bench_press, dumbbell_floor_press]}
+  - {x: barbell_bench_press, eq: none, ok: [push_up, incline_push_up]}
+  - {x: barbell_bench_press, eq: bands, ok: [push_up, incline_push_up]}
+  - {x: dumbbell_bench_press, eq: gym, minus: [dumbbell], ok: [barbell_bench_press, machine_chest_press]}
+  - {x: dumbbell_bench_press, eq: home, minus: [bench], ok: [dumbbell_floor_press]}
+  - {x: machine_chest_press, eq: home, ok: [dumbbell_bench_press, dumbbell_floor_press]}
+  - {x: machine_chest_press, eq: none, ok: [push_up, incline_push_up]}
+  - {x: push_up, eq: none, lim: [wrist], ok: [incline_push_up]}
+  - {x: dip, eq: gym, minus: [dip_bars], ok: [dumbbell_bench_press, machine_chest_press, barbell_bench_press, close_grip_push_up, push_up]}
+  - {x: dumbbell_floor_press, eq: none, ok: [push_up, incline_push_up]}
+  - {x: incline_push_up, eq: home, lvl: beginner, ok: [push_up, dumbbell_floor_press, dumbbell_bench_press]}
+  # vertical push
+  - {x: barbell_overhead_press, eq: gym, minus: [barbell], ok: [seated_dumbbell_press, dumbbell_standing_press]}
+  - {x: barbell_overhead_press, eq: home, ok: [seated_dumbbell_press, dumbbell_standing_press]}
+  - {x: seated_dumbbell_press, eq: none, ok: [pike_push_up]}
+  - {x: seated_dumbbell_press, eq: bands, ok: [band_overhead_press, pike_push_up]}
+  - {x: seated_dumbbell_press, eq: gym, minus: [dumbbell], ok: [barbell_overhead_press, landmine_press]}
+  - {x: dumbbell_standing_press, eq: gym, lim: [shoulder], ok: [landmine_press, seated_dumbbell_press, band_overhead_press]}
+  - {x: landmine_press, eq: home, ok: [dumbbell_standing_press, seated_dumbbell_press]}
+  - {x: pike_push_up, eq: home, ok: [seated_dumbbell_press, dumbbell_standing_press]}
+  # horizontal pull
+  - {x: barbell_row, eq: gym, minus: [barbell], ok: [chest_supported_row, seated_cable_row, one_arm_dumbbell_row]}
+  - {x: barbell_row, eq: gym, lim: [low_back], ok: [chest_supported_row, seated_cable_row]}
+  - {x: seated_cable_row, eq: home, ok: [chest_supported_row, one_arm_dumbbell_row]}
+  - {x: seated_cable_row, eq: bands, ok: [band_row]}
+  - {x: chest_supported_row, eq: home, minus: [bench], ok: [one_arm_dumbbell_row]}
+  - {x: one_arm_dumbbell_row, eq: none, ok: [prone_floor_pull]}
+  - {x: inverted_row, eq: home, ok: [one_arm_dumbbell_row, chest_supported_row, band_row]}
+  - {x: band_row, eq: gym, ok: [seated_cable_row, chest_supported_row, one_arm_dumbbell_row]}
+  # vertical pull
+  - {x: lat_pulldown, eq: home, ok: [pull_up, band_assisted_pull_up, band_pulldown]}
+  - {x: lat_pulldown, eq: gym, minus: [lat_pulldown], ok: [pull_up, band_assisted_pull_up]}
+  - {x: lat_pulldown, eq: bands, ok: [band_pulldown]}
+  - {x: lat_pulldown, eq: none, ok: [towel_slide_pulldown]}
+  - {x: lat_pulldown, eq: home, lvl: beginner, ok: [band_assisted_pull_up, band_pulldown]}
+  - {x: pull_up, eq: gym, minus: [pull_up_bar], ok: [lat_pulldown]}
+  - {x: pull_up, eq: bands, ok: [band_pulldown]}
+  - {x: band_assisted_pull_up, eq: gym, minus: [pull_up_bar], ok: [lat_pulldown]}
+  - {x: band_pulldown, eq: gym, ok: [lat_pulldown, band_assisted_pull_up, pull_up]}
+  # squat
+  - {x: barbell_back_squat, eq: gym, minus: [barbell], ok: [goblet_squat, leg_press, trap_bar_deadlift, box_squat_dumbbell]}
+  - {x: barbell_back_squat, eq: home, ok: [goblet_squat, box_squat_dumbbell, split_squat]}
+  - {x: barbell_back_squat, eq: gym, lim: [knee], ok: [box_squat_dumbbell, leg_press, goblet_squat]}
+  - {x: barbell_back_squat, eq: gym, lim: [low_back], ok: [leg_press, goblet_squat, split_squat, box_squat_dumbbell, trap_bar_deadlift]}
+  - {x: leg_press, eq: home, ok: [goblet_squat, box_squat_dumbbell, split_squat]}
+  - {x: leg_press, eq: gym, minus: [leg_press], ok: [goblet_squat, barbell_back_squat, trap_bar_deadlift, box_squat_dumbbell]}
+  - {x: leg_press, eq: none, ok: [bodyweight_squat, reverse_lunge]}
+  - {x: goblet_squat, eq: none, ok: [bodyweight_squat, reverse_lunge]}
+  - {x: goblet_squat, eq: gym, minus: [dumbbell, kettlebell], ok: [leg_press, barbell_back_squat, trap_bar_deadlift]}
+  - {x: trap_bar_deadlift, eq: gym, minus: [trap_bar], ok: [barbell_back_squat, leg_press, goblet_squat, barbell_deadlift]}
+  - {x: box_squat_dumbbell, eq: none, ok: [bodyweight_squat]}
+  - {x: bodyweight_squat, eq: home, ok: [goblet_squat, box_squat_dumbbell]}
+  # hinge
+  - {x: barbell_deadlift, eq: gym, minus: [barbell], ok: [kettlebell_deadlift, romanian_deadlift, trap_bar_deadlift]}
+  - {x: barbell_deadlift, eq: home, ok: [romanian_deadlift, kettlebell_deadlift]}
+  - {x: barbell_deadlift, eq: gym, lim: [low_back], ok: [romanian_deadlift, kettlebell_deadlift, barbell_hip_thrust, trap_bar_deadlift]}
+  - {x: romanian_deadlift, eq: none, ok: [hip_hinge_reach, glute_bridge]}
+  - {x: romanian_deadlift, eq: gym, minus: [barbell, dumbbell], ok: [kettlebell_deadlift]}
+  - {x: kettlebell_deadlift, eq: home, minus: [kettlebell], ok: [romanian_deadlift]}
+  - {x: barbell_good_morning, eq: gym, minus: [barbell], ok: [romanian_deadlift, kettlebell_deadlift]}
+  - {x: hip_hinge_reach, eq: home, ok: [romanian_deadlift, kettlebell_deadlift]}
+  # hip thrust
+  - {x: barbell_hip_thrust, eq: home, ok: [dumbbell_hip_thrust]}
+  - {x: barbell_hip_thrust, eq: none, ok: [glute_bridge]}
+  - {x: dumbbell_hip_thrust, eq: gym, minus: [dumbbell], ok: [barbell_hip_thrust]}
+  - {x: glute_bridge, eq: gym, ok: [barbell_hip_thrust, dumbbell_hip_thrust]}
+  # lunge
+  - {x: split_squat, eq: none, ok: [reverse_lunge]}
+  - {x: split_squat, eq: gym, minus: [dumbbell], ok: [step_up, reverse_lunge]}
+  - {x: rear_foot_elevated_split_squat, eq: home, lim: [knee], ok: [split_squat, step_up, reverse_lunge]}
+  - {x: walking_lunge, eq: home, ok: [split_squat, reverse_lunge, step_up]}
+  - {x: step_up, eq: none, ok: [reverse_lunge]}
+  - {x: reverse_lunge, eq: home, ok: [split_squat, walking_lunge, step_up]}
+  # knee flexion and extension
+  - {x: lying_leg_curl, eq: home, ok: [dumbbell_leg_curl, slider_leg_curl, nordic_curl]}
+  - {x: lying_leg_curl, eq: none, ok: [slider_leg_curl]}
+  - {x: dumbbell_leg_curl, eq: gym, minus: [dumbbell], ok: [lying_leg_curl, nordic_curl]}
+  - {x: nordic_curl, eq: gym, lim: [hamstring], ok: [lying_leg_curl, dumbbell_leg_curl, slider_leg_curl]}
+  - {x: lying_leg_curl, eq: home, lvl: beginner, ok: [dumbbell_leg_curl, slider_leg_curl]}
+  - {x: leg_extension, eq: home, ok: [wall_sit, goblet_squat, split_squat, box_squat_dumbbell]}
+  - {x: leg_extension, eq: gym, lim: [knee], ok: [wall_sit, leg_press, box_squat_dumbbell]}
+  # calf
+  - {x: dumbbell_calf_raise, eq: none, ok: [single_leg_calf_raise]}
+  - {x: single_leg_calf_raise, eq: home, ok: [dumbbell_calf_raise, seated_soleus_raise]}
+  - {x: dumbbell_calf_raise, eq: gym, lim: [achilles], ok: [seated_soleus_raise]}
+  # arms
+  - {x: dumbbell_curl, eq: gym, minus: [dumbbell], ok: [cable_curl, barbell_curl]}
+  - {x: dumbbell_curl, eq: bands, ok: [band_curl]}
+  - {x: dumbbell_curl, eq: none, ok: [towel_curl]}
+  - {x: barbell_curl, eq: gym, lim: [wrist], ok: [hammer_curl, dumbbell_curl, cable_curl]}
+  - {x: cable_curl, eq: home, ok: [dumbbell_curl, hammer_curl, band_curl]}
+  - {x: hammer_curl, eq: gym, minus: [dumbbell], ok: [cable_curl, barbell_curl]}
+  - {x: cable_pushdown, eq: bands, ok: [band_pushdown]}
+  - {x: cable_pushdown, eq: home, ok: [band_pushdown, dumbbell_overhead_extension]}
+  - {x: cable_pushdown, eq: none, ok: [close_grip_push_up]}
+  - {x: skull_crusher, eq: gym, lim: [elbow], ok: [cable_pushdown, band_pushdown]}
+  - {x: dumbbell_overhead_extension, eq: gym, lim: [shoulder], ok: [cable_pushdown, band_pushdown, skull_crusher]}
+  # shoulders
+  - {x: cable_face_pull, eq: home, ok: [band_pull_apart]}
+  - {x: cable_face_pull, eq: none, ok: [floor_y_raise]}
+  - {x: band_pull_apart, eq: gym, ok: [cable_face_pull]}
+  # trunk
+  - {x: cable_crunch, eq: none, ok: [dead_bug, sit_up]}
+  - {x: hanging_knee_raise, eq: gym, minus: [pull_up_bar], ok: [dead_bug, sit_up, cable_crunch]}
+  - {x: sit_up, eq: none, lim: [low_back], ok: [dead_bug, front_plank]}
+  - {x: pallof_press, eq: none, ok: [side_plank]}
+  - {x: front_plank, eq: gym, ok: [dead_bug, side_plank, bear_crawl, cable_crunch, sit_up]}
+  - {x: farmer_carry, eq: none, ok: [bear_crawl, front_plank, side_plank]}
+  # swing
+  - {x: kettlebell_swing, eq: home, minus: [kettlebell], ok: [dumbbell_swing]}
+  - {x: kettlebell_swing, eq: none, ok: [broad_hinge_snap]}
+  # speed and power (M4 exit: safe fallbacks when a track, box or ball is missing)
+  - {x: track_sprint, eq: gym, minus: [track], ok: [hill_sprint, treadmill_incline_sprint, bike_sprint, sled_push]}
+  - {x: track_sprint, eq: home, ok: [high_knees]}
+  - {x: track_sprint, eq: gym, lim: [hamstring], ok: [bike_sprint, sled_push, hill_sprint]}
+  - {x: box_jump, eq: gym, minus: [box], ok: [squat_jump, broad_jump, pogo_hop, snap_down]}
+  - {x: box_jump, eq: gym, lim: [knee], ok: [pogo_hop, snap_down]}
+  - {x: med_ball_rotational_throw, eq: home, ok: [band_rotational_snap, shadow_throw]}
+  - {x: med_ball_rotational_throw, eq: none, ok: [shadow_throw]}
+  # easy cardio
+  - {x: zone2_bike, eq: gym, minus: [bike], ok: [zone2_row, zone2_incline_walk, zone2_walk]}
+  - {x: zone2_row, eq: none, ok: [zone2_walk]}

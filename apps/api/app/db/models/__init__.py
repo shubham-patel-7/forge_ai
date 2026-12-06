@@ -2,10 +2,13 @@
 
 from app.db.models.accounts import AccountJob, AuditLog, Consent, RefreshToken, User
 from app.db.models.exercises import (
+    NOW_STATES,
+    PLAN_STATES,
     DataSource,
     Equipment,
     Exercise,
     ExerciseEquipment,
+    ExerciseEquivalency,
     ExerciseFavourite,
     ExerciseMuscle,
     ExercisePattern,
@@ -13,6 +16,7 @@ from app.db.models.exercises import (
     MovementPattern,
     Muscle,
     UserEquipment,
+    UserEquipmentState,
 )
 from app.db.models.nutrition import WeightLog
 from app.db.models.profiles import (
@@ -39,6 +43,8 @@ from app.db.models.workouts import (
 )
 
 __all__ = [
+    "NOW_STATES",
+    "PLAN_STATES",
     "AccountJob",
     "AssessmentSnapshot",
     "AuditLog",
@@ -49,6 +55,7 @@ __all__ = [
     "Equipment",
     "Exercise",
     "ExerciseEquipment",
+    "ExerciseEquivalency",
     "ExerciseFavourite",
     "ExerciseMuscle",
     "ExercisePattern",
@@ -67,6 +74,7 @@ __all__ = [
     "TrainingProgram",
     "User",
     "UserEquipment",
+    "UserEquipmentState",
     "UserLimitation",
     "UserPreferences",
     "UserProfile",

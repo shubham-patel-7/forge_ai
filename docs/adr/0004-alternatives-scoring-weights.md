@@ -1,6 +1,6 @@
 # 0004 — Alternatives engine weights
 
-Status: proposed (M0), built in M4 · Build plan §1 #3, §5.3 · Science spec §5
+Status: accepted (M4); details settled in ADR 0013 · Build plan §1 #3, §5.3 · Science spec §5
 
 ## Context
 The product spec gives equipment availability a 15% scoring weight **and** makes it a hard filter. After the filter, every remaining candidate scores the same on availability, so the weight does nothing.

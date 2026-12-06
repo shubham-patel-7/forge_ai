@@ -41,6 +41,9 @@ class ExerciseInfo:
     order: int = 0  # lower is preferred
     # False for a user's own exercises: no contraindication data, so never picked automatically.
     auto: bool = True
+    unilateral: bool = False
+    profile: str = "bodyweight"  # free_weight | machine | cable | band | bodyweight | none
+    ceiling: str = "medium"  # how much resistance it can offer: high | medium | low
 
 
 @dataclass(frozen=True)
@@ -140,6 +143,11 @@ def prescribe(slot: Slot, modality: str, athlete: Athlete, cfg: ScienceDefaults)
 # --- Choosing exercises ----------------------------------------------------------------
 
 
+def compatible(modality: str) -> frozenset[str]:
+    """Logging modalities that can stand in for this one."""
+    return _COMPATIBLE.get(modality, frozenset({modality}))
+
+
 def has_equipment(exercise: ExerciseInfo, owned: frozenset[str]) -> bool:
     return all(group & owned for group in exercise.equipment)
 
@@ -169,7 +177,7 @@ def choose(
     used: set[str],
 ) -> tuple[ExerciseInfo | None, str | None]:
     """The exercise for a slot, and why it is not the first choice when it is not."""
-    allowed = _COMPATIBLE.get(slot.modality, frozenset({slot.modality}))
+    allowed = compatible(slot.modality)
     candidates = sorted(
         (e for e in exercises if e.auto and e.pattern in slot.patterns and e.modality in allowed),
         key=lambda e: (slot.patterns.index(e.pattern), e.order),

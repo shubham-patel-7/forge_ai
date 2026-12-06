@@ -1524,6 +1524,7 @@
               "format": "uuid",
               "type": "string"
             },
+            "maxItems": 50,
             "title": "Not Accessible",
             "type": "array"
           },
@@ -6924,14 +6925,21 @@
             "title": "Inventory"
           },
           "state": {
-            "description": "One of the five availability states in product spec \u00a78",
+            "default": "available",
+            "description": "available: use freely. limited: light or narrow load range. busy: shared and often taken. occasional: only some days, so plans do not rely on it. unavailable: no.",
+            "enum": [
+              "available",
+              "limited",
+              "busy",
+              "occasional",
+              "unavailable"
+            ],
             "title": "State",
             "type": "string"
           }
         },
         "required": [
-          "equipment_id",
-          "state"
+          "equipment_id"
         ],
         "title": "UserEquipmentEntry",
         "type": "object"

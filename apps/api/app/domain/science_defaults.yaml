@@ -568,3 +568,71 @@ training:
     source: "Practitioner default for a short sprint done on the spot"
     reviewed_by: null
     reviewed_at: null
+
+# Alternatives engine (build plan §5.3, ADR 0004, science spec §5). Weights from ADR 0004;
+# every other number is a starting point TUNED AGAINST THE DRAFT GOLD SET in
+# tests/golden/alternatives_gold.yaml, which itself awaits a coach's review.
+alternatives:
+  weight_muscle: {value: 0.25, unit: share of score, evidence_grade: C, source: "ADR 0004 / build plan §5.3", reviewed_by: null, reviewed_at: null}
+  weight_pattern: {value: 0.25, unit: share of score, evidence_grade: C, source: "ADR 0004 / build plan §5.3", reviewed_by: null, reviewed_at: null}
+  weight_objective: {value: 0.20, unit: share of score, evidence_grade: C, source: "ADR 0004 / build plan §5.3", reviewed_by: null, reviewed_at: null}
+  weight_resistance: {value: 0.15, unit: share of score, evidence_grade: C, source: "ADR 0004 / build plan §5.3", reviewed_by: null, reviewed_at: null}
+  weight_difficulty: {value: 0.10, unit: share of score, evidence_grade: C, source: "ADR 0004 / build plan §5.3", reviewed_by: null, reviewed_at: null}
+  weight_preference: {value: 0.05, unit: share of score, evidence_grade: C, source: "ADR 0004 / build plan §5.3", reviewed_by: null, reviewed_at: null}
+  fidelity_close: {value: 0.85, unit: score, evidence_grade: C, source: "Tuned against the draft gold set", reviewed_by: null, reviewed_at: null}
+  fidelity_partial: {value: 0.68, unit: score, evidence_grade: C, source: "Tuned against the draft gold set", reviewed_by: null, reviewed_at: null}
+  min_score: {value: 0.5, unit: score, evidence_grade: C, source: "Below this the engine says no comparable option (science spec §5)", reviewed_by: null, reviewed_at: null}
+  min_muscle_similarity: {value: 0.3, unit: cosine similarity, evidence_grade: C, source: "An alternative must train some of the same muscles (science spec §5 honesty rule)", reviewed_by: null, reviewed_at: null}
+  max_score: {value: 0.97, unit: score, evidence_grade: C, source: "Science spec §5: two different movements never score as identical", reviewed_by: null, reviewed_at: null}
+  laterality_factor: {value: 0.8, unit: multiplier, evidence_grade: C, source: "Pattern similarity when one is unilateral and the other is not (build plan §5.3)", reviewed_by: null, reviewed_at: null}
+  limited_factor: {value: 0.8, unit: multiplier, evidence_grade: C, source: "Resistance adequacy when the equipment is marked limited", reviewed_by: null, reviewed_at: null}
+  level_skill: {value: [2, 3, 4], unit: "skill 1-5 for beginner, intermediate, advanced", evidence_grade: C, source: "Science spec §2.3 and §5 skill_demand", reviewed_by: null, reviewed_at: null}
+  max_skill_above_level: {value: 1, unit: skill steps, evidence_grade: C, source: "Build plan §5.3 hard filter: difficulty beyond the user's level by more than one step", reviewed_by: null, reviewed_at: null}
+  difficulty_step_penalty: {value: 0.25, unit: score per skill step above the user's level, evidence_grade: C, source: "Practitioner default", reviewed_by: null, reviewed_at: null}
+  adequacy_high: {value: [1.0, 1.0, 1.0], unit: "beginner, intermediate, advanced", evidence_grade: C, source: "Free weights and machines load any level", reviewed_by: null, reviewed_at: null}
+  adequacy_medium: {value: [0.9, 0.7, 0.5], unit: "beginner, intermediate, advanced", evidence_grade: C, source: "Science spec §5: bodyweight is weaker for advanced trainees", reviewed_by: null, reviewed_at: null}
+  adequacy_low: {value: [0.6, 0.25, 0.15], unit: "beginner, intermediate, advanced", evidence_grade: C, source: "Science spec §5: bodyweight squat is too light for most", reviewed_by: null, reviewed_at: null}
+  preference_scores: {value: [1.0, 0.75, 0.5, 0.0], unit: "favourite, done before, neutral, disliked", evidence_grade: C, source: "Build plan §5.3 preference component", reviewed_by: null, reviewed_at: null}
+  objectives_high: {value: "strength hypertrophy", unit: tags, evidence_grade: C, source: "Science spec §4 rep ranges by load", reviewed_by: null, reviewed_at: null}
+  objectives_medium: {value: "strength hypertrophy endurance", unit: tags, evidence_grade: C, source: "Science spec §4", reviewed_by: null, reviewed_at: null}
+  objectives_low: {value: "hypertrophy endurance", unit: tags, evidence_grade: C, source: "Science spec §4", reviewed_by: null, reviewed_at: null}
+  objectives_timed: {value: "endurance stability", unit: tags, evidence_grade: C, source: "Science spec §4", reviewed_by: null, reviewed_at: null}
+  objectives_distance_time: {value: "speed power", unit: tags, evidence_grade: C, source: "Science spec §4.2", reviewed_by: null, reviewed_at: null}
+  objectives_jump: {value: "power", unit: tags, evidence_grade: C, source: "Science spec §4.2", reviewed_by: null, reviewed_at: null}
+  objectives_throw: {value: "power", unit: tags, evidence_grade: C, source: "Science spec §4.2", reviewed_by: null, reviewed_at: null}
+  objectives_cardio_zone: {value: "endurance", unit: tags, evidence_grade: C, source: "Science spec §4", reviewed_by: null, reviewed_at: null}
+  objectives_mobility: {value: "mobility", unit: tags, evidence_grade: C, source: "Science spec §4", reviewed_by: null, reviewed_at: null}
+  objectives_free_activity: {value: "endurance", unit: tags, evidence_grade: C, source: "Science spec §4", reviewed_by: null, reviewed_at: null}
+
+# Similarity of two different movement patterns (same pattern = 1, unlisted pair = 0).
+pattern_similarity:
+  horizontal_pull|vertical_pull: {value: 0.6, unit: similarity, evidence_grade: C, source: "Science spec §5: inverted row for pulldown is partial", reviewed_by: null, reviewed_at: null}
+  horizontal_push|vertical_push: {value: 0.4, unit: similarity, evidence_grade: C, source: "Practitioner default", reviewed_by: null, reviewed_at: null}
+  elbow_extension|horizontal_push: {value: 0.4, unit: similarity, evidence_grade: C, source: "Science spec §5: compound press is not an isolation", reviewed_by: null, reviewed_at: null}
+  lunge|squat: {value: 0.7, unit: similarity, evidence_grade: C, source: "Science spec §5: split squat for leg press is partial", reviewed_by: null, reviewed_at: null}
+  hinge|squat: {value: 0.3, unit: similarity, evidence_grade: C, source: "Practitioner default", reviewed_by: null, reviewed_at: null}
+  hinge|hip_thrust: {value: 0.6, unit: similarity, evidence_grade: C, source: "Practitioner default", reviewed_by: null, reviewed_at: null}
+  hinge|swing: {value: 0.6, unit: similarity, evidence_grade: C, source: "Practitioner default", reviewed_by: null, reviewed_at: null}
+  hip_thrust|swing: {value: 0.3, unit: similarity, evidence_grade: C, source: "Practitioner default", reviewed_by: null, reviewed_at: null}
+  knee_extension|squat: {value: 0.5, unit: similarity, evidence_grade: C, source: "Practitioner default", reviewed_by: null, reviewed_at: null}
+  knee_extension|lunge: {value: 0.4, unit: similarity, evidence_grade: C, source: "Practitioner default", reviewed_by: null, reviewed_at: null}
+  hinge|knee_flexion: {value: 0.4, unit: similarity, evidence_grade: C, source: "Practitioner default", reviewed_by: null, reviewed_at: null}
+  core|anti_rotation: {value: 0.6, unit: similarity, evidence_grade: C, source: "Practitioner default", reviewed_by: null, reviewed_at: null}
+  carry|core: {value: 0.4, unit: similarity, evidence_grade: C, source: "Practitioner default", reviewed_by: null, reviewed_at: null}
+  anti_rotation|carry: {value: 0.4, unit: similarity, evidence_grade: C, source: "Practitioner default", reviewed_by: null, reviewed_at: null}
+  box_jump|jump: {value: 0.8, unit: similarity, evidence_grade: C, source: "Build plan M4: low-impact jumps replace box jumps", reviewed_by: null, reviewed_at: null}
+  depth_jump|jump: {value: 0.6, unit: similarity, evidence_grade: C, source: "Practitioner default", reviewed_by: null, reviewed_at: null}
+  box_jump|depth_jump: {value: 0.6, unit: similarity, evidence_grade: C, source: "Practitioner default", reviewed_by: null, reviewed_at: null}
+
+# Similarity of two loading profiles (same profile = 1).
+profile_similarity:
+  free_weight|machine: {value: 0.85, unit: similarity, evidence_grade: C, source: "Science spec §5: machine press is close to barbell bench", reviewed_by: null, reviewed_at: null}
+  cable|free_weight: {value: 0.85, unit: similarity, evidence_grade: C, source: "Practitioner default", reviewed_by: null, reviewed_at: null}
+  cable|machine: {value: 0.9, unit: similarity, evidence_grade: C, source: "Practitioner default", reviewed_by: null, reviewed_at: null}
+  band|cable: {value: 0.9, unit: similarity, evidence_grade: C, source: "Science spec §5: band pushdown is close to cable pushdown", reviewed_by: null, reviewed_at: null}
+  band|machine: {value: 0.75, unit: similarity, evidence_grade: C, source: "Practitioner default", reviewed_by: null, reviewed_at: null}
+  band|free_weight: {value: 0.75, unit: similarity, evidence_grade: C, source: "Practitioner default", reviewed_by: null, reviewed_at: null}
+  bodyweight|free_weight: {value: 0.8, unit: similarity, evidence_grade: C, source: "Practitioner default", reviewed_by: null, reviewed_at: null}
+  bodyweight|machine: {value: 0.75, unit: similarity, evidence_grade: C, source: "Practitioner default", reviewed_by: null, reviewed_at: null}
+  bodyweight|cable: {value: 0.75, unit: similarity, evidence_grade: C, source: "Practitioner default", reviewed_by: null, reviewed_at: null}
+  band|bodyweight: {value: 0.8, unit: similarity, evidence_grade: C, source: "Practitioner default", reviewed_by: null, reviewed_at: null}

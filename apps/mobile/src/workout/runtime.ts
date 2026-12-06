@@ -183,6 +183,30 @@ export const moveExercise = (e: string, by: -1 | 1) => apply(model.moveExercise(
 export const swapExercise = (e: string, to: ExerciseSummary, reason: string) =>
   apply(model.swapExercise(live(), e, to, reason, clock()));
 export const addExercise = (summary: ExerciseSummary) => apply(model.addExercise(live(), summary, clock()));
+
+// Equipment found missing during a workout: remembered for later swaps and sent as today's override.
+// shortcut: kept in memory per session, so a restart forgets it; persist it if people ask.
+const missing = new Map<string, Set<string>>();
+export const missingToday = (sessionId: string): string[] => [...(missing.get(sessionId) ?? [])];
+export async function markMissing(sessionId: string, slugs: string[]): Promise<void> {
+  const all = new Set([...missingToday(sessionId), ...slugs]);
+  missing.set(sessionId, all);
+  try {
+    const ids = Object.fromEntries((await forge.equipment()).map((e) => [e.slug, e.id]));
+    await forge.notAccessibleToday({
+      local_date: localDate(),
+      workout_session_id: sessionId,
+      not_accessible: [...all].map((slug) => ids[slug]).filter((id): id is string => !!id),
+    });
+  } catch {
+    // Best effort: the swap itself is already queued, and later swaps send the list anyway.
+  }
+}
+
+const spotterSeen = new Set<string>();
+export const spotterAcknowledged = (sessionId: string) => spotterSeen.has(sessionId);
+export const acknowledgeSpotter = (sessionId: string) => void spotterSeen.add(sessionId);
+export const pendingChanges = () => state.pending;
 export const pauseWorkout = () => apply(model.pause(live(), clock()));
 export const resumeWorkout = () => apply(model.resume(live(), clock()));
 export const finishWorkout = async () => {
