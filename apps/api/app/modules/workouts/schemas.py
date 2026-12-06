@@ -1,8 +1,8 @@
-from datetime import date, datetime
+from datetime import date
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import Field
+from pydantic import AwareDatetime, Field
 
 from app.common.schemas import ApiModel, IntensityTag, LoggingModality, SetStatus, SetType
 from app.modules.exercises.schemas import ExerciseSummary
@@ -73,7 +73,7 @@ class SetLog(ApiModel):
     metrics: SetMetrics | None = None
     pain_flag: bool = False
     notes: str | None = Field(default=None, max_length=500)
-    client_updated_at: datetime
+    client_updated_at: AwareDatetime
 
 
 class ExerciseSession(ApiModel):
@@ -86,6 +86,7 @@ class ExerciseSession(ApiModel):
     prescription_snapshot: Prescription
     quality_over_fatigue: bool
     pain_flag: bool
+    skipped: bool = Field(description="The whole exercise was skipped; its sets stay as they were")
     done: bool = Field(description="Derived: every set completed or skipped. Never stored.")
     sets: list[SetLog]
 
@@ -98,8 +99,8 @@ class WorkoutSession(ApiModel):
     intensity_tag: IntensityTag | None
     local_date: date
     timezone: str
-    started_at: datetime
-    completed_at: datetime | None
+    started_at: AwareDatetime
+    completed_at: AwareDatetime | None
     active_duration_s: int
     progress_pct: float = Field(ge=0, le=100)
     exercises: list[ExerciseSession]
@@ -131,7 +132,7 @@ class StartWorkoutRequest(ApiModel):
     program_day_id: UUID | None = None
     local_date: date
     timezone: str
-    started_at: datetime
+    started_at: AwareDatetime
     exercise_session_ids: list[UUID] = Field(
         default=[], description="Client-generated IDs, in slot order"
     )
@@ -142,7 +143,7 @@ class StartWorkoutRequest(ApiModel):
 
 class _Op(ApiModel):
     client_op_id: UUID
-    client_updated_at: datetime
+    client_updated_at: AwareDatetime
 
 
 class UpsertSetOp(_Op):
@@ -153,6 +154,9 @@ class UpsertSetOp(_Op):
 class DeleteSetOp(_Op):
     op: Literal["delete_set"]
     set_id: UUID
+    exercise_session_id: UUID = Field(
+        description="Lets a delete that arrives before its set still block the older edit"
+    )
 
 
 class SwapExerciseOp(_Op):
@@ -214,10 +218,18 @@ class OpResult(ApiModel):
 
 class SetOpsResponse(ApiModel):
     results: list[OpResult]
-    server_time: datetime
+    server_time: AwareDatetime
 
 
 class CompleteWorkoutRequest(ApiModel):
-    completed_at: datetime
+    completed_at: AwareDatetime
     active_duration_s: int = Field(ge=0)
     notes: str | None = Field(default=None, max_length=2000)
+
+
+class LastPerformance(ApiModel):
+    """The most recent finished session's working sets for one exercise."""
+
+    exercise_id: UUID
+    local_date: date
+    sets: list[SetLog]

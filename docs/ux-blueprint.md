@@ -71,6 +71,8 @@ Root stack
 
 ## 5. Active workout flow (M3)
 
+> **As built in M3:** the readiness check, recommendation chip and PRs on the summary are not built (M5). One exercise is expanded at a time; its sets, "this hurt", swap, skip and reorder are inside the card. The header shows elapsed time, progress, a sync line in words ("Saved on this phone · waiting for signal") and "Something feels wrong". With no signal and an unfinished workout, the app opens straight into it.
+
 ```
 Home "Today" card
    │ Start

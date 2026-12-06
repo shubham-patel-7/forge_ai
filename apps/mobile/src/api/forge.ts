@@ -23,6 +23,11 @@ const secureStore: TokenStore = {
   clear: () => SecureStore.deleteItemAsync(TOKEN_KEY, KEYCHAIN),
 };
 
+const USER_KEY = 'forge.last-user';
+/** The id of whoever is signed in, kept so an unfinished workout can open with no signal. */
+export const rememberUser = (id: string) => SecureStore.setItemAsync(USER_KEY, id, KEYCHAIN);
+export const lastUser = () => SecureStore.getItemAsync(USER_KEY, KEYCHAIN);
+
 let sessionEnded: () => void = () => {};
 /** The session provider registers here to hear when the server ends the session. */
 export function onSessionEnded(listener: () => void): void {
@@ -221,6 +226,23 @@ export const forge = {
     api.request<TodayWorkout>('GET', `${V1}/workouts/today`, {
       query: { local_date: localDate(), timezone: deviceTimezone() },
     }),
+
+  activeWorkout: () => api.request<Schemas['WorkoutSession'] | null>('GET', `${V1}/workouts/active`),
+  workout: (id: string) => api.request<Schemas['WorkoutSession']>('GET', `${V1}/workouts/${id}`),
+  workoutHistory: (cursor?: string) =>
+    api.request<Schemas['Page_WorkoutSummary_']>('GET', `${V1}/workouts/history`, { query: { cursor } }),
+  startWorkout: (body: Schemas['StartWorkoutRequest']) =>
+    api.request<Schemas['WorkoutSession']>('POST', `${V1}/workouts/start`, { body }),
+  sendSetOperations: (operations: Schemas['SetOpsRequest']['operations']) =>
+    api.request<Schemas['SetOpsResponse']>('POST', `${V1}/workouts/sets`, { body: { operations } }),
+  completeWorkout: (id: string, body: Schemas['CompleteWorkoutRequest']) =>
+    api.request<Schemas['WorkoutSession']>('POST', `${V1}/workouts/${id}/complete`, { body }),
+  // The list parameter repeats, which the query helper cannot express, so it is built here (ids are UUIDs).
+  lastPerformance: (ids: string[]) =>
+    api.request<Schemas['LastPerformance'][]>(
+      'GET',
+      `${V1}/workouts/last-performance?${ids.map((id) => `exercise_ids=${id}`).join('&')}`,
+    ),
 
   startExport: () => api.request<ExportJob>('POST', `${V1}/users/me/export`),
   exportStatus: (jobId: string) => api.request<ExportJob>('GET', `${V1}/users/me/export/${jobId}`),

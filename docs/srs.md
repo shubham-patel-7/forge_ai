@@ -1,6 +1,6 @@
 # FORGE AI — Software requirements
 
-Status: approved at the end of M0. **M1 requirements (ACC, ONB, ASM) are built and tested.**
+Status: approved at the end of M0. **M1 (ACC, ONB, ASM), M2 (EXR, PRG) and M3 (WKT) requirements are built and tested, with the limits noted under each milestone.**
 
 > **Unverified against the product spec.** The *FORGE AI Master Product Requirements* (§3–§16, §23) was not available. These requirements are derived from `FORGE_AI_BUILD_PLAN.md` and `FORGE_AI_SCIENCE_SPEC.md`. Where the product spec says more, it wins unless the science spec is safer.
 
@@ -79,6 +79,8 @@ Each requirement has an ID, the milestone that delivers it, and acceptance crite
 | WKT-7 | Offline first | Kill the app mid-workout and resume with all data; a whole workout in airplane mode syncs later with no loss and no duplicates; duplicate and reordered delivery converge. |
 | WKT-8 | Safety in session | "Something feels wrong" shows stop-and-seek-help copy; pain flags; no failure on heavy barbell squat, bench, deadlift without spotter acknowledgement; no RIR or failure prompts on speed/power slots, with a stop suggestion when output drops by the configured share. |
 | WKT-9 | History | Past sessions are shown as performed and never change when the programme is edited. |
+
+**Built in M3, with these limits:** WKT-6 starts a rest timer only when the programme gives a rest time (no invented default; the config default by slot type is not wired yet), and the rest-over notification is scheduled but was not seen firing (not verified on a simulator or device; Expo Go limits notifications). WKT-8 refuses failure and RIR 0 on heavy barbell lifts; there is no spotter acknowledgement to lift that, and no "output dropped" stop suggestion for speed/power work yet. WKT-5: swap and add need a connection; the alternatives score and equipment-unavailable swap are M4. PRs and e1RM are not on the finish summary (M5). WKT-7 was exercised on the iOS simulator (API stopped, app killed and reopened), not with real airplane mode. A workout may also be started without a plan ("free workout"), which the spec did not list.
 
 ### M4 — Equipment and alternatives
 

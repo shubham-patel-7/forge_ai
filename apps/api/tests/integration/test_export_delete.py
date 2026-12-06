@@ -25,9 +25,10 @@ def _download(url: str) -> dict[str, Any]:
 
 def test_every_user_owned_table_is_in_the_export() -> None:
     assert export.owned_tables() == [
-        "account_jobs", "assessment_snapshots", "audit_logs", "body_measurements", "consents",
-        "exercise_favourites", "refresh_tokens", "safety_screenings", "training_programs",
-        "user_equipment", "user_limitations", "user_preferences", "user_profiles", "weight_logs",
+        "account_jobs", "assessment_snapshots", "audit_logs", "body_measurements",
+        "client_operations", "consents", "exercise_favourites", "exercise_sessions",
+        "refresh_tokens", "safety_screenings", "set_logs", "training_programs", "user_equipment",
+        "user_limitations", "user_preferences", "user_profiles", "weight_logs", "workout_sessions",
     ]  # fmt: skip
 
 

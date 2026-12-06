@@ -18,10 +18,13 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.config import get_settings
 
+# Instants always come back in UTC, whatever the server's own time zone is.
+_UTC = {"options": "-c timezone=UTC"}
+
 
 @lru_cache
 def get_engine() -> AsyncEngine:
-    return create_async_engine(get_settings().database_url, pool_pre_ping=True)
+    return create_async_engine(get_settings().database_url, pool_pre_ping=True, connect_args=_UTC)
 
 
 @lru_cache
@@ -36,7 +39,7 @@ async def get_session() -> AsyncIterator[AsyncSession]:
 
 @lru_cache
 def get_sync_engine() -> Engine:
-    return create_engine(get_settings().database_url, pool_pre_ping=True)
+    return create_engine(get_settings().database_url, pool_pre_ping=True, connect_args=_UTC)
 
 
 def sync_session() -> Session:

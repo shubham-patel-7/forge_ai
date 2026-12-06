@@ -70,4 +70,4 @@ async def data_sources(session: SessionDep) -> list[DataSource]:
     "/sync/changes", response_model=ChangeFeed, summary="Pull changes made on other devices"
 )
 async def sync_changes(cursor: Cursor = None) -> ChangeFeed:
-    planned("M3")
+    planned("M9")

@@ -49,6 +49,7 @@ function Routes() {
   const { colors } = useTheme();
   const { phase } = useSession();
   if (phase === 'loading' || phase === 'unreachable') return <Gate />;
+  const ready = phase === 'ready';
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
       <Stack.Protected guard={phase === 'signedOut'}>
@@ -57,13 +58,18 @@ function Routes() {
       <Stack.Protected guard={phase === 'onboarding'}>
         <Stack.Screen name="(onboarding)" />
       </Stack.Protected>
-      <Stack.Protected guard={phase === 'ready'}>
+      <Stack.Protected guard={ready}>
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="history" />
         <Stack.Screen name="assessment" />
         <Stack.Screen name="settings" />
         <Stack.Screen name="equipment" />
         <Stack.Screen name="exercises" />
         <Stack.Screen name="programs" />
+      </Stack.Protected>
+      {/* Declared last so a signed-in person lands on the tabs; with no signal it is the only way in. */}
+      <Stack.Protected guard={ready || phase === 'offline'}>
+        <Stack.Screen name="workout" />
       </Stack.Protected>
     </Stack>
   );

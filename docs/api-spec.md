@@ -32,7 +32,7 @@ The machine-readable contract is [`openapi.json`](openapi.json), generated from 
 | Method | Path | Purpose | Auth | Built in |
 |---|---|---|---|---|
 | GET | `/api/v1/data-sources` | Licences and attribution | public | M2 (live) |
-| GET | `/api/v1/sync/changes` | Pull changes made on other devices | token | M3 |
+| GET | `/api/v1/sync/changes` | Pull changes made on other devices | token | M9 (moved from M3, ADR 0012) |
 | GET | `/health` | Liveness | public | M0 (live) |
 
 ### Accounts, consent, export
@@ -110,13 +110,14 @@ The machine-readable contract is [`openapi.json`](openapi.json), generated from 
 
 | Method | Path | Purpose | Auth | Built in |
 |---|---|---|---|---|
-| GET | `/api/v1/workouts/active` | The one active session, if any | token | M3 |
-| GET | `/api/v1/workouts/history` | Past sessions, newest first | token | M3 |
-| POST | `/api/v1/workouts/sets` | Apply an ordered batch of idempotent operations from the client outbox | token | M3 |
-| POST | `/api/v1/workouts/start` | Start a session and snapshot the prescription | token | M3 |
+| GET | `/api/v1/workouts/last-performance` | The latest finished session's working sets for each exercise (for the previous-performance panel) | token | M3 (live) |
+| GET | `/api/v1/workouts/active` | The one active session, if any | token | M3 (live) |
+| GET | `/api/v1/workouts/history` | Past sessions, newest first | token | M3 (live) |
+| POST | `/api/v1/workouts/sets` | Apply an ordered batch of idempotent operations from the client outbox | token | M3 (live) |
+| POST | `/api/v1/workouts/start` | Start a session and snapshot the prescription | token | M3 (live) |
 | GET | `/api/v1/workouts/today` | Today's planned day, rest and play included | token | M2 (live) |
-| GET | `/api/v1/workouts/{session_id}` | One session as it was performed | token | M3 |
-| POST | `/api/v1/workouts/{session_id}/complete` | Finish a session | token | M3 |
+| GET | `/api/v1/workouts/{session_id}` | One session as it was performed | token | M3 (live) |
+| POST | `/api/v1/workouts/{session_id}/complete` | Finish a session | token | M3 (live) |
 
 ### Progression and analytics
 
@@ -232,6 +233,21 @@ The machine-readable contract is [`openapi.json`](openapi.json), generated from 
 | Equipment accepts only the state `available` | The five states arrive in M4. |
 | `409 library_unavailable`, `409 onboarding_required`, `422 unsafe_prescription`, `422 low_intensity_only` | Refusals the planner can give. |
 | The export adds custom exercises and programme trees | They are the user's data. |
+
+## Changes made in M3
+
+| Change | Why |
+|---|---|
+| New `GET /workouts/last-performance?exercise_ids=…` | The "last time" panel, cached on the phone with today's plan. |
+| `ExerciseSummary.rir_floor` (1 for heavy barbell squat, bench and deadlift, else 0) | So the app never offers failure or 0 in reserve there. The server enforces it too (science spec §2.3). |
+| `ExerciseSession.skipped` | A session rebuilt from the server must know a whole exercise was skipped. |
+| `DeleteSetOp.exercise_session_id` is required | A delete must leave a tombstone even if the set never arrived. |
+| `POST /workouts/start`: `exercise_session_ids` must match the slots that have an exercise; a repeat with the same id returns the same session; `409 session_in_progress` carries the existing session; `422 rest_day`, `422 wrong_exercise_count`, `409 id_conflict` | Idempotent start, one live session per user. |
+| `POST /workouts/sets` answers per operation: `applied`, `duplicate`, `stale_ignored`, `rejected` (+ reason). Late operations on a completed session are accepted. | Exactly-once, out-of-order safe, and a workout finished offline still syncs. |
+| `GET /workouts/today` returns `active_session_id` | The Train tab shows Resume. |
+| `GET /sync/changes` moved to M9 | Not needed for M3's exit criteria. |
+| The export adds workout sessions, exercises, sets and client operations | They are the user's data. |
+| Instants are returned in UTC (`Z`) | A retry used to return a different offset. |
 
 ## Open questions
 

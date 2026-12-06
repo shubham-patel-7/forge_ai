@@ -4,7 +4,7 @@ AI-powered fitness and nutrition app. Working rules are in `CLAUDE.md`, the buil
 `FORGE_AI_BUILD_PLAN.md`, and the binding training and nutrition rules in
 `FORGE_AI_SCIENCE_SPEC.md`.
 
-**Status: M2 (exercise library and programmes).** All exercise content is draft and hidden outside local and test (ADR 0011). A new user can register, complete onboarding with the safety checks and see source-labelled BMI, BMR and TDEE. Everything after M1 is still contract only (those routes answer 501).
+**Status: M3 (live workouts and offline sync).** A workout can be logged set by set, with or without signal, and syncs without loss or duplicates (ADR 0003, 0012). All exercise content is draft and hidden outside local and test (ADR 0011). A new user can register, complete onboarding with the safety checks and see source-labelled BMI, BMR and TDEE. Everything after M3 is still contract only (those routes answer 501).
 
 ## Run it
 

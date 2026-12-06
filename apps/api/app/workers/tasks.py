@@ -8,7 +8,7 @@ from sqlalchemy import delete, select
 
 from app import storage
 from app.config import get_settings
-from app.db.models import AccountJob, AuditLog, User
+from app.db.models import AccountJob, AuditLog, ClientOperation, User
 from app.db.session import sync_session
 from app.workers import export
 from app.workers.celery_app import celery_app
@@ -76,3 +76,15 @@ def purge_deleted_accounts(now_iso: str | None = None) -> int:
             session.commit()
             purged += 1
     return purged
+
+
+@celery_app.task(name="forge.prune_client_operations")  # type: ignore[untyped-decorator]
+def prune_client_operations(now_iso: str | None = None) -> int:
+    """Forget operations older than 30 days: a phone's queue never holds one that old."""
+    now = datetime.fromisoformat(now_iso) if now_iso else datetime.now(UTC)
+    with sync_session() as session:
+        result = session.execute(
+            delete(ClientOperation).where(ClientOperation.created_at < now - timedelta(days=30))
+        )
+        session.commit()
+        return int(result.rowcount or 0)  # type: ignore[attr-defined]

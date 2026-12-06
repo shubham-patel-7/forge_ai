@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { ApiError, NetworkError } from '@/api/client';
-import { api, forge, onSessionEnded, type Preferences, type Profile } from '@/api/forge';
+import { api, forge, lastUser, onSessionEnded, rememberUser, type Preferences, type Profile } from '@/api/forge';
+import { hasLiveWorkout, startWorkoutRuntime, stopWorkoutRuntime } from '@/workout/runtime';
 
 /**
  * Where the person is in the app:
@@ -10,8 +11,9 @@ import { api, forge, onSessionEnded, type Preferences, type Profile } from '@/ap
  *   onboarding   signed in, profile not completed yet
  *   ready        signed in with a profile
  *   unreachable  a session exists but the server cannot be reached; nothing is assumed
+ *   offline      as unreachable, but a workout is unfinished on this phone, so it can go on
  */
-export type Phase = 'loading' | 'signedOut' | 'onboarding' | 'ready' | 'unreachable';
+export type Phase = 'loading' | 'signedOut' | 'onboarding' | 'ready' | 'unreachable' | 'offline';
 
 interface SessionValue {
   phase: Phase;
@@ -46,6 +48,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       return;
     }
     try {
+      const me = await forge.me();
+      await rememberUser(me.id);
+      await startWorkoutRuntime(me.id);
       const prefs = await forge.preferences();
       setPreferences(prefs);
       try {
@@ -61,14 +66,18 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         throw error;
       }
     } catch (error) {
-      if (error instanceof NetworkError) setPhase('unreachable');
-      else if (error instanceof ApiError && error.status === 401) setPhase('signedOut');
+      if (error instanceof NetworkError) {
+        const id = await lastUser();
+        if (id) await startWorkoutRuntime(id);
+        setPhase(id && hasLiveWorkout() ? 'offline' : 'unreachable');
+      } else if (error instanceof ApiError && error.status === 401) setPhase('signedOut');
       else setPhase('unreachable');
     }
   }, []);
 
   useEffect(() => {
     onSessionEnded(() => {
+      stopWorkoutRuntime();
       setProfile(null);
       setPreferences(null);
       setPhase('signedOut');
@@ -88,6 +97,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     } catch {
       // The local session is cleared either way; the server copy expires on its own.
     }
+    stopWorkoutRuntime();
     setProfile(null);
     setPreferences(null);
     setPhase('signedOut');

@@ -1224,6 +1224,12 @@
             "title": "Client Updated At",
             "type": "string"
           },
+          "exercise_session_id": {
+            "description": "Lets a delete that arrives before its set still block the older edit",
+            "format": "uuid",
+            "title": "Exercise Session Id",
+            "type": "string"
+          },
           "op": {
             "const": "delete_set",
             "title": "Op",
@@ -1239,7 +1245,8 @@
           "client_op_id",
           "client_updated_at",
           "op",
-          "set_id"
+          "set_id",
+          "exercise_session_id"
         ],
         "title": "DeleteSetOp",
         "type": "object"
@@ -1841,6 +1848,12 @@
             "title": "Review Status",
             "type": "string"
           },
+          "rir_floor": {
+            "default": 0,
+            "description": "Fewest reps in reserve allowed: 1 for heavy barbell squat, bench and deadlift",
+            "title": "Rir Floor",
+            "type": "number"
+          },
           "setup": {
             "anyOf": [
               {
@@ -2061,6 +2074,11 @@
             "title": "Sets",
             "type": "array"
           },
+          "skipped": {
+            "description": "The whole exercise was skipped; its sets stay as they were",
+            "title": "Skipped",
+            "type": "boolean"
+          },
           "substitution_reason": {
             "anyOf": [
               {
@@ -2083,6 +2101,7 @@
           "prescription_snapshot",
           "quality_over_fatigue",
           "pain_flag",
+          "skipped",
           "done",
           "sets"
         ],
@@ -2156,6 +2175,12 @@
             ],
             "title": "Review Status",
             "type": "string"
+          },
+          "rir_floor": {
+            "default": 0,
+            "description": "Fewest reps in reserve allowed: 1 for heavy barbell squat, bench and deadlift",
+            "title": "Rir Floor",
+            "type": "number"
           }
         },
         "required": [
@@ -3484,6 +3509,36 @@
           "source"
         ],
         "title": "LabelledValue",
+        "type": "object"
+      },
+      "LastPerformance": {
+        "additionalProperties": false,
+        "description": "The most recent finished session's working sets for one exercise.",
+        "properties": {
+          "exercise_id": {
+            "format": "uuid",
+            "title": "Exercise Id",
+            "type": "string"
+          },
+          "local_date": {
+            "format": "date",
+            "title": "Local Date",
+            "type": "string"
+          },
+          "sets": {
+            "items": {
+              "$ref": "#/components/schemas/SetLog"
+            },
+            "title": "Sets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "exercise_id",
+          "local_date",
+          "sets"
+        ],
+        "title": "LastPerformance",
         "type": "object"
       },
       "Limitations": {
@@ -18715,6 +18770,122 @@
           }
         ],
         "summary": "Past sessions, newest first",
+        "tags": [
+          "workouts"
+        ]
+      }
+    },
+    "/api/v1/workouts/last-performance": {
+      "get": {
+        "operationId": "workouts_last_performance",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "exercise_ids",
+            "required": true,
+            "schema": {
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "maxItems": 40,
+              "title": "Exercise Ids",
+              "type": "array"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LastPerformance"
+                  },
+                  "title": "Response Workouts Last Performance",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not allowed, for example under 18"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found, or not owned by the caller"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflicts with the current state"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error, or a safety rule refused it"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many attempts; see `retry_after_s`"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Contract only; implemented in a later milestone"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "The latest finished session's working sets for each exercise",
         "tags": [
           "workouts"
         ]

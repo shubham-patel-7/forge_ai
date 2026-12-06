@@ -31,12 +31,19 @@ from app.db.models.programs import (
     TemplateSlot,
     TrainingProgram,
 )
+from app.db.models.workouts import (
+    ClientOperation,
+    ExerciseSession,
+    SetLog,
+    WorkoutSession,
+)
 
 __all__ = [
     "AccountJob",
     "AssessmentSnapshot",
     "AuditLog",
     "BodyMeasurement",
+    "ClientOperation",
     "Consent",
     "DataSource",
     "Equipment",
@@ -46,6 +53,7 @@ __all__ = [
     "ExerciseMuscle",
     "ExercisePattern",
     "ExerciseRelation",
+    "ExerciseSession",
     "MovementPattern",
     "Muscle",
     "ProgramDay",
@@ -54,6 +62,7 @@ __all__ = [
     "ProgramWeek",
     "RefreshToken",
     "SafetyScreening",
+    "SetLog",
     "TemplateSlot",
     "TrainingProgram",
     "User",
@@ -62,4 +71,5 @@ __all__ = [
     "UserPreferences",
     "UserProfile",
     "WeightLog",
+    "WorkoutSession",
 ]

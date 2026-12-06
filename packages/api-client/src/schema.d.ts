@@ -1339,6 +1339,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workouts/last-performance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The latest finished session's working sets for each exercise */
+        get: operations["workouts_last_performance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/workouts/sets": {
         parameters: {
             query?: never;
@@ -1897,6 +1914,12 @@ export interface components {
              */
             client_updated_at: string;
             /**
+             * Exercise Session Id
+             * Format: uuid
+             * @description Lets a delete that arrives before its set still block the older edit
+             */
+            exercise_session_id: string;
+            /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
              */
@@ -2117,6 +2140,12 @@ export interface components {
              * @enum {string}
              */
             review_status: "draft" | "reviewed" | "custom";
+            /**
+             * Rir Floor
+             * @description Fewest reps in reserve allowed: 1 for heavy barbell squat, bench and deadlift
+             * @default 0
+             */
+            rir_floor: number;
             /** Setup */
             setup: string | null;
             /** Skill Demand */
@@ -2190,6 +2219,11 @@ export interface components {
             quality_over_fatigue: boolean;
             /** Sets */
             sets: components["schemas"]["SetLog"][];
+            /**
+             * Skipped
+             * @description The whole exercise was skipped; its sets stay as they were
+             */
+            skipped: boolean;
             /** Substitution Reason */
             substitution_reason: string | null;
         };
@@ -2225,6 +2259,12 @@ export interface components {
              * @enum {string}
              */
             review_status: "draft" | "reviewed" | "custom";
+            /**
+             * Rir Floor
+             * @description Fewest reps in reserve allowed: 1 for heavy barbell squat, bench and deadlift
+             * @default 0
+             */
+            rir_floor: number;
         };
         /** ExerciseUpdate */
         ExerciseUpdate: {
@@ -2700,6 +2740,24 @@ export interface components {
             unit: string;
             /** Value */
             value: number;
+        };
+        /**
+         * LastPerformance
+         * @description The most recent finished session's working sets for one exercise.
+         */
+        LastPerformance: {
+            /**
+             * Exercise Id
+             * Format: uuid
+             */
+            exercise_id: string;
+            /**
+             * Local Date
+             * Format: date
+             */
+            local_date: string;
+            /** Sets */
+            sets: components["schemas"]["SetLog"][];
         };
         /** Limitations */
         Limitations: {
@@ -12932,6 +12990,91 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Page_WorkoutSummary_"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed, for example under 18 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found, or not owned by the caller */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflicts with the current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error, or a safety rule refused it */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many attempts; see `retry_after_s` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Contract only; implemented in a later milestone */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    workouts_last_performance: {
+        parameters: {
+            query: {
+                exercise_ids: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LastPerformance"][];
                 };
             };
             /** @description Missing or invalid access token */

@@ -176,7 +176,7 @@ erDiagram
 | `user_preferences` | New `bmr_equation`; check `exercise_calories_added = false`. | Equation choice (build plan §1 #7); the policy is enforced by the database too. |
 | `safety_screenings` | New `submission_id`. The current state of a kind is every row of its newest submission. Clearance is a new row, never an update. | Several special situations per submission; history stays immutable. |
 | `users` | `deleted_at` is set when deletion is requested; the purge job hard-deletes after the grace period. | ADR 0009. |
-| `client_operations` | Not created yet. It arrives in M3 with its first user (workout sync). | Nothing in M1 needs it: M1 writes are upserts keyed by natural keys. |
+| `client_operations` | Created in M3 (migration 0004). | Nothing in M1 needed it: M1 writes are upserts keyed by natural keys. |
 | `weight_logs` | Created in M1 (section 6) with `trend_weight_kg` null. | Body weight is an input to the M1 assessment. |
 
 ---
@@ -435,6 +435,16 @@ erDiagram
 | `training_programs` | No `data_source_id`, `library_program_id` or `current_version_id`; new `library_key`, `activated_on`. `user_id` is not null. | The library lives in the content file; current version is the highest number; `today` needs the start date. |
 
 ---
+
+### 4b. Deltas made in M3 (section 5)
+
+| Table | Delta | Why |
+|---|---|---|
+| `workout_sessions` | New `title`. The one-live-session index is `uq_workout_sessions_one_live`. A session untouched for 24 h is set to `abandoned` when another starts. | ADR 0012. |
+| `exercise_sessions` | UQ `(workout_session_id, position)` is deferrable, initially deferred. New `skipped`, `quality_over_fatigue`, `rir_floor`. Still no `done` column. | A reorder swaps positions inside one transaction. The snapshot keeps the rules that applied then. |
+| `set_logs` | New `user_id` (authorisation), `deleted_at` (tombstone), `server_received_at`. UQ `(exercise_session_id, set_index)` applies to live rows only. | A late older edit must not undo a delete. |
+| `client_operations` | `(id, user_id, client_op_id, op_type, result, reason, created_at)`, UQ `(user_id, client_op_id)`. Pruned after 30 days by `prune_client_operations`. | Idempotent writes (rule 5). |
+| `working_set_logs` (view) | Live set rows of type working, drop or failure. | One definition of "counts towards volume" (warm-ups excluded). |
 
 ## 5. Live workouts and progression
 

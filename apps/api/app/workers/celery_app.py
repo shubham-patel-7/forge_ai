@@ -24,6 +24,10 @@ celery_app.conf.update(
         "purge-deleted-accounts": {
             "task": "forge.purge_deleted_accounts",
             "schedule": crontab(hour=3, minute=15),
-        }
+        },
+        "prune-client-operations": {
+            "task": "forge.prune_client_operations",
+            "schedule": crontab(hour=3, minute=45),
+        },
     },
 )
