@@ -446,6 +446,7 @@
           "deficit_input_value": {
             "anyOf": [
               {
+                "maximum": 3000.0,
                 "minimum": 0.0,
                 "type": "number"
               },
@@ -466,9 +467,23 @@
             "title": "Goal Type",
             "type": "string"
           },
+          "goal_weight_kg": {
+            "anyOf": [
+              {
+                "exclusiveMaximum": 400.0,
+                "exclusiveMinimum": 25.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goal Weight Kg"
+          },
           "surplus_pct": {
             "anyOf": [
               {
+                "maximum": 50.0,
                 "minimum": 0.0,
                 "type": "number"
               },
@@ -525,6 +540,17 @@
               }
             ],
             "title": "Effective Rate Pct Per Week"
+          },
+          "maintenance_kcal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LabelledValue"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Formula TDEE, or the observed estimate once you have approved one"
           },
           "protein_basis": {
             "anyOf": [
@@ -594,6 +620,7 @@
           "status",
           "bmr_kcal",
           "tdee_kcal",
+          "maintenance_kcal",
           "targets",
           "protein_basis",
           "effective_rate_pct_per_week",
@@ -1139,6 +1166,7 @@
           "cycle_phase": {
             "anyOf": [
               {
+                "maxLength": 40,
                 "type": "string"
               },
               {
@@ -1146,6 +1174,12 @@
               }
             ],
             "title": "Cycle Phase"
+          },
+          "excluded_from_maintenance": {
+            "default": false,
+            "description": "Travel or illness: kept out of the maintenance estimate",
+            "title": "Excluded From Maintenance",
+            "type": "boolean"
           },
           "timezone": {
             "title": "Timezone",
@@ -1254,11 +1288,14 @@
       "DietPlan": {
         "additionalProperties": false,
         "properties": {
-          "daily_totals": {
+          "constraints": {
+            "$ref": "#/components/schemas/DietPlanRequest"
+          },
+          "days": {
             "items": {
-              "$ref": "#/components/schemas/MacroTargets"
+              "$ref": "#/components/schemas/DietPlanDay"
             },
-            "title": "Daily Totals",
+            "title": "Days",
             "type": "array"
           },
           "generator_version": {
@@ -1275,6 +1312,21 @@
               "$ref": "#/components/schemas/DietPlanMeal"
             },
             "title": "Meals",
+            "type": "array"
+          },
+          "missing_roles": {
+            "description": "Meal parts with no food left after your filters (e.g. no dairy for vegans)",
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Roles",
+            "type": "array"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
             "type": "array"
           },
           "status": {
@@ -1301,11 +1353,41 @@
           "week_start",
           "status",
           "meals",
-          "daily_totals",
+          "days",
           "within_tolerance",
+          "constraints",
+          "missing_roles",
+          "notes",
           "generator_version"
         ],
         "title": "DietPlan",
+        "type": "object"
+      },
+      "DietPlanDay": {
+        "additionalProperties": false,
+        "properties": {
+          "day_index": {
+            "title": "Day Index",
+            "type": "integer"
+          },
+          "target": {
+            "$ref": "#/components/schemas/MacroTargets"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/MacroTargets"
+          },
+          "within_tolerance": {
+            "title": "Within Tolerance",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "day_index",
+          "target",
+          "totals",
+          "within_tolerance"
+        ],
+        "title": "DietPlanDay",
         "type": "object"
       },
       "DietPlanItem": {
@@ -1325,8 +1407,13 @@
                 "type": "null"
               }
             ],
-            "description": "e.g. 2 rotis, 1 katori",
+            "description": "e.g. 2 roti, 1 katori",
             "title": "Household Measure"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
           },
           "name": {
             "title": "Name",
@@ -1338,16 +1425,65 @@
           "quantity_g": {
             "title": "Quantity G",
             "type": "number"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "raw",
+              "cooked",
+              "as_sold"
+            ],
+            "title": "State",
+            "type": "string"
           }
         },
         "required": [
+          "id",
           "food_item_id",
           "name",
+          "state",
+          "role",
           "quantity_g",
           "household_measure",
           "nutrients"
         ],
         "title": "DietPlanItem",
+        "type": "object"
+      },
+      "DietPlanItemUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "food_item_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Swap to another food",
+            "title": "Food Item Id"
+          },
+          "quantity_g": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 2000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity G"
+          }
+        },
+        "title": "DietPlanItemUpdate",
         "type": "object"
       },
       "DietPlanMeal": {
@@ -1368,12 +1504,17 @@
             "title": "Meal Slot",
             "type": "string"
           },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
           "totals": {
             "$ref": "#/components/schemas/MacroTargets"
           }
         },
         "required": [
           "day_index",
+          "position",
           "meal_slot",
           "items",
           "totals"
@@ -1384,6 +1525,26 @@
       "DietPlanRequest": {
         "additionalProperties": false,
         "properties": {
+          "allergens": {
+            "default": [],
+            "description": "Hard filter, never relaxed",
+            "items": {
+              "enum": [
+                "dairy",
+                "egg",
+                "fish",
+                "gluten",
+                "nuts",
+                "peanuts",
+                "sesame",
+                "shellfish",
+                "soy"
+              ],
+              "type": "string"
+            },
+            "title": "Allergens",
+            "type": "array"
+          },
           "budget_level": {
             "anyOf": [
               {
@@ -1400,9 +1561,22 @@
             ],
             "title": "Budget Level"
           },
+          "dislikes": {
+            "default": [],
+            "description": "Food ids to leave out",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Dislikes",
+            "type": "array"
+          },
           "max_cooking_minutes": {
             "anyOf": [
               {
+                "maximum": 180.0,
+                "minimum": 5.0,
                 "type": "integer"
               },
               {
@@ -1421,6 +1595,7 @@
           "region": {
             "anyOf": [
               {
+                "maxLength": 40,
                 "type": "string"
               },
               {
@@ -1428,6 +1603,21 @@
               }
             ],
             "title": "Region"
+          },
+          "restrictions": {
+            "default": [],
+            "description": "Halal removes pork only; meat certification is not checked",
+            "items": {
+              "enum": [
+                "no_beef",
+                "no_pork",
+                "halal",
+                "jain"
+              ],
+              "type": "string"
+            },
+            "title": "Restrictions",
+            "type": "array"
           },
           "week_start": {
             "format": "date",
@@ -2461,6 +2651,15 @@
             "title": "Is Custom",
             "type": "boolean"
           },
+          "kind": {
+            "default": "food",
+            "enum": [
+              "food",
+              "barcode_product"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -2539,6 +2738,17 @@
           "allergen_tags": {
             "default": [],
             "items": {
+              "enum": [
+                "dairy",
+                "egg",
+                "fish",
+                "gluten",
+                "nuts",
+                "peanuts",
+                "sesame",
+                "shellfish",
+                "soy"
+              ],
               "type": "string"
             },
             "title": "Allergen Tags",
@@ -2547,6 +2757,7 @@
           "barcode": {
             "anyOf": [
               {
+                "pattern": "^[0-9]{8,14}$",
                 "type": "string"
               },
               {
@@ -2558,6 +2769,7 @@
           "brand": {
             "anyOf": [
               {
+                "maxLength": 120,
                 "type": "string"
               },
               {
@@ -2592,6 +2804,7 @@
             "items": {
               "$ref": "#/components/schemas/ServingInput"
             },
+            "maxItems": 10,
             "title": "Servings",
             "type": "array"
           },
@@ -2616,6 +2829,19 @@
       "FoodLog": {
         "additionalProperties": false,
         "properties": {
+          "food_item_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null for recipes and barcode products",
+            "title": "Food Item Id"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -2674,6 +2900,7 @@
           "id",
           "local_date",
           "meal_slot",
+          "food_item_id",
           "name",
           "quantity_g",
           "serving_label",
@@ -2699,7 +2926,8 @@
               "barcode",
               "photo_confirmed",
               "saved_meal",
-              "plan"
+              "plan",
+              "recipe"
             ],
             "title": "Entry Method",
             "type": "string"
@@ -2714,6 +2942,7 @@
                 "type": "null"
               }
             ],
+            "description": "A food or a barcode product id (both come from /foods)",
             "title": "Food Item Id"
           },
           "id": {
@@ -2741,6 +2970,7 @@
           },
           "quantity_g": {
             "exclusiveMinimum": 0.0,
+            "maximum": 5000.0,
             "title": "Quantity G",
             "type": "number"
           },
@@ -2760,6 +2990,7 @@
             "anyOf": [
               {
                 "exclusiveMinimum": 0.0,
+                "maximum": 50.0,
                 "type": "number"
               },
               {
@@ -2807,6 +3038,14 @@
           "meal_slot": {
             "anyOf": [
               {
+                "enum": [
+                  "breakfast",
+                  "lunch",
+                  "dinner",
+                  "snack",
+                  "pre_workout",
+                  "post_workout"
+                ],
                 "type": "string"
               },
               {
@@ -2819,6 +3058,7 @@
             "anyOf": [
               {
                 "exclusiveMinimum": 0.0,
+                "maximum": 5000.0,
                 "type": "number"
               },
               {
@@ -2831,6 +3071,7 @@
             "anyOf": [
               {
                 "exclusiveMinimum": 0.0,
+                "maximum": 50.0,
                 "type": "number"
               },
               {
@@ -2838,18 +3079,6 @@
               }
             ],
             "title": "Serving Count"
-          },
-          "serving_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Serving Id"
           }
         },
         "required": [
@@ -2889,6 +3118,15 @@
             "title": "Is Custom",
             "type": "boolean"
           },
+          "kind": {
+            "default": "food",
+            "enum": [
+              "food",
+              "barcode_product"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -2927,6 +3165,17 @@
             "anyOf": [
               {
                 "items": {
+                  "enum": [
+                    "dairy",
+                    "egg",
+                    "fish",
+                    "gluten",
+                    "nuts",
+                    "peanuts",
+                    "sesame",
+                    "shellfish",
+                    "soy"
+                  ],
                   "type": "string"
                 },
                 "type": "array"
@@ -2940,6 +3189,8 @@
           "name": {
             "anyOf": [
               {
+                "maxLength": 160,
+                "minLength": 2,
                 "type": "string"
               },
               {
@@ -2964,6 +3215,7 @@
                 "items": {
                   "$ref": "#/components/schemas/ServingInput"
                 },
+                "maxItems": 10,
                 "type": "array"
               },
               {
@@ -3139,9 +3391,28 @@
             ],
             "title": "Goal Weight Kg"
           },
+          "habit_targets": {
+            "items": {
+              "$ref": "#/components/schemas/HabitTarget"
+            },
+            "title": "Habit Targets",
+            "type": "array"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
+            "type": "string"
+          },
+          "maintenance_kcal": {
+            "$ref": "#/components/schemas/LabelledValue"
+          },
+          "protein_basis": {
+            "enum": [
+              "body_weight",
+              "lean_mass",
+              "goal_weight"
+            ],
+            "title": "Protein Basis",
             "type": "string"
           },
           "rail_notices": {
@@ -3178,7 +3449,10 @@
           "goal_weight_kg",
           "starts_on",
           "targets",
-          "day_type_targets"
+          "maintenance_kcal",
+          "protein_basis",
+          "day_type_targets",
+          "habit_targets"
         ],
         "title": "Goal",
         "type": "object"
@@ -3215,6 +3489,7 @@
           "deficit_input_value": {
             "anyOf": [
               {
+                "maximum": 3000.0,
                 "minimum": 0.0,
                 "type": "number"
               },
@@ -3252,6 +3527,19 @@
             "format": "date",
             "title": "Starts On",
             "type": "string"
+          },
+          "surplus_pct": {
+            "anyOf": [
+              {
+                "maximum": 50.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Surplus Pct"
           }
         },
         "required": [
@@ -3287,6 +3575,7 @@
             "type": "string"
           },
           "value": {
+            "maximum": 100000.0,
             "minimum": 0.0,
             "title": "Value",
             "type": "number"
@@ -3303,6 +3592,12 @@
       "HabitTarget": {
         "additionalProperties": false,
         "properties": {
+          "days_on_target_7d": {
+            "default": 0,
+            "description": "Adherence, never pass/fail",
+            "title": "Days On Target 7D",
+            "type": "integer"
+          },
           "habit": {
             "enum": [
               "steps",
@@ -3318,6 +3613,17 @@
           "target_min": {
             "title": "Target Min",
             "type": "number"
+          },
+          "today": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Today"
           }
         },
         "required": [
@@ -3370,6 +3676,43 @@
         "title": "Health",
         "type": "object"
       },
+      "Ingredient": {
+        "additionalProperties": false,
+        "properties": {
+          "food_item_id": {
+            "format": "uuid",
+            "title": "Food Item Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "quantity_g": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 10000.0,
+            "title": "Quantity G",
+            "type": "number"
+          },
+          "state": {
+            "enum": [
+              "raw",
+              "cooked",
+              "as_sold"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "food_item_id",
+          "quantity_g",
+          "name",
+          "state"
+        ],
+        "title": "Ingredient",
+        "type": "object"
+      },
       "IngredientInput": {
         "additionalProperties": false,
         "properties": {
@@ -3380,6 +3723,7 @@
           },
           "quantity_g": {
             "exclusiveMinimum": 0.0,
+            "maximum": 10000.0,
             "title": "Quantity G",
             "type": "number"
           }
@@ -3734,6 +4078,17 @@
       "Maintenance": {
         "additionalProperties": false,
         "properties": {
+          "base_maintenance_kcal": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Maintenance Kcal"
+          },
           "blended_tdee_kcal": {
             "anyOf": [
               {
@@ -3758,6 +4113,14 @@
           "engine_version": {
             "title": "Engine Version",
             "type": "string"
+          },
+          "flags": {
+            "description": "e.g. fast_loss: losing faster than the safe rate",
+            "items": {
+              "type": "string"
+            },
+            "title": "Flags",
+            "type": "array"
           },
           "formula_tdee_kcal": {
             "anyOf": [
@@ -3802,6 +4165,18 @@
               }
             ]
           },
+          "proposed_calories_kcal": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the daily target would become if you approve",
+            "title": "Proposed Calories Kcal"
+          },
           "proposed_change_pct": {
             "anyOf": [
               {
@@ -3816,6 +4191,7 @@
           "status": {
             "enum": [
               "insufficient_data",
+              "no_change",
               "proposed",
               "approved",
               "ignored",
@@ -3872,7 +4248,10 @@
           "observed_tdee_kcal",
           "formula_tdee_kcal",
           "blended_tdee_kcal",
+          "base_maintenance_kcal",
           "proposed_change_pct",
+          "proposed_calories_kcal",
+          "flags",
           "window_start",
           "window_end",
           "complete_day_share",
@@ -3983,16 +4362,19 @@
         "additionalProperties": false,
         "properties": {
           "carbs_g": {
+            "maximum": 100.0,
             "minimum": 0.0,
             "title": "Carbs G",
             "type": "number"
           },
           "energy_kcal": {
+            "maximum": 900.0,
             "minimum": 0.0,
             "title": "Energy Kcal",
             "type": "number"
           },
           "fat_g": {
+            "maximum": 100.0,
             "minimum": 0.0,
             "title": "Fat G",
             "type": "number"
@@ -4000,6 +4382,7 @@
           "fibre_g": {
             "anyOf": [
               {
+                "maximum": 100.0,
                 "minimum": 0.0,
                 "type": "number"
               },
@@ -4018,6 +4401,7 @@
             "type": "object"
           },
           "protein_g": {
+            "maximum": 100.0,
             "minimum": 0.0,
             "title": "Protein G",
             "type": "number"
@@ -5242,6 +5626,29 @@
         "title": "RailNotice",
         "type": "object"
       },
+      "RecentFood": {
+        "additionalProperties": false,
+        "properties": {
+          "food": {
+            "$ref": "#/components/schemas/FoodSummary"
+          },
+          "last_quantity_g": {
+            "title": "Last Quantity G",
+            "type": "number"
+          },
+          "times_logged": {
+            "title": "Times Logged",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "food",
+          "times_logged",
+          "last_quantity_g"
+        ],
+        "title": "RecentFood",
+        "type": "object"
+      },
       "Recipe": {
         "additionalProperties": false,
         "properties": {
@@ -5263,7 +5670,7 @@
           },
           "ingredients": {
             "items": {
-              "$ref": "#/components/schemas/IngredientInput"
+              "$ref": "#/components/schemas/Ingredient"
             },
             "title": "Ingredients",
             "type": "array"
@@ -5271,6 +5678,17 @@
           "name": {
             "title": "Name",
             "type": "string"
+          },
+          "per_100g_cooked": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MacroTargets"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the cooked weight is known"
           },
           "per_serving": {
             "$ref": "#/components/schemas/MacroTargets",
@@ -5287,7 +5705,8 @@
           "servings",
           "cooked_weight_g",
           "ingredients",
-          "per_serving"
+          "per_serving",
+          "per_100g_cooked"
         ],
         "title": "Recipe",
         "type": "object"
@@ -5299,6 +5718,7 @@
             "anyOf": [
               {
                 "exclusiveMinimum": 0.0,
+                "maximum": 50000.0,
                 "type": "number"
               },
               {
@@ -5311,6 +5731,7 @@
             "items": {
               "$ref": "#/components/schemas/IngredientInput"
             },
+            "maxItems": 40,
             "minItems": 1,
             "title": "Ingredients",
             "type": "array"
@@ -5322,6 +5743,7 @@
             "type": "string"
           },
           "servings": {
+            "maximum": 50.0,
             "minimum": 1.0,
             "title": "Servings",
             "type": "integer"
@@ -5832,9 +6254,8 @@
           },
           "items": {
             "items": {
-              "$ref": "#/components/schemas/IngredientInput"
+              "$ref": "#/components/schemas/Ingredient"
             },
-            "minItems": 1,
             "title": "Items",
             "type": "array"
           },
@@ -5847,9 +6268,9 @@
           }
         },
         "required": [
+          "id",
           "name",
           "items",
-          "id",
           "totals"
         ],
         "title": "SavedMeal",
@@ -5862,11 +6283,14 @@
             "items": {
               "$ref": "#/components/schemas/IngredientInput"
             },
+            "maxItems": 30,
             "minItems": 1,
             "title": "Items",
             "type": "array"
           },
           "name": {
+            "maxLength": 120,
+            "minLength": 1,
             "title": "Name",
             "type": "string"
           }
@@ -6043,12 +6467,26 @@
             "type": "number"
           },
           "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null for barcode products (their own serving size)",
+            "title": "Id"
           },
           "is_default": {
             "title": "Is Default",
+            "type": "boolean"
+          },
+          "is_draft": {
+            "default": false,
+            "description": "FORGE estimate awaiting dietitian review",
+            "title": "Is Draft",
             "type": "boolean"
           },
           "label": {
@@ -6071,10 +6509,13 @@
         "properties": {
           "grams": {
             "exclusiveMinimum": 0.0,
+            "maximum": 5000.0,
             "title": "Grams",
             "type": "number"
           },
           "label": {
+            "maxLength": 40,
+            "minLength": 1,
             "title": "Label",
             "type": "string"
           }
@@ -6400,6 +6841,11 @@
       "ShoppingItem": {
         "additionalProperties": false,
         "properties": {
+          "converted_from_cooked": {
+            "description": "Planned cooked, bought raw: converted with the food's yield factor",
+            "title": "Converted From Cooked",
+            "type": "boolean"
+          },
           "food_item_id": {
             "format": "uuid",
             "title": "Food Item Id",
@@ -6427,7 +6873,8 @@
           "food_item_id",
           "name",
           "total_g",
-          "state"
+          "state",
+          "converted_from_cooked"
         ],
         "title": "ShoppingItem",
         "type": "object"
@@ -6753,6 +7200,36 @@
           "reason"
         ],
         "title": "SwapExerciseOp",
+        "type": "object"
+      },
+      "SwapOption": {
+        "additionalProperties": false,
+        "properties": {
+          "food_item_id": {
+            "format": "uuid",
+            "title": "Food Item Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "nutrients": {
+            "$ref": "#/components/schemas/MacroTargets"
+          },
+          "quantity_g": {
+            "description": "Amount matching the current item's calories",
+            "title": "Quantity G",
+            "type": "number"
+          }
+        },
+        "required": [
+          "food_item_id",
+          "name",
+          "quantity_g",
+          "nutrients"
+        ],
+        "title": "SwapOption",
         "type": "object"
       },
       "ThrowMetrics": {
@@ -10893,6 +11370,7 @@
     },
     "/api/v1/foods/barcode/{code}": {
       "get": {
+        "description": "Your own foods first, then Open Food Facts (ODbL; only the barcode is sent). 404 `barcode_not_found` when no product has the core nutrients.",
         "operationId": "foods_barcode",
         "parameters": [
           {
@@ -10998,8 +11476,109 @@
         ]
       }
     },
+    "/api/v1/foods/recent": {
+      "get": {
+        "operationId": "foods_recent_foods",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RecentFood"
+                  },
+                  "title": "Response Foods Recent Foods",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not allowed, for example under 18"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found, or not owned by the caller"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflicts with the current state"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error, or a safety rule refused it"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many attempts; see `retry_after_s`"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Contract only; implemented in a later milestone"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Foods you log most",
+        "tags": [
+          "foods"
+        ]
+      }
+    },
     "/api/v1/foods/search": {
       "get": {
+        "description": "Trigram match on the name. Foods you log often and foods from your region rank higher. Raw and cooked are separate foods: pick the one you weighed.",
         "operationId": "foods_search_foods",
         "parameters": [
           {
@@ -11041,6 +11620,7 @@
             "schema": {
               "anyOf": [
                 {
+                  "maxLength": 40,
                   "type": "string"
                 },
                 {
@@ -12117,7 +12697,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Active meal plan",
+        "summary": "Active meal plan, else the newest proposal",
         "tags": [
           "nutrition"
         ]
@@ -12125,6 +12705,7 @@
     },
     "/api/v1/nutrition/diet-plans/generate": {
       "post": {
+        "description": "Diet type, allergens and restrictions are hard filters. The plan is a proposal until you activate it.",
         "operationId": "nutrition_generate_diet_plan",
         "requestBody": {
           "content": {
@@ -12224,6 +12805,114 @@
           }
         ],
         "summary": "Generate a weekly plan",
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
+    "/api/v1/nutrition/diet-plans/{plan_id}": {
+      "get": {
+        "operationId": "nutrition_get_diet_plan",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DietPlan"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not allowed, for example under 18"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found, or not owned by the caller"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflicts with the current state"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error, or a safety rule refused it"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many attempts; see `retry_after_s`"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Contract only; implemented in a later milestone"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "A meal plan",
         "tags": [
           "nutrition"
         ]
@@ -12332,6 +13021,256 @@
           }
         ],
         "summary": "Accept a plan",
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
+    "/api/v1/nutrition/diet-plans/{plan_id}/items/{item_id}": {
+      "patch": {
+        "operationId": "nutrition_update_plan_item",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DietPlanItemUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DietPlan"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not allowed, for example under 18"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found, or not owned by the caller"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflicts with the current state"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error, or a safety rule refused it"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many attempts; see `retry_after_s`"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Contract only; implemented in a later milestone"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Swap a food or change a portion",
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
+    "/api/v1/nutrition/diet-plans/{plan_id}/items/{item_id}/swaps": {
+      "get": {
+        "operationId": "nutrition_swap_options",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SwapOption"
+                  },
+                  "title": "Response Nutrition Swap Options",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not allowed, for example under 18"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found, or not owned by the caller"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflicts with the current state"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error, or a safety rule refused it"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many attempts; see `retry_after_s`"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Contract only; implemented in a later milestone"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Foods that can replace a plan item",
         "tags": [
           "nutrition"
         ]
@@ -12557,6 +13496,7 @@
         ]
       },
       "post": {
+        "description": "201 when stored, 200 when the same `client_op_id` or id was already stored.",
         "operationId": "nutrition_create_food_log",
         "requestBody": {
           "content": {
@@ -13397,6 +14337,7 @@
     },
     "/api/v1/nutrition/maintenance": {
       "get": {
+        "description": "Re-checked daily while waiting for data, weekly otherwise. A change is only proposed: it applies when you approve it, or automatically if you turned auto-adjust on.",
         "operationId": "nutrition_maintenance",
         "responses": {
           "200": {

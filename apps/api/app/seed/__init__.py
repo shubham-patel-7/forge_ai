@@ -3,6 +3,7 @@
 This is the only place that reads the content YAML; `app.domain` receives plain objects.
 """
 
+import json
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -18,6 +19,13 @@ HERE = Path(__file__).parent
 def _load(name: str) -> dict[str, Any]:
     with (HERE / name).open(encoding="utf-8") as fh:
         data: dict[str, Any] = yaml.safe_load(fh)
+    return data
+
+
+@lru_cache
+def foods() -> dict[str, Any]:
+    """USDA foods built by scripts/import_usda.py (public domain), with FORGE's tags."""
+    data: dict[str, Any] = json.loads((HERE / "foods_usda.json").read_text(encoding="utf-8"))
     return data
 
 

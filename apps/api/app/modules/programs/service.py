@@ -759,3 +759,28 @@ async def today(
             )
         flags = [*flags, "Readiness is low today, so sets are trimmed and effort is easier."]
     return day, week.week_number, week.phase_name, flags, kind
+
+
+async def week_intensities(
+    session: AsyncSession, user_id: UUID, local_date: date
+) -> list[str] | None:
+    """Intensity tag for each weekday (Mon-Sun) of the active programme week containing the
+    date; days without a session are rest. None when no programme is running that week."""
+    program = (
+        await session.execute(
+            select(TrainingProgram).where(
+                TrainingProgram.user_id == user_id,
+                TrainingProgram.status == "active",
+                TrainingProgram.deleted_at.is_(None),
+            )
+        )
+    ).scalar_one_or_none()
+    if program is None or program.activated_on is None:
+        return None
+    version = await _version_out(session, user_id, (await _versions(session, program.id))[-1])
+    start = program.activated_on - timedelta(days=program.activated_on.weekday())
+    index = max(0, (local_date - start).days // 7)
+    if index >= len(version.weeks):
+        return None
+    tags = {d.day_index: d.intensity_tag for d in version.weeks[index].days}
+    return [tags.get(i, "rest") for i in range(7)]

@@ -463,6 +463,20 @@ erDiagram
 | `personal_records` | Adds `exercise_session_id`, `set_log_id` (UQ with `record_type`), `distance_m` (best time per distance), `achieved_on`. | A record points at the set that made it. |
 | `recovery_logs` | Built now (was M9) and used for the readiness check; `source in ('user_entered','measured')`. No separate `readiness_checks` table. | One daily log for M5 and M9. |
 
+### 4e. Deltas made in M6 + M7 (sections 6 and 7, ADR 0015)
+
+| Table | Delta | Why |
+|---|---|---|
+| `barcode_products` | **New.** Open Food Facts products by `barcode` (UQ), with nutrients, `serving_g`, `fetched_at` and `data_source_id` (ODbL, share-alike). | ODbL rows stay separable (ADR 0007). |
+| `food_logs` | Adds `barcode_product_id` (a log points at a food, a recipe or a barcode product) and `serving_label` (frozen with the nutrient snapshot). | History does not change when a food does. |
+| `food_items` | Adds `yield_formula`, `diet_class` (`vegan`, `vegetarian`, `egg`, `meat`, `fish`; null = not plannable), `restriction_tags`, `planner_roles`, `cost_level` (1–3), `prep_minutes`, `plan_by_serving`. Trigram index on `name`; a user's custom food names are unique while not deleted. | Raw/cooked yields and the planner's hard filters. |
+| `food_servings` | Adds `is_draft`. | Household measures await dietitian review. |
+| `nutrition_goals` | Adds `surplus_pct`, `day_type_targets`; one `active` goal per user (partial UQ). | Gain goals and the day-type switch. |
+| `calorie_target_history` | Adds `maintenance_kcal`, `maintenance_source` (`formula` or `observed`); check that 4P + 4C + 9F reconcile within 2% or 5 kcal. | Every target says what it was built on. |
+| `maintenance_estimates` | Adds `base_maintenance_kcal`; status adds `no_change` (a change under the noise threshold). | The figure the proposal was compared with. |
+| `diet_plans` | Adds `day_targets` (the targets each day was solved for). | Plans are checked against what they were built for. |
+| `user_preferences` | `maintenance_auto_adjust` is used (default off). | Spec §7: never change targets silently. |
+
 ## 5. Live workouts and progression
 
 ```mermaid

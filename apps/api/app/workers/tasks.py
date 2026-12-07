@@ -1,5 +1,6 @@
 """Background jobs. Synchronous: Celery workers do not run the API's event loop."""
 
+import asyncio
 import logging
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
@@ -8,7 +9,7 @@ from sqlalchemy import delete, select
 
 from app import storage
 from app.config import get_settings
-from app.db.models import AccountJob, AuditLog, ClientOperation, User
+from app.db.models import AccountJob, AuditLog, ClientOperation, NutritionGoal, User
 from app.db.session import sync_session
 from app.workers import export
 from app.workers.celery_app import celery_app
@@ -88,3 +89,47 @@ def prune_client_operations(now_iso: str | None = None) -> int:
         )
         session.commit()
         return int(result.rowcount or 0)  # type: ignore[attr-defined]
+
+
+async def _maintenance_for_all() -> int:
+    """One pass over users with an active goal. Each user is evaluated in their own session so
+    one failure does not stop the rest."""
+    from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+
+    from app.modules.nutrition.targets import latest_maintenance
+    from app.science import get_science_defaults
+
+    cfg = get_science_defaults()
+    # A fresh engine: asyncio.run gives every run a new event loop, and pools are loop-bound.
+    engine = create_async_engine(
+        get_settings().database_url, connect_args={"options": "-c timezone=UTC"}
+    )
+    factory = async_sessionmaker(engine, expire_on_commit=False)
+    done = 0
+    try:
+        async with factory() as session:
+            users = (
+                await session.execute(
+                    select(NutritionGoal.user_id)
+                    .join(User, User.id == NutritionGoal.user_id)
+                    .where(NutritionGoal.status == "active", User.deleted_at.is_(None))
+                )
+            ).scalars()
+            user_ids = list(users)
+        for user_id in user_ids:
+            async with factory() as session:
+                try:
+                    await latest_maintenance(session, user_id, cfg)
+                    done += 1
+                except Exception:
+                    log.exception("maintenance evaluation failed")
+    finally:
+        await engine.dispose()
+    return done
+
+
+@celery_app.task(name="forge.weekly_maintenance")  # type: ignore[untyped-decorator]
+def weekly_maintenance() -> int:
+    """Re-estimate maintenance for every active goal whose estimate is stale. A change is only
+    proposed; it applies by itself only for users who turned auto-adjust on (plan decision 5)."""
+    return asyncio.run(_maintenance_for_all())

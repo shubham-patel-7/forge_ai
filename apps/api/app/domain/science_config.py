@@ -55,6 +55,7 @@ class ScienceDefaults(BaseModel):
     pattern_similarity: dict[str, ScienceValue] = Field(default_factory=dict)
     profile_similarity: dict[str, ScienceValue] = Field(default_factory=dict)
     progression: dict[str, ScienceValue] = Field(default_factory=dict)
+    nutrition: dict[str, ScienceValue] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def _known_schema(self) -> "ScienceDefaults":
@@ -111,6 +112,17 @@ class ScienceDefaults(BaseModel):
             return self.progression[key].number()
         except KeyError:
             raise KeyError(f"unknown progression default: {key}") from None
+
+    def nut(self, key: str) -> float:
+        """A nutrition, maintenance or diet-plan default (science spec §6-7). Unknown keys fail."""
+        try:
+            return self.nutrition[key].number()
+        except KeyError:
+            raise KeyError(f"unknown nutrition default: {key}") from None
+
+    def nut_range(self, key: str) -> tuple[float, float]:
+        low, high = self.nutrition[key].numbers()
+        return low, high
 
     def pair(self, table: str, a: str, b: str) -> float:
         """Similarity of two different values; 1 when equal, 0 when the pair is not listed."""

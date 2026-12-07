@@ -396,7 +396,9 @@ def _labelled(value: Labelled | None, digits: int = 2) -> LabelledValue | None:
     )
 
 
-async def _inputs(session: AsyncSession, user_id: UUID) -> tuple[AssessmentInputs, UserProfile]:
+async def assessment_inputs(
+    session: AsyncSession, user_id: UUID
+) -> tuple[AssessmentInputs, UserProfile]:
     profile = await _profile_row(session, user_id)
     prefs = (
         await session.execute(select(UserPreferences).where(UserPreferences.user_id == user_id))
@@ -471,7 +473,7 @@ async def _snapshot(
 async def get_assessment(
     session: AsyncSession, ctx: AuthContext, cfg: ScienceDefaults
 ) -> Assessment:
-    inputs, profile = await _inputs(session, ctx.user_id)
+    inputs, profile = await assessment_inputs(session, ctx.user_id)
     result = assess(inputs, cfg)
     active = screening.restrictions(await current_flags(session, ctx.user_id))
     await _snapshot(session, ctx.user_id, inputs, result)

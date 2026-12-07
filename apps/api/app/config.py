@@ -19,6 +19,9 @@ class Settings(BaseSettings):
     redis_url: str = "redis://localhost:6379/0"
     cors_origins: list[str] = ["http://localhost:8081"]
     coach_enabled: bool = False
+    # Barcode lookups (ADR 0015). Off in tests: they never call the network.
+    open_food_facts_enabled: bool = True
+    open_food_facts_url: str = "https://world.openfoodfacts.org"
 
     # Tokens (ADR 0009)
     jwt_secret: str = DEV_JWT_SECRET

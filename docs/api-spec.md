@@ -25,7 +25,7 @@ The machine-readable contract is [`openapi.json`](openapi.json), generated from 
 | Not built yet | A declared route that is not implemented answers `501` with `{"details": {"milestone": "M3"}}`. |
 | Coach off | Coach routes answer `503` when the feature flag or circuit breaker is off. Nothing else depends on them. |
 
-## Endpoints (109 operations)
+## Endpoints (114 operations)
 
 ### Meta and sync
 
@@ -138,7 +138,10 @@ The machine-readable contract is [`openapi.json`](openapi.json), generated from 
 | PUT | `/api/v1/nutrition/days/{local_date}` | Mark a day as completely logged | token | M7 |
 | GET | `/api/v1/nutrition/diet-plans/current` | Active meal plan | token | M7 |
 | POST | `/api/v1/nutrition/diet-plans/generate` | Generate a weekly plan | token | M7 |
+| GET | `/api/v1/nutrition/diet-plans/{plan_id}` | One plan with day totals and notes | token | M7 |
 | POST | `/api/v1/nutrition/diet-plans/{plan_id}/activate` | Accept a plan | token | M7 |
+| GET | `/api/v1/nutrition/diet-plans/{plan_id}/items/{item_id}/swaps` | Same-role foods at the same calories | token | M7 |
+| PATCH | `/api/v1/nutrition/diet-plans/{plan_id}/items/{item_id}` | Swap a food or change a portion | token | M7 |
 | GET | `/api/v1/nutrition/diet-plans/{plan_id}/shopping-list` | Derived shopping list | token | M7 |
 | GET | `/api/v1/nutrition/food-log` | A day's food log with totals | token | M7 |
 | POST | `/api/v1/nutrition/food-log` | Log a food (idempotent) | token | M7 |
@@ -163,6 +166,7 @@ The machine-readable contract is [`openapi.json`](openapi.json), generated from 
 | POST | `/api/v1/foods` | Create a custom food | token | M7 |
 | GET | `/api/v1/foods/barcode/{code}` | Barcode lookup | token | M7 |
 | GET | `/api/v1/foods/search` | Search foods | token | M7 |
+| GET | `/api/v1/foods/recent` | Recently logged foods | token | M7 |
 | DELETE | `/api/v1/foods/{food_id}` | Soft-delete a custom food | token | M7 |
 | GET | `/api/v1/foods/{food_id}` | Food detail | token | M7 |
 | PATCH | `/api/v1/foods/{food_id}` | Edit a custom food | token | M7 |
@@ -258,6 +262,19 @@ The machine-readable contract is [`openapi.json`](openapi.json), generated from 
 | `POST /exercises/alternatives` is live. `409 onboarding_required` before a profile exists; `404` for an exercise or workout the user cannot see. `unavailable_equipment` takes equipment slugs. `engine_version` is `alternatives-1`. | Build plan §5.3. |
 | `GET /exercises?available_only=true` counts `occasional` equipment and ignores `unavailable` | "What can I do with what is here". |
 | The export adds `user_equipment_state` | It is the user's data. |
+
+## Changes made in M6 + M7 (ADR 0015)
+
+| Change | Why |
+|---|---|
+| Every nutrition, food, recipe and saved-meal route above is live; none answers 501. | M6 and M7 were built together. |
+| New: `GET /foods/recent`, `GET /nutrition/diet-plans/{plan_id}`, `GET /nutrition/diet-plans/{plan_id}/items/{item_id}/swaps`, `PATCH /nutrition/diet-plans/{plan_id}/items/{item_id}` (swap a food or change a portion; `422 swap_not_allowed` if the new food breaks a hard filter). | Recent foods first; editing a plan without regenerating it. |
+| `POST /nutrition/food-log` answers 201 when created and 200 for a repeat of the same `client_op_id` and id; `409` if the id belongs to a different entry. The entry freezes its nutrients. | Offline outbox (ADR 0003); history is immutable. |
+| `FoodLog.food_item_id` is returned (null for recipes and barcode products). | "Save as meal" needs it. |
+| `GET /foods/barcode/{code}`: the user's own food first, then the cached Open Food Facts product, then a live lookup. `404 barcode_not_found` when there is no product with full nutrition; `503` when Open Food Facts cannot be reached. | Only the barcode leaves the server. |
+| `POST /nutrition/goals` clamps to the rails and lists each one that changed the result; `GET /nutrition/macros` answers `404 no_active_goal` without a goal; `POST /nutrition/diet-plans/generate` answers `409 no_active_goal` and `422 diet_type_missing`. | Rails are visible, never silent. |
+| A maintenance decision on someone else's estimate is `404`, a second decision `409`. | Proposals are the user's to approve. |
+| Weight-log writes recompute the whole trend (`ewma_daily:1`). | One method for every point. |
 
 ## Open questions
 

@@ -15,10 +15,14 @@ from app.db.models import (
     ExerciseMuscle,
     ExercisePattern,
     ExerciseRelation,
+    FoodItem,
+    FoodServing,
     MovementPattern,
     Muscle,
 )
 from app.db.session import sync_session
+from app.domain import nutrients
+from app.science import get_science_defaults
 
 
 def _upsert(session: Session, model: Any, key: str, value: str, **fields: Any) -> Any:
@@ -164,6 +168,70 @@ def _equivalencies(
                 row.data_source_id = source_id
 
 
+def load_foods(session: Session) -> int:
+    """Upsert the USDA foods by external id. Nutrients are copied as published, never edited."""
+    data = seed.foods()
+    src = data["source"]
+    source = _upsert(
+        session,
+        DataSource,
+        "name",
+        src["name"],
+        licence=src["licence"],
+        licence_url=src["licence_url"],
+        attribution_text=src["attribution"],
+        share_alike=src["share_alike"],
+    )
+    cfg = get_science_defaults()
+    existing = {
+        row.external_id: row
+        for row in session.execute(
+            select(FoodItem).where(FoodItem.data_source_id == source.id)
+        ).scalars()
+    }
+    rows: dict[str, FoodItem] = {}
+    for f in data["foods"]:
+        n = f["per_100g"]
+        row = existing.get(f["external_id"]) or FoodItem(
+            data_source_id=source.id, external_id=f["external_id"]
+        )
+        row.name, row.state, row.diet_class = f["name"], f["state"], f["diet"]
+        row.energy_kcal_100g, row.protein_g_100g = n["energy_kcal"], n["protein_g"]
+        row.fat_g_100g, row.carbs_g_100g, row.fibre_g_100g = (
+            n["fat_g"],
+            n["carbs_g"],
+            n.get("fibre_g"),
+        )
+        row.nutrients_100g = {
+            k: v
+            for k, v in n.items()
+            if k not in ("energy_kcal", "protein_g", "fat_g", "carbs_g", "fibre_g")
+        }
+        row.allergen_tags, row.restriction_tags = f["allergens"], f["tags"]
+        row.planner_roles, row.region = f["roles"], f["region"]
+        row.cost_level, row.prep_minutes = f["cost"], f["prep_min"]
+        row.plan_by_serving = f["step"] == "serving"
+        row.yield_factor, row.yield_formula = f["yield_factor"], f["yield_formula"]
+        row.energy_mismatch_flag = nutrients.energy_mismatch(
+            nutrients.Nutrients(n["energy_kcal"], n["protein_g"], n["fat_g"], n["carbs_g"]), cfg
+        )
+        session.add(row)
+        rows[f["external_id"]] = row
+    session.flush()
+    for f in data["foods"]:
+        row = rows[f["external_id"]]
+        raw = f["raw_external_id"]
+        row.raw_counterpart_id = rows[raw].id if raw else None
+        session.execute(delete(FoodServing).where(FoodServing.food_item_id == row.id))
+        for s in f["servings"]:
+            serving = FoodServing(food_item_id=row.id, label=s["label"], grams=s["grams"])
+            serving.is_default, serving.is_draft = s.get("default", False), s.get("draft", False)
+            session.add(serving)
+    session.commit()
+    return len(rows)
+
+
 if __name__ == "__main__":
     with sync_session() as db:
         print(f"Seeded {run(db)} draft exercises.")
+        print(f"Seeded {load_foods(db)} USDA foods.")

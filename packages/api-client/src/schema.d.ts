@@ -428,8 +428,28 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Barcode lookup */
+        /**
+         * Barcode lookup
+         * @description Your own foods first, then Open Food Facts (ODbL; only the barcode is sent). 404 `barcode_not_found` when no product has the core nutrients.
+         */
         get: operations["foods_barcode"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/foods/recent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Foods you log most */
+        get: operations["foods_recent_foods"];
         put?: never;
         post?: never;
         delete?: never;
@@ -445,7 +465,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Search foods */
+        /**
+         * Search foods
+         * @description Trigram match on the name. Foods you log often and foods from your region rank higher. Raw and cooked are separate foods: pick the one you weighed.
+         */
         get: operations["foods_search_foods"];
         put?: never;
         post?: never;
@@ -550,7 +573,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Active meal plan */
+        /** Active meal plan, else the newest proposal */
         get: operations["nutrition_current_diet_plan"];
         put?: never;
         post?: never;
@@ -569,8 +592,28 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Generate a weekly plan */
+        /**
+         * Generate a weekly plan
+         * @description Diet type, allergens and restrictions are hard filters. The plan is a proposal until you activate it.
+         */
         post: operations["nutrition_generate_diet_plan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nutrition/diet-plans/{plan_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A meal plan */
+        get: operations["nutrition_get_diet_plan"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -588,6 +631,40 @@ export interface paths {
         put?: never;
         /** Accept a plan */
         post: operations["nutrition_activate_diet_plan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nutrition/diet-plans/{plan_id}/items/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Swap a food or change a portion */
+        patch: operations["nutrition_update_plan_item"];
+        trace?: never;
+    };
+    "/api/v1/nutrition/diet-plans/{plan_id}/items/{item_id}/swaps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Foods that can replace a plan item */
+        get: operations["nutrition_swap_options"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -621,7 +698,10 @@ export interface paths {
         /** A day's food log with totals */
         get: operations["nutrition_get_food_log"];
         put?: never;
-        /** Log a food (idempotent) */
+        /**
+         * Log a food (idempotent)
+         * @description 201 when stored, 200 when the same `client_op_id` or id was already stored.
+         */
         post: operations["nutrition_create_food_log"];
         delete?: never;
         options?: never;
@@ -739,7 +819,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Adaptive maintenance estimate */
+        /**
+         * Adaptive maintenance estimate
+         * @description Re-checked daily while waiting for data, weekly otherwise. A change is only proposed: it applies when you approve it, or automatically if you turned auto-adjust on.
+         */
         get: operations["nutrition_maintenance"];
         put?: never;
         post?: never;
@@ -1644,6 +1727,8 @@ export interface components {
              * @enum {string}
              */
             goal_type: "fat_loss" | "maintenance" | "muscle_gain" | "recomposition" | "athletic_performance";
+            /** Goal Weight Kg */
+            goal_weight_kg?: number | null;
             /** Surplus Pct */
             surplus_pct?: number | null;
             /** Weight Kg */
@@ -1656,6 +1741,8 @@ export interface components {
             disclaimer: string;
             /** Effective Rate Pct Per Week */
             effective_rate_pct_per_week: number | null;
+            /** @description Formula TDEE, or the observed estimate once you have approved one */
+            maintenance_kcal: components["schemas"]["LabelledValue"] | null;
             /** Protein Basis */
             protein_basis: ("body_weight" | "lean_mass" | "goal_weight") | null;
             /** Rail Notices */
@@ -1892,6 +1979,12 @@ export interface components {
             complete_logged_day: boolean;
             /** Cycle Phase */
             cycle_phase?: string | null;
+            /**
+             * Excluded From Maintenance
+             * @description Travel or illness: kept out of the maintenance estimate
+             * @default false
+             */
+            excluded_from_maintenance: boolean;
             /** Timezone */
             timezone: string;
         };
@@ -1944,8 +2037,9 @@ export interface components {
         };
         /** DietPlan */
         DietPlan: {
-            /** Daily Totals */
-            daily_totals: components["schemas"]["MacroTargets"][];
+            constraints: components["schemas"]["DietPlanRequest"];
+            /** Days */
+            days: components["schemas"]["DietPlanDay"][];
             /** Generator Version */
             generator_version: string;
             /**
@@ -1955,6 +2049,13 @@ export interface components {
             id: string;
             /** Meals */
             meals: components["schemas"]["DietPlanMeal"][];
+            /**
+             * Missing Roles
+             * @description Meal parts with no food left after your filters (e.g. no dairy for vegans)
+             */
+            missing_roles: string[];
+            /** Notes */
+            notes: string[];
             /**
              * Status
              * @enum {string}
@@ -1968,6 +2069,15 @@ export interface components {
             /** Within Tolerance */
             within_tolerance: boolean;
         };
+        /** DietPlanDay */
+        DietPlanDay: {
+            /** Day Index */
+            day_index: number;
+            target: components["schemas"]["MacroTargets"];
+            totals: components["schemas"]["MacroTargets"];
+            /** Within Tolerance */
+            within_tolerance: boolean;
+        };
         /** DietPlanItem */
         DietPlanItem: {
             /**
@@ -1977,14 +2087,36 @@ export interface components {
             food_item_id: string;
             /**
              * Household Measure
-             * @description e.g. 2 rotis, 1 katori
+             * @description e.g. 2 roti, 1 katori
              */
             household_measure: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
             /** Name */
             name: string;
             nutrients: components["schemas"]["MacroTargets"];
             /** Quantity G */
             quantity_g: number;
+            /** Role */
+            role: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "raw" | "cooked" | "as_sold";
+        };
+        /** DietPlanItemUpdate */
+        DietPlanItemUpdate: {
+            /**
+             * Food Item Id
+             * @description Swap to another food
+             */
+            food_item_id?: string | null;
+            /** Quantity G */
+            quantity_g?: number | null;
         };
         /** DietPlanMeal */
         DietPlanMeal: {
@@ -1994,12 +2126,26 @@ export interface components {
             items: components["schemas"]["DietPlanItem"][];
             /** Meal Slot */
             meal_slot: string;
+            /** Position */
+            position: number;
             totals: components["schemas"]["MacroTargets"];
         };
         /** DietPlanRequest */
         DietPlanRequest: {
+            /**
+             * Allergens
+             * @description Hard filter, never relaxed
+             * @default []
+             */
+            allergens: ("dairy" | "egg" | "fish" | "gluten" | "nuts" | "peanuts" | "sesame" | "shellfish" | "soy")[];
             /** Budget Level */
             budget_level?: ("low" | "medium" | "high") | null;
+            /**
+             * Dislikes
+             * @description Food ids to leave out
+             * @default []
+             */
+            dislikes: string[];
             /** Max Cooking Minutes */
             max_cooking_minutes?: number | null;
             /**
@@ -2009,6 +2155,12 @@ export interface components {
             meals_per_day: number;
             /** Region */
             region?: string | null;
+            /**
+             * Restrictions
+             * @description Halal removes pork only; meat certification is not checked
+             * @default []
+             */
+            restrictions: ("no_beef" | "no_pork" | "halal" | "jain")[];
             /**
              * Week Start
              * Format: date
@@ -2376,6 +2528,12 @@ export interface components {
             id: string;
             /** Is Custom */
             is_custom: boolean;
+            /**
+             * Kind
+             * @default food
+             * @enum {string}
+             */
+            kind: "food" | "barcode_product";
             /** Name */
             name: string;
             per_100g: components["schemas"]["Nutrients100g"];
@@ -2399,7 +2557,7 @@ export interface components {
              * Allergen Tags
              * @default []
              */
-            allergen_tags: string[];
+            allergen_tags: ("dairy" | "egg" | "fish" | "gluten" | "nuts" | "peanuts" | "sesame" | "shellfish" | "soy")[];
             /** Barcode */
             barcode?: string | null;
             /** Brand */
@@ -2423,6 +2581,11 @@ export interface components {
         };
         /** FoodLog */
         FoodLog: {
+            /**
+             * Food Item Id
+             * @description Null for recipes and barcode products
+             */
+            food_item_id: string | null;
             /**
              * Id
              * Format: uuid
@@ -2463,8 +2626,11 @@ export interface components {
              * @default search
              * @enum {string}
              */
-            entry_method: "search" | "barcode" | "photo_confirmed" | "saved_meal" | "plan";
-            /** Food Item Id */
+            entry_method: "search" | "barcode" | "photo_confirmed" | "saved_meal" | "plan" | "recipe";
+            /**
+             * Food Item Id
+             * @description A food or a barcode product id (both come from /foods)
+             */
             food_item_id?: string | null;
             /**
              * Id
@@ -2501,13 +2667,11 @@ export interface components {
              */
             client_op_id: string;
             /** Meal Slot */
-            meal_slot?: string | null;
+            meal_slot?: ("breakfast" | "lunch" | "dinner" | "snack" | "pre_workout" | "post_workout") | null;
             /** Quantity G */
             quantity_g?: number | null;
             /** Serving Count */
             serving_count?: number | null;
-            /** Serving Id */
-            serving_id?: string | null;
         };
         /** FoodSummary */
         FoodSummary: {
@@ -2524,6 +2688,12 @@ export interface components {
             id: string;
             /** Is Custom */
             is_custom: boolean;
+            /**
+             * Kind
+             * @default food
+             * @enum {string}
+             */
+            kind: "food" | "barcode_product";
             /** Name */
             name: string;
             /** Protein G 100G */
@@ -2537,7 +2707,7 @@ export interface components {
         /** FoodUpdate */
         FoodUpdate: {
             /** Allergen Tags */
-            allergen_tags?: string[] | null;
+            allergen_tags?: ("dairy" | "egg" | "fish" | "gluten" | "nuts" | "peanuts" | "sesame" | "shellfish" | "soy")[] | null;
             /** Name */
             name?: string | null;
             per_100g?: components["schemas"]["Nutrients100g"] | null;
@@ -2603,11 +2773,19 @@ export interface components {
             goal_type: "fat_loss" | "maintenance" | "muscle_gain" | "recomposition" | "athletic_performance";
             /** Goal Weight Kg */
             goal_weight_kg: number | null;
+            /** Habit Targets */
+            habit_targets: components["schemas"]["HabitTarget"][];
             /**
              * Id
              * Format: uuid
              */
             id: string;
+            maintenance_kcal: components["schemas"]["LabelledValue"];
+            /**
+             * Protein Basis
+             * @enum {string}
+             */
+            protein_basis: "body_weight" | "lean_mass" | "goal_weight";
             /** Rail Notices */
             rail_notices: components["schemas"]["RailNotice"][];
             /**
@@ -2642,6 +2820,8 @@ export interface components {
              * Format: date
              */
             starts_on: string;
+            /** Surplus Pct */
+            surplus_pct?: number | null;
         };
         /** HabitLogInput */
         HabitLogInput: {
@@ -2667,6 +2847,12 @@ export interface components {
         /** HabitTarget */
         HabitTarget: {
             /**
+             * Days On Target 7D
+             * @description Adherence, never pass/fail
+             * @default 0
+             */
+            days_on_target_7d: number;
+            /**
              * Habit
              * @enum {string}
              */
@@ -2675,6 +2861,8 @@ export interface components {
             target_max: number;
             /** Target Min */
             target_min: number;
+            /** Today */
+            today?: number | null;
         };
         /** Health */
         Health: {
@@ -2699,6 +2887,23 @@ export interface components {
             status: "ok";
             /** Version */
             version: string;
+        };
+        /** Ingredient */
+        Ingredient: {
+            /**
+             * Food Item Id
+             * Format: uuid
+             */
+            food_item_id: string;
+            /** Name */
+            name: string;
+            /** Quantity G */
+            quantity_g: number;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "raw" | "cooked" | "as_sold";
         };
         /** IngredientInput */
         IngredientInput: {
@@ -2827,24 +3032,36 @@ export interface components {
         };
         /** Maintenance */
         Maintenance: {
+            /** Base Maintenance Kcal */
+            base_maintenance_kcal: number | null;
             blended_tdee_kcal: components["schemas"]["LabelledValue"] | null;
             /** Complete Day Share */
             complete_day_share: number | null;
             /** Engine Version */
             engine_version: string;
+            /**
+             * Flags
+             * @description e.g. fast_loss: losing faster than the safe rate
+             */
+            flags: string[];
             formula_tdee_kcal: components["schemas"]["LabelledValue"] | null;
             /** Id */
             id: string | null;
             /** Insufficient Reason */
             insufficient_reason: string | null;
             observed_tdee_kcal: components["schemas"]["LabelledValue"] | null;
+            /**
+             * Proposed Calories Kcal
+             * @description What the daily target would become if you approve
+             */
+            proposed_calories_kcal: number | null;
             /** Proposed Change Pct */
             proposed_change_pct: number | null;
             /**
              * Status
              * @enum {string}
              */
-            status: "insufficient_data" | "proposed" | "approved" | "ignored" | "auto_applied";
+            status: "insufficient_data" | "no_change" | "proposed" | "approved" | "ignored" | "auto_applied";
             /** Weigh Ins Per Week */
             weigh_ins_per_week: number | null;
             /** Window End */
@@ -3360,6 +3577,14 @@ export interface components {
             /** Requested */
             requested: number;
         };
+        /** RecentFood */
+        RecentFood: {
+            food: components["schemas"]["FoodSummary"];
+            /** Last Quantity G */
+            last_quantity_g: number;
+            /** Times Logged */
+            times_logged: number;
+        };
         /** Recipe */
         Recipe: {
             /** Cooked Weight G */
@@ -3370,9 +3595,11 @@ export interface components {
              */
             id: string;
             /** Ingredients */
-            ingredients: components["schemas"]["IngredientInput"][];
+            ingredients: components["schemas"]["Ingredient"][];
             /** Name */
             name: string;
+            /** @description When the cooked weight is known */
+            per_100g_cooked: components["schemas"]["MacroTargets"] | null;
             /** @description Computed from ingredients in code */
             per_serving: components["schemas"]["MacroTargets"];
             /** Servings */
@@ -3574,7 +3801,7 @@ export interface components {
              */
             id: string;
             /** Items */
-            items: components["schemas"]["IngredientInput"][];
+            items: components["schemas"]["Ingredient"][];
             /** Name */
             name: string;
             totals: components["schemas"]["MacroTargets"];
@@ -3663,11 +3890,17 @@ export interface components {
             grams: number;
             /**
              * Id
-             * Format: uuid
+             * @description Null for barcode products (their own serving size)
              */
-            id: string;
+            id: string | null;
             /** Is Default */
             is_default: boolean;
+            /**
+             * Is Draft
+             * @description FORGE estimate awaiting dietitian review
+             * @default false
+             */
+            is_draft: boolean;
             /**
              * Label
              * @description Household measure: roti, katori, cup, piece
@@ -3781,6 +4014,11 @@ export interface components {
         };
         /** ShoppingItem */
         ShoppingItem: {
+            /**
+             * Converted From Cooked
+             * @description Planned cooked, bought raw: converted with the food's yield factor
+             */
+            converted_from_cooked: boolean;
             /**
              * Food Item Id
              * Format: uuid
@@ -3934,6 +4172,22 @@ export interface components {
             performed_exercise_id: string;
             /** Reason */
             reason: string;
+        };
+        /** SwapOption */
+        SwapOption: {
+            /**
+             * Food Item Id
+             * Format: uuid
+             */
+            food_item_id: string;
+            /** Name */
+            name: string;
+            nutrients: components["schemas"]["MacroTargets"];
+            /**
+             * Quantity G
+             * @description Amount matching the current item's calories
+             */
+            quantity_g: number;
         };
         /** ThrowMetrics */
         ThrowMetrics: {
@@ -6936,6 +7190,89 @@ export interface operations {
             };
         };
     };
+    foods_recent_foods: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecentFood"][];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed, for example under 18 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found, or not owned by the caller */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflicts with the current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error, or a safety rule refused it */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many attempts; see `retry_after_s` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Contract only; implemented in a later milestone */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     foods_search_foods: {
         parameters: {
             query: {
@@ -7880,6 +8217,91 @@ export interface operations {
             };
         };
     };
+    nutrition_get_diet_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DietPlan"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed, for example under 18 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found, or not owned by the caller */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflicts with the current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error, or a safety rule refused it */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many attempts; see `retry_after_s` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Contract only; implemented in a later milestone */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     nutrition_activate_diet_plan: {
         parameters: {
             query?: never;
@@ -7898,6 +8320,182 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DietPlan"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed, for example under 18 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found, or not owned by the caller */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflicts with the current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error, or a safety rule refused it */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many attempts; see `retry_after_s` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Contract only; implemented in a later milestone */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    nutrition_update_plan_item: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DietPlanItemUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DietPlan"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed, for example under 18 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found, or not owned by the caller */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflicts with the current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error, or a safety rule refused it */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many attempts; see `retry_after_s` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Contract only; implemented in a later milestone */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    nutrition_swap_options: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SwapOption"][];
                 };
             };
             /** @description Missing or invalid access token */

@@ -35,6 +35,9 @@ const remote: Remote = {
   async complete(id, body) {
     await forge.completeWorkout(id, body);
   },
+  async logFood(body) {
+    await forge.logFood(body);
+  },
 };
 
 type CachedToday = Pick<TodayWorkout, 'local_date' | 'day' | 'week_number' | 'phase_name'>;
@@ -220,6 +223,14 @@ export const finishWorkout = async () => {
   await cancelRest();
   await apply(model.finish(live(), clock()));
 };
+
+/** Food logs ride the same outbox as workouts, so logging works with no signal. */
+export async function queueFoodLog(body: Schemas['FoodLogInput']): Promise<void> {
+  if (!store) throw new Error('Not signed in');
+  await store.append([{ kind: 'food', body }]);
+  publish({ pending: state.pending + 1, sync: 'pending' });
+  await flush();
+}
 
 // --- Rest timer: lives in the saved session so it survives a kill ---------------------------
 

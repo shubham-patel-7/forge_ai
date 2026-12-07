@@ -55,6 +55,8 @@ class DataSource(Base, IdMixin, TimestampMixin):
     licence: Mapped[str] = mapped_column(Text, nullable=False)
     licence_url: Mapped[str | None] = mapped_column(Text)
     attribution_text: Mapped[str] = mapped_column(Text, nullable=False)
+    # ODbL and similar: data from this source must stay separable and keep its licence.
+    share_alike: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="false")
     reviewed_by: Mapped[str | None] = mapped_column(Text)
     reviewed_at: Mapped[date | None] = mapped_column(Date)
 

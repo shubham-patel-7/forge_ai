@@ -28,6 +28,7 @@ class FakeServer implements Remote {
   applied: string[] = [];
   started: string[] = [];
   completed: string[] = [];
+  foods: string[] = [];
   calls = 0;
   /** Which calls fail, by call number: 'drop' loses the request, 'lose-answer' applies it then fails. */
   plan: Record<number, 'drop' | 'lose-answer' | 'busy'> = {};
@@ -60,6 +61,12 @@ class FakeServer implements Remote {
   async complete(sessionId: string, _body: CompleteBody) {
     this.gate(this.plan[(this.calls += 1)]);
     if (!this.completed.includes(sessionId)) this.completed.push(sessionId);
+  }
+  async logFood(body: Schemas['FoodLogInput']) {
+    const mode = this.plan[(this.calls += 1)];
+    this.gate(mode);
+    if (!this.foods.includes(body.client_op_id)) this.foods.push(body.client_op_id);
+    if (mode === 'lose-answer') throw new NetworkError();
   }
 }
 
@@ -139,6 +146,23 @@ describe('sending the queue', () => {
     const spy = jest.spyOn(server, 'sendOps');
     await Promise.all([engine.flush(), engine.flush(), engine.flush()]);
     expect(spy).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('food logs', () => {
+  const food = (n: number): NewEntry => ({ kind: 'food', body: { client_op_id: `food-${n}` } as Schemas['FoodLogInput'] });
+
+  it('travel in order with workout changes and land once, even when an answer is lost', async () => {
+    const { outbox, server, engine } = setup();
+    server.plan = { 1: 'drop', 3: 'lose-answer' };
+    await outbox.append([food(1), ops(1, 2), food(2)]);
+    expect((await engine.flush()).state).toBe('retry');
+    expect(outbox.rows).toHaveLength(3);
+    await engine.flush();
+    expect((await engine.flush()).state).toBe('idle');
+    expect(server.foods).toEqual(['food-1', 'food-2']);
+    expect(server.applied).toEqual(['op-1', 'op-2']);
+    expect(outbox.rows).toEqual([]);
   });
 });
 

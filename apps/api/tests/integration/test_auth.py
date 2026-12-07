@@ -331,6 +331,6 @@ def test_audit_trail_has_no_health_data(client: TestClient, db: Session) -> None
 def test_routes_from_later_milestones_still_answer_501(
     client: TestClient, account: Account
 ) -> None:
-    response = client.get(f"{V1}/nutrition/maintenance", headers=account.headers)
+    response = client.get(f"{V1}/coach/recommendations", headers=account.headers)
     assert response.status_code == 501
-    assert response.json()["error"]["details"]["milestone"] == "M6"
+    assert response.json()["error"]["details"]["milestone"] == "M8"

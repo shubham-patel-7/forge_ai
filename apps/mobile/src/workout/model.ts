@@ -24,7 +24,9 @@ export type Op =
 export type NewEntry =
   | { kind: 'start'; body: StartBody }
   | { kind: 'ops'; ops: Op[] }
-  | { kind: 'complete'; sessionId: string; body: CompleteBody };
+  | { kind: 'complete'; sessionId: string; body: CompleteBody }
+  /** A food log entry: idempotent on the server through its own id and client_op_id. */
+  | { kind: 'food'; body: Schemas['FoodLogInput'] };
 
 export interface LocalExercise {
   id: string;

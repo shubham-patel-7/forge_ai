@@ -31,6 +31,7 @@ export interface Remote {
   start(body: StartBody): Promise<void>;
   sendOps(ops: Op[]): Promise<Schemas['OpResult'][]>;
   complete(sessionId: string, body: CompleteBody): Promise<void>;
+  logFood(body: Schemas['FoodLogInput']): Promise<void>;
 }
 
 export type FlushResult =
@@ -99,6 +100,7 @@ export class SyncEngine {
     const head = queue[0] as Stored;
     const entry = head.entry;
     if (entry.kind === 'start') return this.single(head, 'start workout', () => this.remote.start(entry.body));
+    if (entry.kind === 'food') return this.single(head, `log ${entry.body.meal_slot}`, () => this.remote.logFood(entry.body));
     if (entry.kind === 'complete') {
       return this.single(head, 'finish workout', () => this.remote.complete(entry.sessionId, entry.body));
     }

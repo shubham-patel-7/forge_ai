@@ -671,3 +671,55 @@ progression:
   rest_heavy_s: {value: 120, unit: s, evidence_grade: B, source: "Science spec §4: compounds 2-3 min (lower bound); product owner default 120", reviewed_by: null, reviewed_at: null}
   rest_moderate_s: {value: 90, unit: s, evidence_grade: B/C, source: "Product owner default for work that is neither heavy nor isolation", reviewed_by: null, reviewed_at: null}
   rest_accessory_s: {value: 60, unit: s, evidence_grade: B, source: "Science spec §4: isolation 60-120 s (lower bound)", reviewed_by: null, reviewed_at: null}
+
+# M6 (calories, macros, maintenance) and M7 (foods, diet plans). Science spec §6, §7.
+nutrition:
+  kcal_per_kg_body_mass: {value: 7700, unit: kcal/kg, evidence_grade: C, source: "Science spec §6.1: starting-deficit approximation only; recomputed from observed data (Hall et al. 2011)", reviewed_by: null, reviewed_at: null}
+  fat_loss_rate_default_pct: {value: 0.5, unit: percent body weight/week, evidence_grade: B, source: "Science spec §6.1: 0.5-0.75%/week; lower end as the default (Garthe et al. 2011; Helms et al. 2014)", reviewed_by: null, reviewed_at: null}
+  lean_max_rate_pct: {value: 0.5, unit: percent body weight/week, evidence_grade: B, source: "Science spec §6.1: lean users stay at or below 0.5%/week", reviewed_by: null, reviewed_at: null}
+  lean_body_fat_male_pct: {value: 12, unit: percent, evidence_grade: C, source: "Science spec §6.1: lean is roughly under 12% (men)", reviewed_by: null, reviewed_at: null}
+  lean_body_fat_female_pct: {value: 20, unit: percent, evidence_grade: C, source: "Science spec §6.1: lean is roughly under 20% (women)", reviewed_by: null, reviewed_at: null}
+  surplus_beginner_pct: {value: 10, unit: percent of maintenance, evidence_grade: C, source: "Science spec §6.1: surplus 5-15%, higher end for beginners (conservative midpoint)", reviewed_by: null, reviewed_at: null}
+  surplus_intermediate_pct: {value: 7.5, unit: percent of maintenance, evidence_grade: C, source: "Science spec §6.1: surplus 5-15% (Iraki et al. 2019)", reviewed_by: null, reviewed_at: null}
+  surplus_advanced_pct: {value: 5, unit: percent of maintenance, evidence_grade: C, source: "Science spec §6.1: lower end for advanced lifters", reviewed_by: null, reviewed_at: null}
+  surplus_max_pct: {value: 15, unit: percent of maintenance, evidence_grade: C, source: "Science spec §6.1: surplus about 5-15%", reviewed_by: null, reviewed_at: null}
+  performance_surplus_pct: {value: 0, unit: percent of maintenance, evidence_grade: B, source: "Science spec §6.1: maintenance or slight surplus; maintenance as the default", reviewed_by: null, reviewed_at: null}
+  protein_g_per_kg: {value: 1.8, unit: g/kg/day, evidence_grade: A, source: "Science spec §6.2: 1.8 g/kg for maintenance and gain (Morton et al. 2018)", reviewed_by: null, reviewed_at: null}
+  protein_deficit_g_per_kg: {value: 2.2, unit: g/kg/day, evidence_grade: A, source: "Science spec §6.2: 2.0-2.4 g/kg in a deficit (midpoint)", reviewed_by: null, reviewed_at: null}
+  protein_plant_g_per_kg: {value: 2.0, unit: g/kg/day, evidence_grade: B, source: "Science spec §6.2: vegetarians upper half of the range, vegans at least 1.8-2.0 (Hevia-Larrain et al. 2021)", reviewed_by: null, reviewed_at: null}
+  protein_lean_mass_g_per_kg: {value: 2.2, unit: g/kg lean mass/day, evidence_grade: C, source: "Science spec §6.2: BMI 30+ uses about 2.0-2.2 g/kg of lean mass", reviewed_by: null, reviewed_at: null}
+  protein_high_bmi_from: {value: 30, unit: kg/m^2, evidence_grade: C, source: "Science spec §6.2: protein for higher body fat when BMI is 30 or more", reviewed_by: null, reviewed_at: null}
+  protein_max_g_per_kg: {value: 2.5, unit: g/kg actual weight/day, evidence_grade: C, source: "Science spec §6.2: cap total at about 2.5 g/kg of actual weight", reviewed_by: null, reviewed_at: null}
+  fat_floor_g_per_kg: {value: 0.6, unit: g/kg/day, evidence_grade: A, source: "Science spec §6.2: fat at least 0.6 g/kg", reviewed_by: null, reviewed_at: null}
+  fat_energy_pct: {value: 25, unit: percent of energy, evidence_grade: A, source: "Science spec §6.2: typical 20-35% of energy (WHO; AMDR); lower-middle default", reviewed_by: null, reviewed_at: null}
+  fibre_g_per_1000_kcal: {value: 14, unit: g per 1000 kcal, evidence_grade: A, source: "Science spec §6.2: IOM 2005", reviewed_by: null, reviewed_at: null}
+  day_carb_shift_heavy: {value: 0.15, unit: fraction of carbohydrate, evidence_grade: C, source: "Science spec §6.1a: carbohydrate shifted about 10-20% (Burke et al. 2011)", reviewed_by: null, reviewed_at: null}
+  day_carb_shift_moderate: {value: 0.05, unit: fraction of carbohydrate, evidence_grade: C, source: "Science spec §6.1a", reviewed_by: null, reviewed_at: null}
+  day_carb_shift_play: {value: 0.05, unit: fraction of carbohydrate, evidence_grade: C, source: "Science spec §6.1a", reviewed_by: null, reviewed_at: null}
+  day_carb_shift_easy: {value: -0.05, unit: fraction of carbohydrate, evidence_grade: C, source: "Science spec §6.1a", reviewed_by: null, reviewed_at: null}
+  day_carb_shift_rest: {value: -0.15, unit: fraction of carbohydrate, evidence_grade: C, source: "Science spec §6.1a", reviewed_by: null, reviewed_at: null}
+  day_carb_shift_max_pct: {value: 20, unit: percent of carbohydrate, evidence_grade: C, source: "Science spec §6.1a: about 10-20%", reviewed_by: null, reviewed_at: null}
+  day_kcal_shift_max_pct: {value: 10, unit: percent of calories, evidence_grade: C, source: "Science spec §6.1a: calories within about 10% of the daily target", reviewed_by: null, reviewed_at: null}
+  day_types_min_training_days: {value: 4, unit: training days/week, evidence_grade: C, source: "Science spec §6.1a: on by default for fat loss with 4+ training days a week", reviewed_by: null, reviewed_at: null}
+  steps_fat_loss: {value: [8000, 10000], unit: steps/day, evidence_grade: C, source: "Science spec §6.1a", reviewed_by: null, reviewed_at: null}
+  steps_default: {value: [7000, 10000], unit: steps/day, evidence_grade: C, source: "Science spec §6.1a", reviewed_by: null, reviewed_at: null}
+  sleep_hours: {value: [7, 9], unit: hours/night, evidence_grade: A, source: "Science spec §6.1a (Watson et al. 2015)", reviewed_by: null, reviewed_at: null}
+  trend_alpha: {value: 0.1, unit: smoothing per day, evidence_grade: C, source: "Science spec §6.1, §7.3: smoothed trend weight; 10% per day exponential average is a common practitioner choice", reviewed_by: null, reviewed_at: null}
+  maintenance_min_days: {value: 14, unit: days, evidence_grade: C, source: "Science spec §7.2: window at least 14 days", reviewed_by: null, reviewed_at: null}
+  maintenance_max_days: {value: 28, unit: days, evidence_grade: C, source: "Science spec §7.2: prefer 21+ days; 4 weeks used", reviewed_by: null, reviewed_at: null}
+  maintenance_full_trust_days: {value: 28, unit: days, evidence_grade: C, source: "Observed estimate weighted 50% at 14 days rising to 100% at 28 days (conservative blend)", reviewed_by: null, reviewed_at: null}
+  maintenance_complete_share: {value: 0.8, unit: fraction of days, evidence_grade: C, source: "Science spec §7.1: at least about 80% complete logged days", reviewed_by: null, reviewed_at: null}
+  maintenance_weigh_ins_per_week: {value: 4, unit: weigh-ins/week, evidence_grade: C, source: "Science spec §7.1: at least 4 weigh-ins a week", reviewed_by: null, reviewed_at: null}
+  maintenance_settle_days: {value: 7, unit: days, evidence_grade: C, source: "Science spec §7.2: skip the first 7-14 days after a target change (lower end)", reviewed_by: null, reviewed_at: null}
+  maintenance_max_change_pct: {value: 10, unit: percent, evidence_grade: C, source: "Science spec §7.5: cap any single adjustment at 10%", reviewed_by: null, reviewed_at: null}
+  maintenance_min_change_pct: {value: 2, unit: percent, evidence_grade: C, source: "Changes under 2% are within logging noise and are not proposed", reviewed_by: null, reviewed_at: null}
+  maintenance_recheck_days: {value: 14, unit: days, evidence_grade: C, source: "Science spec §6.1: recompute every 2 weeks", reviewed_by: null, reviewed_at: null}
+  maintenance_recovery_tolerance_kcal: {value: 150, unit: kcal/day, evidence_grade: C, source: "Build plan M6 exit: simulated 8-week data recovers true TDEE within this tolerance", reviewed_by: null, reviewed_at: null}
+  intake_plausible_min_kcal: {value: 800, unit: kcal/day, evidence_grade: C, source: "Science spec §7.2: implausible intake days are excluded; a complete day under this is treated as under-logged", reviewed_by: null, reviewed_at: null}
+  intake_plausible_max_kcal: {value: 6000, unit: kcal/day, evidence_grade: C, source: "Science spec §7.2: implausible intake days are excluded", reviewed_by: null, reviewed_at: null}
+  atwater_mismatch_pct: {value: 20, unit: percent, evidence_grade: C, source: "Science spec §6.2: flag stated energy more than about 15-20% from Atwater (upper end, fewer false flags)", reviewed_by: null, reviewed_at: null}
+  diet_kcal_tolerance_pct: {value: 5, unit: percent, evidence_grade: C, source: "Science spec §6.5: calories within 5% of target", reviewed_by: null, reviewed_at: null}
+  diet_protein_min_pct: {value: 95, unit: percent of target, evidence_grade: C, source: "Science spec §6.5: protein at least 95% of target", reviewed_by: null, reviewed_at: null}
+  diet_macro_tolerance_pct: {value: 10, unit: percent, evidence_grade: C, source: "Science spec §6.5: fat and carbohydrate within 10%", reviewed_by: null, reviewed_at: null}
+  diet_max_same_main_per_week: {value: 3, unit: times/week, evidence_grade: C, source: "Science spec §6.5: no identical main dish more than 3 times a week", reviewed_by: null, reviewed_at: null}
+  diet_fruit_veg_g_per_day: {value: 400, unit: g/day, evidence_grade: A, source: "Science spec §6.2: at least 400 g fruit and vegetables (WHO)", reviewed_by: null, reviewed_at: null}

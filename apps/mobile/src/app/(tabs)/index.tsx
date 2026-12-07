@@ -100,8 +100,8 @@ export default function HomeScreen() {
             {profile ? <Row label="Goal" value={LABELS.goal[profile.primary_goal]} /> : null}
           </View>
           <AppText variant="caption" tone="muted">
-            A starting point from a formula. FORGE will replace it with what your own logs show
-            once nutrition tracking is available.
+            A starting point from a formula. Once you have logged food and weight for a few weeks,
+            the Nutrition tab can suggest a figure based on your own logs.
           </AppText>
           <Button label="See full assessment" variant="secondary" onPress={() => router.push('/assessment')} />
         </Card>

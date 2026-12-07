@@ -67,6 +67,21 @@ export type LoggingModality = ExerciseSummary['logging_modality'];
 export type Recommendation = Schemas['Recommendation'];
 export type PersonalRecord = Schemas['PersonalRecord'];
 export type RecoveryLogInput = Schemas['RecoveryLogInput'];
+export type Goal = Schemas['Goal'];
+export type MacroTargets = Schemas['MacroTargets'];
+export type Maintenance = Schemas['Maintenance'];
+export type HabitTarget = Schemas['HabitTarget'];
+export type WeightLog = Schemas['WeightLog'];
+export type FoodSummary = Schemas['FoodSummary'];
+export type Food = Schemas['Food'];
+export type FoodLog = Schemas['FoodLog'];
+export type DayLog = Schemas['DayLog'];
+export type MealSlot = Schemas['FoodLogInput']['meal_slot'];
+export type Recipe = Schemas['Recipe'];
+export type SavedMeal = Schemas['SavedMeal'];
+export type DietPlan = Schemas['DietPlan'];
+export type DietPlanItem = Schemas['DietPlanItem'];
+export type DietPlanRequest = Schemas['DietPlanRequest'];
 
 /** The legal documents do not exist yet; consents record this draft marker honestly. */
 export const DOCUMENT_VERSION = 'draft-1';
@@ -269,6 +284,53 @@ export const forge = {
     api.request<Schemas['RecoveryLog']>('PUT', `${V1}/recovery/logs/${localDate()}`, {
       body: { ...body, timezone: deviceTimezone() },
     }),
+
+  // --- Nutrition (M6) and food (M7) -------------------------------------------------------
+  calculate: (body: Schemas['CalculateRequest']) =>
+    api.request<Schemas['CalculateResponse']>('POST', `${V1}/nutrition/calculate`, { body }),
+  setGoal: (body: Omit<Schemas['GoalRequest'], 'starts_on'>) =>
+    api.request<Goal>('POST', `${V1}/nutrition/goals`, { body: { ...body, starts_on: localDate() } }),
+  goal: () => api.request<Goal | null>('GET', `${V1}/nutrition/goals/current`),
+  macros: (date = localDate()) =>
+    api.request<Schemas['MacrosToday']>('GET', `${V1}/nutrition/macros`, { query: { local_date: date } }),
+  maintenance: () => api.request<Maintenance>('GET', `${V1}/nutrition/maintenance`),
+  decideMaintenance: (id: string, decision: 'approve' | 'ignore') =>
+    api.request<Maintenance>('POST', `${V1}/nutrition/maintenance/${id}/decision`, { body: { decision } }),
+  weights: (limit = 60) =>
+    api.request<Schemas['Page_WeightLog_']>('GET', `${V1}/nutrition/weight-log`, { query: { limit } }),
+  habits: () => api.request<HabitTarget[]>('GET', `${V1}/nutrition/habits`),
+  logHabit: (habit: HabitTarget['habit'], value: number) =>
+    api.request<void>('PUT', `${V1}/nutrition/habits/log`, {
+      body: { local_date: localDate(), habit, value, source: 'user_entered' },
+    }),
+  foodDay: (date = localDate()) =>
+    api.request<DayLog>('GET', `${V1}/nutrition/food-log`, { query: { local_date: date } }),
+  logFood: (body: Schemas['FoodLogInput']) => api.request<FoodLog>('POST', `${V1}/nutrition/food-log`, { body }),
+  deleteFoodLog: (id: string) => api.request<void>('DELETE', `${V1}/nutrition/food-log/${id}`),
+  setDayComplete: (complete: boolean, date = localDate()) =>
+    api.request<void>('PUT', `${V1}/nutrition/days/${date}`, {
+      body: { timezone: deviceTimezone(), complete_logged_day: complete },
+    }),
+  searchFoods: (q: string) =>
+    api.request<Schemas['Page_FoodSummary_']>('GET', `${V1}/foods/search`, { query: { q, limit: 30 } }),
+  recentFoods: () => api.request<Schemas['RecentFood'][]>('GET', `${V1}/foods/recent`),
+  barcode: (code: string) => api.request<Food>('GET', `${V1}/foods/barcode/${encodeURIComponent(code)}`),
+  food: (id: string) => api.request<Food>('GET', `${V1}/foods/${id}`),
+  createFood: (body: Schemas['FoodCreate']) => api.request<Food>('POST', `${V1}/foods`, { body }),
+  recipes: async () => (await api.request<Schemas['Page_Recipe_']>('GET', `${V1}/recipes`)).items,
+  createRecipe: (body: Schemas['RecipeWrite']) => api.request<Recipe>('POST', `${V1}/recipes`, { body }),
+  savedMeals: () => api.request<SavedMeal[]>('GET', `${V1}/meals/saved`),
+  saveMeal: (body: Schemas['SavedMealWrite']) => api.request<SavedMeal>('POST', `${V1}/meals/saved`, { body }),
+  dietPlan: () => api.request<DietPlan | null>('GET', `${V1}/nutrition/diet-plans/current`),
+  generatePlan: (body: DietPlanRequest) =>
+    api.request<DietPlan>('POST', `${V1}/nutrition/diet-plans/generate`, { body }),
+  activatePlan: (id: string) => api.request<DietPlan>('POST', `${V1}/nutrition/diet-plans/${id}/activate`),
+  swaps: (planId: string, itemId: string) =>
+    api.request<Schemas['SwapOption'][]>('GET', `${V1}/nutrition/diet-plans/${planId}/items/${itemId}/swaps`),
+  editPlanItem: (planId: string, itemId: string, body: Schemas['DietPlanItemUpdate']) =>
+    api.request<DietPlan>('PATCH', `${V1}/nutrition/diet-plans/${planId}/items/${itemId}`, { body }),
+  shoppingList: (planId: string) =>
+    api.request<Schemas['ShoppingItem'][]>('GET', `${V1}/nutrition/diet-plans/${planId}/shopping-list`),
 
   startExport: () => api.request<ExportJob>('POST', `${V1}/users/me/export`),
   exportStatus: (jobId: string) => api.request<ExportJob>('GET', `${V1}/users/me/export/${jobId}`),

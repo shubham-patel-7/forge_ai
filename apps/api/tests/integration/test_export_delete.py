@@ -26,10 +26,11 @@ def _download(url: str) -> dict[str, Any]:
 def test_every_user_owned_table_is_in_the_export() -> None:
     assert export.owned_tables() == [
         "account_jobs", "assessment_snapshots", "audit_logs", "body_measurements",
-        "client_operations", "consents", "exercise_favourites", "exercise_sessions",
-        "personal_records", "progression_history", "recovery_logs",
-        "refresh_tokens", "safety_screenings", "set_logs", "training_programs", "user_equipment",
-        "user_equipment_state",
+        "calorie_target_history", "client_operations", "consents", "diet_plans",
+        "exercise_favourites", "exercise_sessions", "food_logs", "habit_logs", "habit_targets",
+        "maintenance_estimates", "nutrition_days", "nutrition_goals", "personal_records",
+        "progression_history", "recipes", "recovery_logs", "refresh_tokens", "safety_screenings",
+        "saved_meals", "set_logs", "training_programs", "user_equipment", "user_equipment_state",
         "user_limitations", "user_preferences", "user_profiles", "weight_logs", "workout_sessions",
     ]  # fmt: skip
 
@@ -53,7 +54,8 @@ def test_export_contains_the_users_data_and_nobody_elses(
     assert [w["weight_kg"] for w in document["tables"]["weight_logs"]] == [91.3]
     assert document["tables"]["user_profiles"][0]["height_cm"] == 175.0
     assert {c["purpose"] for c in document["tables"]["consents"]} == {"terms", "health_data"}
-    expected = set(export.owned_tables()) | {"exercises"} | {t for t, _, _ in export.CHILD_TABLES}
+    expected = set(export.owned_tables()) | {"exercises", "food_items"}
+    expected |= {t for t, _, _ in export.CHILD_TABLES}
     assert set(document["tables"]) == expected
 
     assert other.email not in raw and "67.9" not in raw

@@ -67,6 +67,7 @@ function Routes() {
         <Stack.Screen name="equipment" />
         <Stack.Screen name="exercises" />
         <Stack.Screen name="programs" />
+        <Stack.Screen name="nutrition" />
       </Stack.Protected>
       {/* Declared last so a signed-in person lands on the tabs; with no signal it is the only way in. */}
       <Stack.Protected guard={ready || phase === 'offline'}>
