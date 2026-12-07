@@ -126,6 +126,22 @@ async function adoptServerSession() {
   }
 }
 
+/** The server changed this workout's exercises (a swap confirmed in the coach). Send the phone's
+ * own changes first, then take the server's exercises; the timer and rest stay as the phone has them. */
+export async function pullServerExercises(): Promise<void> {
+  await flush();
+  const local = state.session;
+  if (!store || state.pending > 0 || !local) return;
+  try {
+    const live = await forge.activeWorkout();
+    if (live?.id !== local.id) return;
+    await store.putSession({ ...local, exercises: model.fromServer(live, Date.now()).exercises });
+    await refresh();
+  } catch (error) {
+    if (!(error instanceof NetworkError) && !(error instanceof ApiError)) throw error;
+  }
+}
+
 async function apply(change: Change): Promise<void> {
   if (!store) return;
   await store.commit(change.session, change.entries);

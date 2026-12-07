@@ -2,7 +2,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
-import { forge, type Assessment, type ScreeningResult, type TodayWorkout } from '@/api/forge';
+import { forge, type Assessment, type Insight, type ScreeningResult, type TodayWorkout } from '@/api/forge';
 import { useSession } from '@/auth/session';
 import { AppText } from '@/components/AppText';
 import { Button, Card, Pill, Row } from '@/components/Card';
@@ -16,15 +16,18 @@ interface HomeData {
   assessment: Assessment;
   screening: ScreeningResult[];
   today: TodayWorkout;
+  /** Null when the coach is off or unreachable: Home never depends on it (rule 2). */
+  plan: Insight[] | null;
 }
 
 async function loadHome(): Promise<HomeData> {
-  const [assessment, screening, today] = await Promise.all([
+  const [assessment, screening, today, plan] = await Promise.all([
     forge.assessment(),
     forge.screening(),
     forge.today(),
+    forge.coachPlan().catch(() => null),
   ]);
-  return { assessment, screening, today };
+  return { assessment, screening, today, plan };
 }
 
 export default function HomeScreen() {
@@ -122,6 +125,23 @@ export default function HomeScreen() {
             </AppText>
           ))}
           <Button label="Open training" variant="secondary" onPress={() => router.push('/train')} />
+        </Card>
+      ) : null}
+
+      {data?.plan?.length ? (
+        <Card>
+          <AppText variant="label" tone="faint">
+            Coach
+          </AppText>
+          {data.plan.slice(0, 4).map((item) => (
+            <View key={item.reason_code} style={{ gap: space.xs }}>
+              <AppText variant="bodyStrong" tone={item.severity === 'safety' ? 'danger' : 'default'}>
+                {item.title}
+              </AppText>
+              <AppText tone="muted">{item.body}</AppText>
+            </View>
+          ))}
+          <Button label="Open coach" variant="secondary" onPress={() => router.push('/coach')} />
         </Card>
       ) : null}
 

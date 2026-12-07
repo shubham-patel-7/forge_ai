@@ -724,3 +724,15 @@ nutrition:
   diet_macro_tolerance_pct: {value: 10, unit: percent, evidence_grade: C, source: "Science spec §6.5: fat and carbohydrate within 10%", reviewed_by: null, reviewed_at: null}
   diet_max_same_main_per_week: {value: 3, unit: times/week, evidence_grade: C, source: "Science spec §6.5: no identical main dish more than 3 times a week", reviewed_by: null, reviewed_at: null}
   diet_fruit_veg_g_per_day: {value: 400, unit: g/day, evidence_grade: A, source: "Science spec §6.2: at least 400 g fruit and vegetables (WHO)", reviewed_by: null, reviewed_at: null}
+
+# M8 coach insight rules (build plan M8). The master PRD §16 is not in the repo, so these
+# rules and thresholds are DRAFTS written from the science spec (docs/coach-examples.md).
+coach:
+  strength_window_days: {value: 28, unit: days, evidence_grade: C, source: "Draft: matches the 4-week maintenance window so loss and strength are read over the same period", reviewed_by: null, reviewed_at: null}
+  strength_min_points: {value: 4, unit: training days with a high-confidence e1RM, evidence_grade: C, source: "Draft: fewer points are too noisy to call a trend", reviewed_by: null, reviewed_at: null}
+  strength_drop_pct: {value: 5, unit: percent of e1RM, evidence_grade: C, source: "Draft: day-to-day e1RM varies a few percent; a 5% fall across the window is treated as a real drop", reviewed_by: null, reviewed_at: null}
+  strength_drop_lifts: {value: 2, unit: lifts, evidence_grade: C, source: "Draft: one lift can dip for technique reasons; two or more suggests under-recovery (science spec §2.2 fast-loss flag)", reviewed_by: null, reviewed_at: null}
+  protein_low_pct: {value: 90, unit: percent of target, evidence_grade: C, source: "Draft: within 10% of the target counts as on target", reviewed_by: null, reviewed_at: null}
+  protein_low_days: {value: 5, unit: complete logged days of the last 7, evidence_grade: C, source: "Draft: a pattern, not one low day", reviewed_by: null, reviewed_at: null}
+  poor_readiness_days: {value: 3, unit: days in a row, evidence_grade: C, source: "Draft: science spec §4 readiness check; three poor days in a row before a heavy day", reviewed_by: null, reviewed_at: null}
+  missed_sessions: {value: 2, unit: planned sessions this week, evidence_grade: C, source: "Draft: science spec §8.1 consistency over perfection; two misses prompt a gentler plan", reviewed_by: null, reviewed_at: null}

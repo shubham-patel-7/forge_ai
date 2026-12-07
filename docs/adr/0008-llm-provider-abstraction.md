@@ -1,6 +1,6 @@
 # 0008 — LLM provider abstraction
 
-Status: proposed (M0), built in M8 · Build plan §1 #12, §5.7 · Science spec §8
+Status: accepted (M8, see ADR 0016) · Build plan §1 #12, §5.7 · Science spec §8
 
 ## Context
 No LLM provider has been chosen. Whatever is chosen, the model must never be the source of a number about the user, and the rest of the app must keep working when the model is unavailable.
@@ -19,7 +19,7 @@ No LLM provider has been chosen. Whatever is chosen, the model must never be the
 - Safety rails are re-validated in `domain/` when a proposal is confirmed, so a model that argues its way past a prompt still cannot write an unsafe target.
 
 ## Open
-Provider choice, data-processing terms and hosting region (DPDP Act) are decided before M8.
+Provider: Anthropic Claude (`coach/llm.py`), switched off by default with a $0 cap. Data-processing terms and hosting region (DPDP Act) must be settled before it is switched on; until then only the rules coach answers. The module is `coach/llm.py`, not `coach/llm/client.py`.
 
 ## Consequences
 The validator will sometimes reject a correct reply that rounds differently; the fallback is a deterministic template answer built from the tool results.

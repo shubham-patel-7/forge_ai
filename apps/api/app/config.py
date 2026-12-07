@@ -18,7 +18,25 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://forge:forge@localhost:5432/forge"
     redis_url: str = "redis://localhost:6379/0"
     cors_origins: list[str] = ["http://localhost:8081"]
-    coach_enabled: bool = False
+    # The coach (ADR 0016). The rules coach is plain code and free, so it is on. The Claude
+    # chat stays off until there is a key, a monthly cap above 0 and the user's consent.
+    coach_enabled: bool = True
+    coach_llm_enabled: bool = False
+    anthropic_api_key: str | None = None
+    coach_model: str = "claude-opus-5-5"
+    coach_effort: Literal["low", "medium", "high"] = "low"
+    coach_llm_monthly_cap_usd: float = 0.0
+    coach_user_daily_llm_messages: int = 40
+    coach_user_daily_cost_usd: float = 1.0
+    coach_chat_per_hour: int = 60
+    coach_max_tool_rounds: int = 4
+    coach_action_ttl_h: int = 48
+    # USD per million tokens: input, output, cache read, cache write. Checked 2026-12-07.
+    coach_prices: dict[str, tuple[float, float, float, float]] = {
+        "claude-opus-5-5": (4.0, 20.0, 0.20, 5.0),
+        "claude-sonnet-5-5": (2.0, 10.0, 0.10, 2.5),
+        "claude-haiku-5-5": (0.10, 0.50, 0.01, 0.125),
+    }
     # Barcode lookups (ADR 0015). Off in tests: they never call the network.
     open_food_facts_enabled: bool = True
     open_food_facts_url: str = "https://world.openfoodfacts.org"

@@ -56,6 +56,7 @@ class ScienceDefaults(BaseModel):
     profile_similarity: dict[str, ScienceValue] = Field(default_factory=dict)
     progression: dict[str, ScienceValue] = Field(default_factory=dict)
     nutrition: dict[str, ScienceValue] = Field(default_factory=dict)
+    coach: dict[str, ScienceValue] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def _known_schema(self) -> "ScienceDefaults":
@@ -119,6 +120,13 @@ class ScienceDefaults(BaseModel):
             return self.nutrition[key].number()
         except KeyError:
             raise KeyError(f"unknown nutrition default: {key}") from None
+
+    def coach_number(self, key: str) -> float:
+        """A coach insight-rule threshold (build plan M8). Unknown keys fail loudly."""
+        try:
+            return self.coach[key].number()
+        except KeyError:
+            raise KeyError(f"unknown coach default: {key}") from None
 
     def nut_range(self, key: str) -> tuple[float, float]:
         low, high = self.nutrition[key].numbers()

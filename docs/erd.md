@@ -847,25 +847,30 @@ erDiagram
         uuid id PK
         uuid user_id FK
         text title
-        timestamptz deleted_at
+        timestamptz updated_at
     }
     coach_messages {
         uuid id PK
         uuid conversation_id FK
         uuid user_id FK
-        text role "user|assistant|tool"
+        text role "user|assistant"
         text content
-        jsonb tool_calls
-        int prompt_tokens
-        int completion_tokens
+        jsonb cards "tool results shown with the reply"
+        text mode "rules|llm"
+        text model
+        int input_tokens
+        int output_tokens
+        numeric cost_usd
     }
     pending_actions {
         uuid id PK
         uuid user_id FK
         uuid coach_message_id FK
-        text action_type "workout_change|calorie_target|meal_plan|exercise_swap|maintenance_adjust"
+        text action_type "calorie_target|exercise_swap|maintenance_adjust"
+        text summary
         jsonb payload
-        text status "pending|confirmed|declined|expired"
+        text status "pending|confirmed|declined|expired|failed"
+        jsonb result
         timestamptz decided_at
         timestamptz expires_at
     }
@@ -873,6 +878,7 @@ erDiagram
         uuid id PK
         uuid user_id FK
         text origin "coach|progression|maintenance|planner|diet"
+        text kind "chat|refusal|validator_fallback|llm_unavailable|proposal|confirm|decline"
         text model_or_engine_version
         jsonb inputs_ref
         jsonb output
@@ -882,9 +888,9 @@ erDiagram
 
 | Table | Constraints and notes |
 |---|---|
-| `coach_conversations`, `coach_messages` | **SD** on conversations. Free-text content: app-level encryption decision is deferred to an ADR in M8. |
+| `coach_conversations`, `coach_messages` | Deleting a conversation is a **hard delete** (built in M8; was planned as SD). No app-level encryption of message text (ADR 0016). |
 | `pending_actions` | The only way the coach (or any engine) changes user data: a row here that the **user** confirms. Payload is re-validated against safety rails at confirmation time, not only at proposal time. |
-| `recommendation_audit_logs` | **IMM**. `validator_result` records the number-check of coach output against tool results. |
+| `recommendation_audit_logs` | **IMM**. `validator_result` records the number-check of coach output against tool results. Hashes and versions only, never message text. `user_id` is set to null when the account is deleted. |
 
 ---
 
@@ -912,4 +918,4 @@ erDiagram
 2. ~~Spec §8 "five equipment states": exact names?~~ Chosen in M4: ADR 0013.
 3. Spec §5 "six programme categories": exact names?
 4. Spec §3 onboarding fields: any field not covered by `user_profiles` / `user_preferences`?
-5. Should `coach_messages.content` and workout/food `notes` be app-level encrypted (cost: no server-side search)?
+5. ~~Should `coach_messages.content` and workout/food `notes` be app-level encrypted?~~ No: ADR 0016 (encryption at rest is an infrastructure matter).

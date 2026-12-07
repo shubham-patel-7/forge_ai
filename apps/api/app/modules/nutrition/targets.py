@@ -728,6 +728,13 @@ def maintenance_out(
 async def latest_maintenance(
     session: AsyncSession, user_id: UUID, cfg: ScienceDefaults
 ) -> s.Maintenance:
+    est = await latest_estimate(session, user_id, cfg)
+    return maintenance_out(est, await _current_target(session, user_id), cfg)
+
+
+async def latest_estimate(
+    session: AsyncSession, user_id: UUID, cfg: ScienceDefaults
+) -> MaintenanceEstimate | None:
     """The newest estimate; a fresh one is made when the last is older than a week."""
     est = (
         await session.execute(
@@ -741,7 +748,7 @@ async def latest_maintenance(
     days = 1 if est is not None and est.status in ("insufficient_data", "no_change") else 7
     if est is None or est.created_at < datetime.now(est.created_at.tzinfo) - timedelta(days=days):
         est = await evaluate_maintenance(session, user_id, cfg)
-    return maintenance_out(est, await _current_target(session, user_id), cfg)
+    return est
 
 
 async def decide(

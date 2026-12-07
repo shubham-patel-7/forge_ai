@@ -82,6 +82,9 @@ export type SavedMeal = Schemas['SavedMeal'];
 export type DietPlan = Schemas['DietPlan'];
 export type DietPlanItem = Schemas['DietPlanItem'];
 export type DietPlanRequest = Schemas['DietPlanRequest'];
+export type Insight = Schemas['Insight'];
+export type PendingAction = Schemas['PendingAction'];
+export type CoachMessage = Schemas['CoachMessage'];
 
 /** The legal documents do not exist yet; consents record this draft marker honestly. */
 export const DOCUMENT_VERSION = 'draft-1';
@@ -331,6 +334,16 @@ export const forge = {
     api.request<DietPlan>('PATCH', `${V1}/nutrition/diet-plans/${planId}/items/${itemId}`, { body }),
   shoppingList: (planId: string) =>
     api.request<Schemas['ShoppingItem'][]>('GET', `${V1}/nutrition/diet-plans/${planId}/shopping-list`),
+
+  coachStatus: () => api.request<Schemas['CoachStatus']>('GET', `${V1}/coach/status`),
+  coachPlan: () => api.request<Insight[]>('GET', `${V1}/coach/recommendations`),
+  coachActions: () => api.request<PendingAction[]>('GET', `${V1}/coach/actions`),
+  askCoach: (message: string, conversationId: string | null) =>
+    api.request<Schemas['ChatResponse']>('POST', `${V1}/coach/chat`, {
+      body: { message, conversation_id: conversationId },
+    }),
+  decideAction: (id: string, confirm: boolean) =>
+    api.request<PendingAction>('POST', `${V1}/coach/actions/${id}/${confirm ? 'confirm' : 'decline'}`),
 
   startExport: () => api.request<ExportJob>('POST', `${V1}/users/me/export`),
   exportStatus: (jobId: string) => api.request<ExportJob>('GET', `${V1}/users/me/export/${jobId}`),

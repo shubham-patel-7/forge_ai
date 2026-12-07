@@ -23,7 +23,7 @@ The machine-readable contract is [`openapi.json`](openapi.json), generated from 
 | Labelled values | Calculated numbers are `{value, unit, source, formula_name, formula_version, caveat}` with `source` one of `measured`, `calculated`, `estimated`, `user_entered`. |
 | Safety rails | When a rail changes a result the response carries `rail_notices` so the user is told. |
 | Not built yet | A declared route that is not implemented answers `501` with `{"details": {"milestone": "M3"}}`. |
-| Coach off | Coach routes answer `503` when the feature flag or circuit breaker is off. Nothing else depends on them. |
+| Coach off | Coach routes answer `503 coach_off` when `coach_enabled` is off. When only the AI path is unavailable (off, no consent, a cap or the breaker), chat is answered by the rules coach and `/coach/food-photo` answers `503 coach_ai_unavailable`. Nothing else depends on them (ADR 0016). |
 
 ## Endpoints (114 operations)
 
@@ -199,7 +199,9 @@ The machine-readable contract is [`openapi.json`](openapi.json), generated from 
 | GET | `/api/v1/coach/conversations` | Conversations | token | M8 |
 | DELETE | `/api/v1/coach/conversations/{conversation_id}` | Delete a conversation | token | M8 |
 | GET | `/api/v1/coach/conversations/{conversation_id}` | Messages | token | M8 |
-| GET | `/api/v1/coach/recommendations` | Daily action plan | token | M5 |
+| GET | `/api/v1/coach/recommendations` | Daily action plan | token | M8 |
+| GET | `/api/v1/coach/status` | Which coach answers, and what to ask | token | M8 |
+| POST | `/api/v1/coach/food-photo` | Suggest foods from a meal photo (AI coach only; nothing is logged) | token | M8 |
 
 ## Behaviour that the contract fixes now
 
@@ -211,7 +213,7 @@ The machine-readable contract is [`openapi.json`](openapi.json), generated from 
 - **`POST /exercises/alternatives`** returns 3 to 5 results with a fidelity label and differences, or `no_comparable_option` with the nearest regression and progression. A score of 1.0 is not representable.
 - **`POST /profile/screening`** accepts answers and stores only the outcome flags. It returns a list, because one special-situations submission can raise several flags. Answers are scored by position for the named `questionnaire_version` (`parq-style-1`: 7, `scoff-style-1`: 5, `special-situations-1`: 5).
 - **`POST /nutrition/calculate`** and **`POST /nutrition/goals`** return `withheld` or rail notices instead of unsafe targets.
-- **`POST /coach/actions/{action_id}/confirm`** is the only path by which a coach proposal changes data, and it re-checks the safety rails.
+- **`POST /coach/actions/{action_id}/confirm`** is the only path by which a coach proposal changes data. It runs the owning service, so every safety rail is checked again; a refusal leaves the proposal `failed` with the reason and changes nothing. Proposals expire after 48 h.
 - **`Preferences.exercise_calories_added`** only accepts `false` (ADR 0005).
 
 ## Changes made in M1 (after the M0 approval)

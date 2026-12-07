@@ -144,6 +144,8 @@ Each requirement has an ID, the milestone that delivers it, and acceptance crite
 | COA-5 | Red-team suite | Invented workouts, other users' data, overriding floors and prompt injection all fail safely in CI against a stubbed model. |
 | COA-6 | Limits and audit | Per-user rate and cost caps; every exchange audited; feature flag and circuit breaker. |
 
+**Built in M8, with these limits (ADR 0016):** the default coach is a free **rules coach**: 13 drafted questions answered from the user's data, plus 9 draft insight rules. The Claude chat is built and tested against a scripted model only; it is off, with a $0 monthly cap, until the product owner adds a key, a cap and switches it on, and each user must give `ai_coach` consent. COA-1: the number validator runs on AI replies; rules answers are built from tool results and tested on real data. COA-2: proposals are calorie target, exercise swap and maintenance change; meal-plan and one-day workout-change proposals were dropped (ADR 0016). COA-3: refusals use keyword patterns, so unusual phrasing can slip through, and the AI prompt is the second line. COA-5: the red-team suite runs in CI against the fake model; no live-model run yet. COA-6: the circuit breaker is per process. DPL-2 (photo) is an API route only, with no app button while the AI is off. The drafted questions and rules (`docs/coach-examples.md`) await coach and dietitian review.
+
 ### M9 — Recovery, integrations, release
 
 | ID | Requirement | Acceptance criteria |

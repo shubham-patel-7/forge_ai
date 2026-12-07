@@ -1,6 +1,12 @@
 """Every model is imported here so Alembic and the export registry see all tables."""
 
 from app.db.models.accounts import AccountJob, AuditLog, Consent, RefreshToken, User
+from app.db.models.coach import (
+    CoachConversation,
+    CoachMessage,
+    PendingAction,
+    RecommendationAuditLog,
+)
 from app.db.models.exercises import (
     NOW_STATES,
     PLAN_STATES,
@@ -75,6 +81,8 @@ __all__ = [
     "BodyMeasurement",
     "CalorieTarget",
     "ClientOperation",
+    "CoachConversation",
+    "CoachMessage",
     "Consent",
     "DataSource",
     "DayTypeTarget",
@@ -100,6 +108,7 @@ __all__ = [
     "Muscle",
     "NutritionDay",
     "NutritionGoal",
+    "PendingAction",
     "PersonalRecord",
     "ProgramDay",
     "ProgramDayExercise",
@@ -108,6 +117,7 @@ __all__ = [
     "ProgressionHistory",
     "Recipe",
     "RecipeIngredient",
+    "RecommendationAuditLog",
     "RecoveryLog",
     "RefreshToken",
     "SafetyScreening",

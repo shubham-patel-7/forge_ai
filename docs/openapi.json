@@ -788,6 +788,22 @@
             "title": "Id",
             "type": "string"
           },
+          "mode": {
+            "anyOf": [
+              {
+                "enum": [
+                  "rules",
+                  "llm"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who wrote an assistant reply",
+            "title": "Mode"
+          },
           "proposed_actions": {
             "default": [],
             "items": {
@@ -809,9 +825,34 @@
           "id",
           "role",
           "content",
+          "mode",
           "created_at"
         ],
         "title": "CoachMessage",
+        "type": "object"
+      },
+      "CoachStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "ai_available": {
+            "description": "The AI coach is configured. Each user still needs ai_coach consent, and caps apply; otherwise the rules coach answers.",
+            "title": "Ai Available",
+            "type": "boolean"
+          },
+          "suggestions": {
+            "description": "Questions the rules coach can answer",
+            "items": {
+              "type": "string"
+            },
+            "title": "Suggestions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ai_available",
+          "suggestions"
+        ],
+        "title": "CoachStatus",
         "type": "object"
       },
       "CompleteWorkoutRequest": {
@@ -3087,6 +3128,60 @@
         "title": "FoodLogUpdate",
         "type": "object"
       },
+      "FoodPhotoRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "image_base64": {
+            "maxLength": 7000000,
+            "title": "Image Base64",
+            "type": "string"
+          },
+          "media_type": {
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "image/webp"
+            ],
+            "title": "Media Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "image_base64",
+          "media_type"
+        ],
+        "title": "FoodPhotoRequest",
+        "type": "object"
+      },
+      "FoodPhotoSuggestion": {
+        "additionalProperties": false,
+        "properties": {
+          "estimated_grams": {
+            "description": "Estimated from the photo, never measured",
+            "title": "Estimated Grams",
+            "type": "integer"
+          },
+          "matches": {
+            "description": "Foods to pick from; nothing is logged",
+            "items": {
+              "$ref": "#/components/schemas/FoodSummary"
+            },
+            "title": "Matches",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "estimated_grams",
+          "matches"
+        ],
+        "title": "FoodPhotoSuggestion",
+        "type": "object"
+      },
       "FoodSummary": {
         "additionalProperties": false,
         "properties": {
@@ -4793,9 +4888,7 @@
         "properties": {
           "action_type": {
             "enum": [
-              "workout_change",
               "calorie_target",
-              "meal_plan",
               "exercise_swap",
               "maintenance_adjust"
             ],
@@ -4817,12 +4910,26 @@
             "title": "Payload",
             "type": "object"
           },
+          "result": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the owning service did on confirm, rail notices included; or why it refused (status failed, nothing changed)",
+            "title": "Result"
+          },
           "status": {
             "enum": [
               "pending",
               "confirmed",
               "declined",
-              "expired"
+              "expired",
+              "failed"
             ],
             "title": "Status",
             "type": "string"
@@ -4838,6 +4945,7 @@
           "summary",
           "payload",
           "status",
+          "result",
           "expires_at"
         ],
         "title": "PendingAction",
@@ -8875,6 +8983,16 @@
               }
             },
             "description": "Contract only; implemented in a later milestone"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Coach switched off, or the AI is unavailable"
           }
         },
         "security": [
@@ -8890,6 +9008,7 @@
     },
     "/api/v1/coach/actions/{action_id}/confirm": {
       "post": {
+        "description": "Runs the same service as doing it by hand, so every rail applies again. If the service refuses, the status is `failed`, nothing changes and `result` says why.",
         "operationId": "coach_confirm_action",
         "parameters": [
           {
@@ -8983,6 +9102,16 @@
               }
             },
             "description": "Contract only; implemented in a later milestone"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Coach switched off, or the AI is unavailable"
           }
         },
         "security": [
@@ -9091,6 +9220,16 @@
               }
             },
             "description": "Contract only; implemented in a later milestone"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Coach switched off, or the AI is unavailable"
           }
         },
         "security": [
@@ -9210,7 +9349,7 @@
                 }
               }
             },
-            "description": "Coach disabled or unavailable"
+            "description": "Coach switched off, or the AI is unavailable"
           }
         },
         "security": [
@@ -9226,6 +9365,7 @@
     },
     "/api/v1/coach/chat": {
       "post": {
+        "description": "Questions about diagnosis, medication, crash diets, banned substances or training through pain get a kind redirect. Changes come back as proposals to confirm.",
         "operationId": "coach_chat",
         "requestBody": {
           "content": {
@@ -9326,7 +9466,7 @@
                 }
               }
             },
-            "description": "Coach disabled or unavailable"
+            "description": "Coach switched off, or the AI is unavailable"
           }
         },
         "security": [
@@ -9455,6 +9595,16 @@
               }
             },
             "description": "Contract only; implemented in a later milestone"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Coach switched off, or the AI is unavailable"
           }
         },
         "security": [
@@ -9470,6 +9620,7 @@
     },
     "/api/v1/coach/conversations/{conversation_id}": {
       "delete": {
+        "description": "Removes the conversation and its messages for good.",
         "operationId": "coach_delete_conversation",
         "parameters": [
           {
@@ -9556,6 +9707,16 @@
               }
             },
             "description": "Contract only; implemented in a later milestone"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Coach switched off, or the AI is unavailable"
           }
         },
         "security": [
@@ -9662,6 +9823,16 @@
               }
             },
             "description": "Contract only; implemented in a later milestone"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Coach switched off, or the AI is unavailable"
           }
         },
         "security": [
@@ -9675,8 +9846,130 @@
         ]
       }
     },
+    "/api/v1/coach/food-photo": {
+      "post": {
+        "description": "Nothing is logged and the photo is not stored. Pick foods from the matches and log them as usual. Returns 503 when the AI coach is unavailable.",
+        "operationId": "coach_food_photo",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FoodPhotoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FoodPhotoSuggestion"
+                  },
+                  "title": "Response Coach Food Photo",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not allowed, for example under 18"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found, or not owned by the caller"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflicts with the current state"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error, or a safety rule refused it"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many attempts; see `retry_after_s`"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Contract only; implemented in a later milestone"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Coach switched off, or the AI is unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Suggest foods from a meal photo (AI coach only)",
+        "tags": [
+          "coach"
+        ]
+      }
+    },
     "/api/v1/coach/recommendations": {
       "get": {
+        "description": "Insights that need attention first, then today's session, food left and habit targets. Written by rules, never by the AI.",
         "operationId": "coach_recommendations",
         "responses": {
           "200": {
@@ -9762,6 +10055,16 @@
               }
             },
             "description": "Contract only; implemented in a later milestone"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Coach switched off, or the AI is unavailable"
           }
         },
         "security": [
@@ -9770,6 +10073,112 @@
           }
         ],
         "summary": "Daily action plan",
+        "tags": [
+          "coach"
+        ]
+      }
+    },
+    "/api/v1/coach/status": {
+      "get": {
+        "operationId": "coach_coach_status",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoachStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not allowed, for example under 18"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found, or not owned by the caller"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflicts with the current state"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error, or a safety rule refused it"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many attempts; see `retry_after_s`"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Contract only; implemented in a later milestone"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Coach switched off, or the AI is unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Which coach answers, and what to ask",
         "tags": [
           "coach"
         ]

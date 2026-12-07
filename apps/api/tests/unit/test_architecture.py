@@ -45,5 +45,12 @@ def test_domain_is_pure() -> None:
 
 
 def test_nothing_outside_coach_imports_coach() -> None:
-    files = [f for f in APP.rglob("*.py") if (APP / "coach") not in f.parents]
+    """Only the coach's own routes (`modules/coach`) may reach into `app/coach`."""
+    own = (APP / "coach", APP / "modules" / "coach")
+    files = [f for f in APP.rglob("*.py") if not any(d in f.parents for d in own)]
     assert _violations(files, ("app.coach",)) == []
+
+
+def test_only_the_llm_adapter_imports_a_provider_sdk() -> None:
+    files = [f for f in APP.rglob("*.py") if f != APP / "coach" / "llm.py"]
+    assert _violations(files, ("anthropic",)) == []

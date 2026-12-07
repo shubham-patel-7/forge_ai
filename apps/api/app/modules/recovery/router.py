@@ -3,11 +3,13 @@
 import base64
 from datetime import date, timedelta
 from typing import Annotated, Literal
+from uuid import UUID
 
 from fastapi import APIRouter, Depends
 from pydantic import Field
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.common.schemas import ApiModel, Cursor, Limit, Page
 from app.common.time import local_today, zone
@@ -113,12 +115,19 @@ async def put_log(
 
 @router.get("/summary", response_model=RecoverySummary, summary="Readiness for today")
 async def summary(ctx: CurrentUser, session: SessionDep, cfg: ScienceDep) -> RecoverySummary:
-    today = await user_today(session, ctx.user_id)
+    return await summary_for(session, ctx.user_id, cfg)
+
+
+async def summary_for(
+    session: AsyncSession, user_id: UUID, cfg: ScienceDefaults
+) -> RecoverySummary:
+    """Today's readiness and the last 7 days of sleep. The coach reads it too."""
+    today = await user_today(session, user_id)
     rows = list(
         (
             await session.execute(
                 select(Row).where(
-                    Row.user_id == ctx.user_id,
+                    Row.user_id == user_id,
                     Row.local_date > today - timedelta(days=7),
                     Row.local_date <= today,
                 )

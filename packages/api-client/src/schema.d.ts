@@ -152,7 +152,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Confirm a proposal (safety rails are re-checked here) */
+        /**
+         * Confirm a proposal (safety rails are re-checked here)
+         * @description Runs the same service as doing it by hand, so every rail applies again. If the service refuses, the status is `failed`, nothing changes and `result` says why.
+         */
         post: operations["coach_confirm_action"];
         delete?: never;
         options?: never;
@@ -203,7 +206,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Ask the coach */
+        /**
+         * Ask the coach
+         * @description Questions about diagnosis, medication, crash diets, banned substances or training through pain get a kind redirect. Changes come back as proposals to confirm.
+         */
         post: operations["coach_chat"];
         delete?: never;
         options?: never;
@@ -239,8 +245,31 @@ export interface paths {
         get: operations["coach_get_conversation"];
         put?: never;
         post?: never;
-        /** Delete a conversation */
+        /**
+         * Delete a conversation
+         * @description Removes the conversation and its messages for good.
+         */
         delete: operations["coach_delete_conversation"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/coach/food-photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Suggest foods from a meal photo (AI coach only)
+         * @description Nothing is logged and the photo is not stored. Pick foods from the matches and log them as usual. Returns 503 when the AI coach is unavailable.
+         */
+        post: operations["coach_food_photo"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -253,8 +282,28 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Daily action plan */
+        /**
+         * Daily action plan
+         * @description Insights that need attention first, then today's session, food left and habit targets. Written by rules, never by the AI.
+         */
         get: operations["coach_recommendations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/coach/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Which coach answers, and what to ask */
+        get: operations["coach_coach_status"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1831,6 +1880,11 @@ export interface components {
              */
             id: string;
             /**
+             * Mode
+             * @description Who wrote an assistant reply
+             */
+            mode: ("rules" | "llm") | null;
+            /**
              * Proposed Actions
              * @default []
              */
@@ -1840,6 +1894,19 @@ export interface components {
              * @enum {string}
              */
             role: "user" | "assistant";
+        };
+        /** CoachStatus */
+        CoachStatus: {
+            /**
+             * Ai Available
+             * @description The AI coach is configured. Each user still needs ai_coach consent, and caps apply; otherwise the rules coach answers.
+             */
+            ai_available: boolean;
+            /**
+             * Suggestions
+             * @description Questions the rules coach can answer
+             */
+            suggestions: string[];
         };
         /** CompleteWorkoutRequest */
         CompleteWorkoutRequest: {
@@ -2673,6 +2740,31 @@ export interface components {
             /** Serving Count */
             serving_count?: number | null;
         };
+        /** FoodPhotoRequest */
+        FoodPhotoRequest: {
+            /** Image Base64 */
+            image_base64: string;
+            /**
+             * Media Type
+             * @enum {string}
+             */
+            media_type: "image/jpeg" | "image/png" | "image/webp";
+        };
+        /** FoodPhotoSuggestion */
+        FoodPhotoSuggestion: {
+            /**
+             * Estimated Grams
+             * @description Estimated from the photo, never measured
+             */
+            estimated_grams: number;
+            /**
+             * Matches
+             * @description Foods to pick from; nothing is logged
+             */
+            matches: components["schemas"]["FoodSummary"][];
+            /** Name */
+            name: string;
+        };
         /** FoodSummary */
         FoodSummary: {
             /** Brand */
@@ -3253,7 +3345,7 @@ export interface components {
              * Action Type
              * @enum {string}
              */
-            action_type: "workout_change" | "calorie_target" | "meal_plan" | "exercise_swap" | "maintenance_adjust";
+            action_type: "calorie_target" | "exercise_swap" | "maintenance_adjust";
             /**
              * Expires At
              * Format: date-time
@@ -3269,10 +3361,17 @@ export interface components {
                 [key: string]: unknown;
             };
             /**
+             * Result
+             * @description What the owning service did on confirm, rail notices included; or why it refused (status failed, nothing changed)
+             */
+            result: {
+                [key: string]: unknown;
+            } | null;
+            /**
              * Status
              * @enum {string}
              */
-            status: "pending" | "confirmed" | "declined" | "expired";
+            status: "pending" | "confirmed" | "declined" | "expired" | "failed";
             /** Summary */
             summary: string;
         };
@@ -5197,6 +5296,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description Coach switched off, or the AI is unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     coach_confirm_action: {
@@ -5282,6 +5390,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description Coach switched off, or the AI is unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     coach_decline_action: {
@@ -5360,6 +5477,15 @@ export interface operations {
             };
             /** @description Contract only; implemented in a later milestone */
             501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Coach switched off, or the AI is unavailable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5454,7 +5580,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Coach disabled or unavailable */
+            /** @description Coach switched off, or the AI is unavailable */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -5550,7 +5676,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Coach disabled or unavailable */
+            /** @description Coach switched off, or the AI is unavailable */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -5646,6 +5772,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description Coach switched off, or the AI is unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     coach_get_conversation: {
@@ -5724,6 +5859,15 @@ export interface operations {
             };
             /** @description Contract only; implemented in a later milestone */
             501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Coach switched off, or the AI is unavailable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5814,6 +5958,111 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description Coach switched off, or the AI is unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    coach_food_photo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FoodPhotoRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoodPhotoSuggestion"][];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed, for example under 18 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found, or not owned by the caller */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflicts with the current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error, or a safety rule refused it */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many attempts; see `retry_after_s` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Contract only; implemented in a later milestone */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Coach switched off, or the AI is unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     coach_recommendations: {
@@ -5890,6 +6139,107 @@ export interface operations {
             };
             /** @description Contract only; implemented in a later milestone */
             501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Coach switched off, or the AI is unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    coach_coach_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoachStatus"];
+                };
+            };
+            /** @description Missing or invalid access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed, for example under 18 */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found, or not owned by the caller */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflicts with the current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error, or a safety rule refused it */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many attempts; see `retry_after_s` */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Contract only; implemented in a later milestone */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Coach switched off, or the AI is unavailable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
