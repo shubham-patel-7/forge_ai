@@ -4,7 +4,7 @@ AI-powered fitness and nutrition app. Working rules are in `CLAUDE.md`, the buil
 `FORGE_AI_BUILD_PLAN.md`, and the binding training and nutrition rules in
 `FORGE_AI_SCIENCE_SPEC.md`.
 
-**Status: M4 (equipment and smart alternatives).** A workout can be logged set by set, with or without signal, and syncs without loss or duplicates (ADR 0003, 0012). When equipment is missing, the workout offers ranked, labelled alternatives that respect your limitations (ADR 0004, 0013). All exercise content is draft and hidden outside local and test (ADR 0011). A new user can register, complete onboarding with the safety checks and see source-labelled BMI, BMR and TDEE. Everything after M4 is still contract only (those routes answer 501).
+**Status: M5 (progression and analytics).** A workout can be logged set by set, with or without signal, and syncs without loss or duplicates (ADR 0003, 0012). When equipment is missing, the workout offers ranked, labelled alternatives (ADR 0004, 0013). Finishing a workout stores a next-session suggestion for each exercise, with its reason and evidence, and any new personal records; a short readiness check can trim the day's sets (ADR 0014). The Progress tab shows consistency, estimated strength, weekly hard sets and records. All exercise content and coaching defaults are draft, awaiting expert review. Everything after M5 is still contract only (those routes answer 501).
 
 ## Run it
 

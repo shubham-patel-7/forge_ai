@@ -455,6 +455,14 @@ erDiagram
 | `exercise_equivalencies` | As drawn, plus `data_source_id` (required) and timestamps; UQ `(original_exercise_id, alternative_exercise_id)`; `reviewed_by` and `reviewed_at` set together. Seeded with the science spec §5 table, unreviewed. | Rule 11; reviewed pairs outrank computed ones. |
 | `exercises` | New `resistance_ceiling` (`high`, `medium`, `low`, or null = judged from equipment). | Resistance adequacy (ADR 0013). |
 
+### 4d. Deltas made in M5 (section 5, ADR 0014)
+
+| Table | Delta | Why |
+|---|---|---|
+| `progression_history` | Adds `exercise_session_id` (UQ: one recommendation per performed exercise), `new_sets`, `new_duration_s`, `method`, `engine_version`; `evidence` is a list of `{name, value}`. | Finishing twice is harmless; every row says which engine made it. |
+| `personal_records` | Adds `exercise_session_id`, `set_log_id` (UQ with `record_type`), `distance_m` (best time per distance), `achieved_on`. | A record points at the set that made it. |
+| `recovery_logs` | Built now (was M9) and used for the readiness check; `source in ('user_entered','measured')`. No separate `readiness_checks` table. | One daily log for M5 and M9. |
+
 ## 5. Live workouts and progression
 
 ```mermaid

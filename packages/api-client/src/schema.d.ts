@@ -45,7 +45,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Weekly volume per muscle */
+        /**
+         * Weekly volume per muscle
+         * @description Hard sets are completed working sets within about 0-4 reps in reserve; sets logged without an effort count as hard. Secondary muscles count half. Jumps are counted in ground contacts and sprints in metres. Warm-ups never count.
+         */
         get: operations["progression_volume"];
         put?: never;
         post?: never;
@@ -1084,7 +1087,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Next-session recommendation per exercise, with reason and evidence */
+        /**
+         * Next-session recommendation per exercise, with reason and evidence
+         * @description Made when a workout is completed. Exercises never logged return `insufficient_data`. Works for any exercise you can see.
+         */
         get: operations["progression_recommendations"];
         put?: never;
         post?: never;
@@ -1101,7 +1107,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Personal records */
+        /**
+         * Personal records
+         * @description Without filters: your current best of each kind per exercise. With `workout_session_id`: the records set in that workout.
+         */
         get: operations["progression_records"];
         put?: never;
         post?: never;
@@ -1155,7 +1164,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Recovery logs */
+        /** Recovery logs, newest first */
         get: operations["recovery_list_logs"];
         put?: never;
         post?: never;
@@ -1173,7 +1182,10 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Upsert a day's recovery log */
+        /**
+         * Save a day's readiness check
+         * @description Today only (one day of slack either side for timezones). Saving again replaces the day's answers. Poor readiness lowers today's targets when the workout starts.
+         */
         put: operations["recovery_put_log"];
         post?: never;
         delete?: never;
@@ -2062,6 +2074,13 @@ export interface components {
         /** ErrorResponse */
         ErrorResponse: {
             error: components["schemas"]["ErrorBody"];
+        };
+        /** Evidence */
+        Evidence: {
+            /** Name */
+            name: string;
+            /** Value */
+            value: number | string | null;
         };
         /** Exercise */
         Exercise: {
@@ -3052,11 +3071,15 @@ export interface components {
              * @enum {string}
              */
             confidence: "low" | "medium" | "high";
+            /** Distance M */
+            distance_m: number | null;
             /**
              * Exercise Id
              * Format: uuid
              */
             exercise_id: string;
+            /** Exercise Name */
+            exercise_name: string;
             /**
              * Record Type
              * @enum {string}
@@ -3068,6 +3091,11 @@ export interface components {
              */
             set_log_id: string;
             value: components["schemas"]["LabelledValue"];
+            /**
+             * Workout Session Id
+             * Format: uuid
+             */
+            workout_session_id: string;
         };
         /** Preferences */
         Preferences: {
@@ -3373,17 +3401,12 @@ export interface components {
              * @enum {string}
              */
             confidence: "low" | "medium" | "high";
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
+            /** Created At */
+            created_at: string | null;
             /** Engine Version */
             engine_version: string;
             /** Evidence */
-            evidence: {
-                [key: string]: unknown;
-            }[];
+            evidence: components["schemas"]["Evidence"][];
             /**
              * Exercise Id
              * Format: uuid
@@ -3391,18 +3414,22 @@ export interface components {
             exercise_id: string;
             /**
              * Id
-             * Format: uuid
+             * @description Null when there is no stored recommendation yet
              */
-            id: string;
+            id: string | null;
             /**
              * Method
              * @enum {string}
              */
             method: "double_progression" | "linear" | "rir_based" | "modality_specific";
+            /** New Duration S */
+            new_duration_s: number | null;
             /** New Load Kg */
             new_load_kg: number | null;
             /** New Reps */
             new_reps: number | null;
+            /** New Sets */
+            new_sets: number | null;
             /**
              * Reason
              * @description Generated from reason_code + evidence, never free LLM text
@@ -3420,6 +3447,11 @@ export interface components {
              * Format: date
              */
             local_date: string;
+            /**
+             * Readiness
+             * @enum {string}
+             */
+            readiness: "good" | "moderate" | "poor" | "unknown";
             /** Sleep Hours */
             sleep_hours?: number | null;
             /** Sleep Quality */
@@ -3932,6 +3964,12 @@ export interface components {
             local_date: string;
             /** Phase Name */
             phase_name: string | null;
+            /**
+             * Readiness
+             * @description From today's readiness check; unknown until it is answered
+             * @enum {string}
+             */
+            readiness: "good" | "moderate" | "poor" | "unknown";
             /**
              * Spacing Flags
              * @description e.g. optional/low-intensity after a heavy day
@@ -11183,9 +11221,8 @@ export interface operations {
     };
     progression_recommendations: {
         parameters: {
-            query?: {
-                exercise_id?: string | null;
-                workout_session_id?: string | null;
+            query: {
+                exercise_id: string[];
             };
             header?: never;
             path?: never;
@@ -11271,6 +11308,7 @@ export interface operations {
         parameters: {
             query?: {
                 exercise_id?: string | null;
+                workout_session_id?: string | null;
             };
             header?: never;
             path?: never;

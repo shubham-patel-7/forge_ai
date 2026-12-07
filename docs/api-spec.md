@@ -123,12 +123,12 @@ The machine-readable contract is [`openapi.json`](openapi.json), generated from 
 
 | Method | Path | Purpose | Auth | Built in |
 |---|---|---|---|---|
-| GET | `/api/v1/analytics/consistency` | Training consistency | token | M5 |
-| GET | `/api/v1/analytics/strength` | Strength trend | token | M5 |
-| GET | `/api/v1/analytics/volume` | Weekly volume per muscle | token | M5 |
-| GET | `/api/v1/progression/history` | Past recommendations | token | M5 |
-| GET | `/api/v1/progression/recommendations` | Next-session recommendation per exercise, with reason and evidence | token | M5 |
-| GET | `/api/v1/progression/records` | Personal records | token | M5 |
+| GET | `/api/v1/analytics/consistency` | Training consistency | token | M5 (live) |
+| GET | `/api/v1/analytics/strength` | Strength trend | token | M5 (live) |
+| GET | `/api/v1/analytics/volume` | Weekly volume per muscle | token | M5 (live) |
+| GET | `/api/v1/progression/history` | Past recommendations | token | M5 (live) |
+| GET | `/api/v1/progression/recommendations` | Next-session recommendation per exercise, with reason and evidence | token | M5 (live) |
+| GET | `/api/v1/progression/records` | Personal records | token | M5 (live) |
 
 ### Nutrition, weight, maintenance, food log, diet plans
 
@@ -179,9 +179,9 @@ The machine-readable contract is [`openapi.json`](openapi.json), generated from 
 
 | Method | Path | Purpose | Auth | Built in |
 |---|---|---|---|---|
-| GET | `/api/v1/recovery/logs` | Recovery logs | token | M9 |
-| PUT | `/api/v1/recovery/logs/{local_date}` | Upsert a day's recovery log | token | M9 |
-| GET | `/api/v1/recovery/summary` | Readiness for today | token | M7 |
+| GET | `/api/v1/recovery/logs` | Recovery logs | token | M5 (live) |
+| PUT | `/api/v1/recovery/logs/{local_date}` | Upsert a day's recovery log | token | M5 (live) |
+| GET | `/api/v1/recovery/summary` | Readiness for today | token | M5 (live) |
 
 ### Coach
 

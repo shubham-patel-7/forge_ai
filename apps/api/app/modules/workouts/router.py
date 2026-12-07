@@ -11,6 +11,7 @@ from app.deps import CurrentUser, SessionDep, current_user
 from app.domain.science_config import ScienceDefaults
 from app.errors import ErrorResponse
 from app.modules.programs import service as programs
+from app.modules.progression import service as progression
 from app.modules.workouts import service
 from app.modules.workouts.schemas import (
     CompleteWorkoutRequest,
@@ -49,6 +50,7 @@ async def today(
         active_session_id=live.id
         if (live := await service.live_session(session, ctx.user_id))
         else None,
+        readiness=await progression.readiness_today(session, ctx.user_id, local_date, cfg),
     )
 
 
@@ -113,6 +115,10 @@ async def get_workout(session_id: UUID, ctx: CurrentUser, session: SessionDep) -
 
 @router.post("/{session_id}/complete", response_model=WorkoutSession, summary="Finish a session")
 async def complete_workout(
-    session_id: UUID, body: CompleteWorkoutRequest, ctx: CurrentUser, session: SessionDep
+    session_id: UUID,
+    body: CompleteWorkoutRequest,
+    ctx: CurrentUser,
+    session: SessionDep,
+    cfg: ScienceDep,
 ) -> WorkoutSession:
-    return await service.complete(session, ctx.user_id, session_id, body)
+    return await service.complete(session, ctx.user_id, cfg, session_id, body)

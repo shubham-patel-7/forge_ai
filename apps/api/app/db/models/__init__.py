@@ -35,6 +35,7 @@ from app.db.models.programs import (
     TemplateSlot,
     TrainingProgram,
 )
+from app.db.models.progression import PersonalRecord, ProgressionHistory, RecoveryLog
 from app.db.models.workouts import (
     ClientOperation,
     ExerciseSession,
@@ -63,10 +64,13 @@ __all__ = [
     "ExerciseSession",
     "MovementPattern",
     "Muscle",
+    "PersonalRecord",
     "ProgramDay",
     "ProgramDayExercise",
     "ProgramVersion",
     "ProgramWeek",
+    "ProgressionHistory",
+    "RecoveryLog",
     "RefreshToken",
     "SafetyScreening",
     "SetLog",

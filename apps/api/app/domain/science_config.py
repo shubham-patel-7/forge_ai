@@ -54,6 +54,7 @@ class ScienceDefaults(BaseModel):
     alternatives: dict[str, ScienceValue] = Field(default_factory=dict)
     pattern_similarity: dict[str, ScienceValue] = Field(default_factory=dict)
     profile_similarity: dict[str, ScienceValue] = Field(default_factory=dict)
+    progression: dict[str, ScienceValue] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def _known_schema(self) -> "ScienceDefaults":
@@ -103,6 +104,13 @@ class ScienceDefaults(BaseModel):
             return self.alternatives[key]
         except KeyError:
             raise KeyError(f"unknown alternatives default: {key}") from None
+
+    def prog(self, key: str) -> float:
+        """A progression, record or readiness default (build plan §5.4). Unknown keys fail."""
+        try:
+            return self.progression[key].number()
+        except KeyError:
+            raise KeyError(f"unknown progression default: {key}") from None
 
     def pair(self, table: str, a: str, b: str) -> float:
         """Similarity of two different values; 1 when equal, 0 when the pair is not listed."""

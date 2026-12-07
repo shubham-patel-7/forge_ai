@@ -4,6 +4,7 @@ import { useKeepAwake } from 'expo-keep-awake';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, View } from 'react-native';
 
+import { forge, type PersonalRecord } from '@/api/forge';
 import { useSession } from '@/auth/session';
 import { AppText } from '@/components/AppText';
 import { Button, Card, Pill, Row } from '@/components/Card';
@@ -16,6 +17,7 @@ import * as run from '@/workout/runtime';
 import { Picker } from '@/workout/ui/Picker';
 import { ExerciseCard } from '@/workout/ui/ExerciseCard';
 import { formatMass } from '@/lib/units';
+import { RecordRow } from '@/features/progress';
 
 function useNow(active: boolean): number {
   const [now, setNow] = useState(() => Date.now());
@@ -195,6 +197,11 @@ function Summary({ session, system, onDone }: { session: LocalSession; system: '
   const { workingSets, volumeKg } = totals(session);
   const { sync, pending } = run.useWorkout();
   const skipped = session.exercises.filter((e) => e.skipped).length;
+  const [records, setRecords] = useState<PersonalRecord[]>([]);
+  useEffect(() => {
+    // Records are found by the server when the finished workout arrives there.
+    if (sync === 'synced') void forge.records({ workout_session_id: session.id }).then(setRecords, () => {});
+  }, [sync, session.id]);
   return (
     <Screen eyebrow="Workout complete" title={session.title ?? 'Workout'}>
       <Card>
@@ -206,6 +213,16 @@ function Summary({ session, system, onDone }: { session: LocalSession; system: '
           Warm-up sets are not counted. Volume is weight × reps for completed working sets.
         </AppText>
       </Card>
+      {records.length > 0 ? (
+        <Card>
+          <AppText variant="label" tone="faint">
+            New personal records
+          </AppText>
+          {records.map((r) => (
+            <RecordRow key={`${r.set_log_id}-${r.record_type}`} record={r} system={system} showName />
+          ))}
+        </Card>
+      ) : null}
       {sync === 'synced' ? (
         <Pill label="Saved and synced" tone="success" />
       ) : (

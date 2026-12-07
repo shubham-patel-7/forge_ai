@@ -39,6 +39,7 @@ from app.modules.exercises import service as exercise_service
 from app.modules.nutrition import service as nutrition
 from app.modules.profiles import service as profiles
 from app.modules.programs import schemas as out
+from app.modules.progression import service as progression
 
 PLANNER_VERSION = "rules-1"
 CATEGORIES = tuple(seed.programmes()["categories"])
@@ -748,4 +749,13 @@ async def today(
         return None, week.week_number, week.phase_name, [], "rest"
     flags = planner.week_flags(_domain_weeks(version)[index], cfg).get(day.day_index, [])
     kind = {"rest": "rest", "play": "play"}.get(day.intensity_tag, "training")
+    if kind == "training" and (
+        await progression.readiness_today(session, user_id, local_date, cfg) == "poor"
+    ):  # the same change workouts.start applies, shown before Start
+        for slot in day.slots:
+            raw = slot.prescription.model_dump(exclude_none=True)
+            slot.prescription = out.Prescription.model_validate(
+                progression.adjusted(raw, "poor", cfg)
+            )
+        flags = [*flags, "Readiness is low today, so sets are trimmed and effort is easier."]
     return day, week.week_number, week.phase_name, flags, kind

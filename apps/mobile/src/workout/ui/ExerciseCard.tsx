@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
-import type { ExerciseSummary } from '@/api/forge';
+import type { ExerciseSummary, Recommendation } from '@/api/forge';
 import { AppText } from '@/components/AppText';
 import { Button, Card, Pill } from '@/components/Card';
 import { Checkbox, Notice } from '@/components/Form';
@@ -30,12 +30,23 @@ interface Props {
 }
 
 const WORKING = ['working', 'drop', 'failure'];
+const ACTION_LABEL: Record<Recommendation['action'], string> = {
+  increase: 'add load',
+  hold: 'repeat',
+  reduce: 'lighten',
+  add_reps: 'add reps',
+  change_sets: 'change sets',
+  deload_flag: 'ease off',
+  blocked_pain: 'paused for pain',
+  insufficient_data: 'no data yet',
+};
 // Lifts where a bar can pin you: bench and squat (science spec §2.3). Deadlifts can be dropped.
 const PINNABLE = ['horizontal_push', 'squat'];
 
 export function ExerciseCard({ sessionId, exercise, open, first, last, system, disabled, onToggle }: Props) {
   const { space } = useTheme();
   const [previous, setPrevious] = useState<Schemas['LastPerformance'] | null>(null);
+  const [rec, setRec] = useState<Recommendation | null>(null);
   const [mode, setMode] = useState<'actions' | 'search' | 'alternatives'>('actions');
   const [spotterSeen, setSpotterSeen] = useState(() => run.spotterAcknowledged(sessionId));
   const needsSpotterNote =
@@ -48,6 +59,7 @@ export function ExerciseCard({ sessionId, exercise, open, first, last, system, d
 
   useEffect(() => {
     void run.lastPerformance(exercise.performed.id).then(setPrevious);
+    void run.recommendation(exercise.performed.id).then(setRec);
   }, [exercise.performed.id]);
 
   const sets = [...exercise.sets].sort((a, b) => a.set_index - b.set_index);
@@ -75,10 +87,12 @@ export function ExerciseCard({ sessionId, exercise, open, first, last, system, d
         suggestion={suggest(set)}
         disabled={disabled}
         onLog={(patch) => {
-          void run.editSet(exercise.id, set.id, patch);
-          if (WORKING.includes(set.set_type) && exercise.prescription.rest_s) {
-            void run.beginRest(exercise.prescription.rest_s, exercise.performed.name);
-          }
+          // Rest starts after the set is saved, so the timer can never overwrite it.
+          void run.editSet(exercise.id, set.id, patch).then(() => {
+            if (WORKING.includes(set.set_type) && exercise.prescription.rest_s) {
+              return run.beginRest(exercise.prescription.rest_s, exercise.performed.name);
+            }
+          });
         }}
         onSkip={() => void run.editSet(exercise.id, set.id, { status: 'skipped' })}
         onReopen={() => void run.editSet(exercise.id, set.id, { status: 'pending' })}
@@ -134,6 +148,16 @@ export function ExerciseCard({ sessionId, exercise, open, first, last, system, d
             <AppText variant="caption" tone="warning">
               {exercise.prescription.notes}
             </AppText>
+          ) : null}
+          {rec ? (
+            <View style={{ gap: space.xs }}>
+              <View style={{ flexDirection: 'row' }}>
+                <Pill label={`Suggested: ${ACTION_LABEL[rec.action]}`} tone="accent" />
+              </View>
+              <AppText variant="caption" tone="muted">
+                {rec.reason}
+              </AppText>
+            </View>
           ) : null}
           {previous ? (
             <AppText variant="caption" tone="muted">

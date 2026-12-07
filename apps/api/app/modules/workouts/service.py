@@ -31,12 +31,14 @@ from app.db.models import ExerciseSession as ExerciseSessionRow
 from app.db.models import SetLog as SetRow
 from app.db.models import WorkoutSession as SessionRow
 from app.deps import get_owned_or_404
+from app.domain import progression as pg
 from app.domain import workout as rules
 from app.domain.science_config import ScienceDefaults
 from app.errors import ApiError, not_found
 from app.modules.exercises import repo as exercise_repo
 from app.modules.exercises import service as exercise_service
 from app.modules.programs.schemas import Prescription
+from app.modules.progression import service as progression
 from app.modules.workouts import schemas as out
 
 LIVE = ("active", "paused")
@@ -390,6 +392,7 @@ async def start(
         ) from None
 
     heavy_floor = cfg.rail("min_rir_heavy_barbell_without_spotter")
+    readiness = await progression.readiness_today(session, user_id, body.local_date, cfg)
     exercises = {
         e.id: e
         for e in (
@@ -412,7 +415,7 @@ async def start(
                 template_slot_id=slot.id,
                 position=position,
                 logging_modality=exercise.logging_modality,
-                prescription_snapshot=slot.prescription,
+                prescription_snapshot=progression.adjusted(slot.prescription, readiness, cfg),
                 quality_over_fatigue=slot.quality_over_fatigue,
                 rir_floor=heavy_floor if exercise.heavy_barbell else 0,
             )
@@ -427,7 +430,11 @@ async def start(
 
 
 async def complete(
-    session: AsyncSession, user_id: UUID, session_id: UUID, body: out.CompleteWorkoutRequest
+    session: AsyncSession,
+    user_id: UUID,
+    cfg: ScienceDefaults,
+    session_id: UUID,
+    body: out.CompleteWorkoutRequest,
 ) -> out.WorkoutSession:
     row = await get_owned_or_404(session, SessionRow, session_id, user_id)
     if row.status != "completed":  # finishing twice changes nothing
@@ -436,6 +443,8 @@ async def complete(
         row.active_duration_s = max(row.active_duration_s, body.active_duration_s)
         row.notes = body.notes
         row.updated_at = utcnow()
+        await session.flush()
+        await progression.after_workout(session, user_id, row, cfg)
         await session.commit()
     return await _session_out(session, user_id, row)
 
@@ -637,7 +646,7 @@ async def _add_exercise(
             performed_exercise_id=exercise.id,
             position=position,
             logging_modality=exercise.logging_modality,
-            prescription_snapshot={},
+            prescription_snapshot={"rest_s": await _rest_for(session, user_id, exercise, cfg)},
             quality_over_fatigue=False,
             rir_floor=cfg.rail("min_rir_heavy_barbell_without_spotter")
             if exercise.heavy_barbell
@@ -647,6 +656,14 @@ async def _add_exercise(
     await session.flush()
     await _touch(session, workout_row.id)
     return APPLIED
+
+
+async def _rest_for(
+    session: AsyncSession, user_id: UUID, exercise: Exercise, cfg: ScienceDefaults
+) -> int:
+    patterns = (await exercise_repo.details(session, [exercise.id], user_id))[exercise.id].patterns
+    pattern = patterns[0] if patterns else ""
+    return pg.default_rest(pattern, heavy_barbell=exercise.heavy_barbell, cfg=cfg)
 
 
 async def _reorder(session: AsyncSession, user_id: UUID, op: out.ReorderOp) -> Outcome:

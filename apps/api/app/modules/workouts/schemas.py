@@ -125,6 +125,9 @@ class TodayWorkout(ApiModel):
     phase_name: str | None
     spacing_flags: list[str] = Field(description="e.g. optional/low-intensity after a heavy day")
     active_session_id: UUID | None
+    readiness: Literal["good", "moderate", "poor", "unknown"] = Field(
+        description="From today's readiness check; unknown until it is answered"
+    )
 
 
 class StartWorkoutRequest(ApiModel):

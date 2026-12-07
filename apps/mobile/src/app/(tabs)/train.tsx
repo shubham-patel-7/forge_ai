@@ -10,6 +10,7 @@ import { Button, Card, Pill } from '@/components/Card';
 import { Notice } from '@/components/Form';
 import { NavRow } from '@/components/NavRow';
 import { Screen } from '@/components/Screen';
+import { ReadinessCheck } from '@/features/readiness';
 import { DaySlots, words } from '@/features/training';
 import { useLoad } from '@/lib/useLoad';
 import { useTheme } from '@/theme';
@@ -30,6 +31,7 @@ export default function TrainScreen() {
   const { data, error, loading, refreshing, reload } = useLoad(loadTrain);
   const [busy, setBusy] = useState(false);
   const [startError, setStartError] = useState<string | null>(null);
+  const [skippedCheck, setSkippedCheck] = useState(false);
   const { ready, session } = useWorkout();
   const unfinished = session && session.status !== 'completed' ? session : null;
 
@@ -111,6 +113,9 @@ export default function TrainScreen() {
                 <Pill label={`Week ${today.week_number} · ${today.phase_name}`} />
               </View>
               <DaySlots day={today.day} />
+              {planned && !unfinished && today.readiness === 'unknown' && !skippedCheck ? (
+                <ReadinessCheck onSaved={() => void reload()} onSkip={() => setSkippedCheck(true)} />
+              ) : null}
               {unfinished ? (
                 <Button label="Resume workout" onPress={() => router.push('/workout')} />
               ) : (

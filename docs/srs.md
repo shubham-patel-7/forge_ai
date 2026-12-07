@@ -106,6 +106,8 @@ Each requirement has an ID, the milestone that delivers it, and acceptance crite
 | PRO-6 | Deload and plateau | Flags for review after performance drops across ≥ 2 sessions with poor recovery; plateau checks in the SS §4 order. Suggestions only. |
 | ANL-1 | Charts | Strength, weekly volume per muscle (hard sets; indirect work counts 0.5), consistency. Recomputing from history is deterministic. |
 
+**Built in M5, with these limits (ADR 0014):** recommendations are made when a workout is finished and stored once; before a session the app shows the stored one. PRO-2 "real plates" is not built: loads round to `load_rounding_kg` and dumbbells step by `increment_dumbbell_kg`. PRO-5 stores e1RM, heaviest load, best time per distance and best jump; `reps_at_load` is not built. REC-1's readiness check and the recovery routes were brought forward from M9; poor readiness trims sets and eases RIR at Start, but a workout started offline is not adjusted, and readiness does not gate sprints. WKT-6 now has a default rest (120/90/60 s) for exercises added mid-workout. Every default awaits coach review.
+
 ### M6 — Calories, macros, maintenance, weight
 
 | ID | Requirement | Acceptance criteria |

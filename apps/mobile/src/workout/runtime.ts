@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 
 import { ApiError, NetworkError } from '@/api/client';
-import { deviceTimezone, forge, localDate, type TodayWorkout } from '@/api/forge';
+import { deviceTimezone, forge, localDate, type Recommendation, type TodayWorkout } from '@/api/forge';
 import { LocalStore } from '@/db/local';
 import { uuid7 } from '@/lib/uuid';
 import { SyncEngine, type Rejection, type Remote } from '@/sync/engine';
@@ -158,11 +158,18 @@ export async function rememberToday(today: TodayWorkout): Promise<void> {
   const ids = (today.day?.slots ?? []).flatMap((s) => (s.resolved_exercise ? [s.resolved_exercise.id] : []));
   if (ids.length === 0) return;
   try {
-    const rows = await forge.lastPerformance(ids);
+    const [rows, recs] = await Promise.all([forge.lastPerformance(ids), forge.recommendations(ids)]);
     await store?.setJson('last', Object.fromEntries(rows.map((r) => [r.exercise_id, r])));
+    await store?.setJson('recs', Object.fromEntries(recs.map((r) => [r.exercise_id, r])));
   } catch {
-    // Previous-performance hints are a convenience; the old copy stays.
+    // Previous-performance hints and suggestions are a convenience; the old copy stays.
   }
+}
+
+/** The stored next-session suggestion for an exercise, saved with today's plan for offline use. */
+export async function recommendation(exerciseId: string): Promise<Recommendation | null> {
+  const found = (await store?.getJson<Record<string, Recommendation>>('recs'))?.[exerciseId];
+  return found?.id ? found : null;
 }
 
 export async function lastPerformance(exerciseId: string): Promise<Schemas['LastPerformance'] | null> {
@@ -232,7 +239,8 @@ export async function beginRest(seconds: number, exerciseName: string): Promise<
   } catch {
     // Without permission the timer still shows on screen.
   }
-  const next = model.startRest(session, seconds, Date.now(), id);
+  // Read the session again: the set just logged may have been saved while we awaited above.
+  const next = model.startRest(live(), seconds, Date.now(), id);
   await store.putSession(next);
   publish({ session: next });
 }

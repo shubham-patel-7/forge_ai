@@ -636,3 +636,38 @@ profile_similarity:
   bodyweight|machine: {value: 0.75, unit: similarity, evidence_grade: C, source: "Practitioner default", reviewed_by: null, reviewed_at: null}
   bodyweight|cable: {value: 0.75, unit: similarity, evidence_grade: C, source: "Practitioner default", reviewed_by: null, reviewed_at: null}
   band|bodyweight: {value: 0.8, unit: similarity, evidence_grade: C, source: "Practitioner default", reviewed_by: null, reviewed_at: null}
+
+# Progression, records, readiness and rest (build plan §5.4, science spec §4 and §4.2, ADR 0014).
+# Grade C numbers are practitioner starting points awaiting a coach's review.
+progression:
+  min_sessions: {value: 1, unit: sessions with completed working sets, evidence_grade: C, source: "Build plan §5.4: no recommendation without data; double progression needs one session", reviewed_by: null, reviewed_at: null}
+  increment_upper_kg: {value: 2.5, unit: kg, evidence_grade: C, source: "Science spec §4: upper body 1-2.5 kg (smallest common barbell step)", reviewed_by: null, reviewed_at: null}
+  increment_lower_kg: {value: 5, unit: kg, evidence_grade: C, source: "Science spec §4: lower body 2.5-5 kg", reviewed_by: null, reviewed_at: null}
+  increment_dumbbell_kg: {value: 2, unit: kg per dumbbell, evidence_grade: C, source: "Science spec §4: next available pair; 2 kg is the common step until inventory is used", reviewed_by: null, reviewed_at: null}
+  load_rounding_kg: {value: 0.5, unit: kg, evidence_grade: C, source: "Smallest change worth suggesting", reviewed_by: null, reviewed_at: null}
+  rir_tolerance: {value: 1, unit: reps in reserve, evidence_grade: C, source: "Science spec §4: 'acceptable RIR' read as no more than 1 below target", reviewed_by: null, reviewed_at: null}
+  reduce_pct: {value: 10, unit: percent of load, evidence_grade: C, source: "Science spec §4: reactive reduction about 10% of load", reviewed_by: null, reviewed_at: null}
+  misses_before_reduce: {value: 2, unit: sessions, evidence_grade: C, source: "Build plan §5.4: two missed sessions at a load before reducing", reviewed_by: null, reviewed_at: null}
+  plateau_sessions: {value: 3, unit: sessions, evidence_grade: C, source: "Science spec §4: plateau after 3 sessions without progress", reviewed_by: null, reviewed_at: null}
+  deload_drop_sessions: {value: 2, unit: sessions, evidence_grade: C, source: "Science spec §4: performance drops across 2 or more sessions with high fatigue or poor sleep", reviewed_by: null, reviewed_at: null}
+  linear_weeks: {value: 12, unit: weeks since first logged session, evidence_grade: C, source: "Science spec §4: beginners progress linearly for the first 8-12 weeks", reviewed_by: null, reviewed_at: null}
+  strength_rep_max: {value: 6, unit: reps, evidence_grade: A/B, source: "Science spec §4: strength emphasis 1-6 reps; RIR-based progression in this range", reviewed_by: null, reviewed_at: null}
+  rir_easy_margin: {value: 1, unit: reps in reserve, evidence_grade: C, source: "RIR-based: all sets at least 1 rep easier than target means the load can rise", reviewed_by: null, reviewed_at: null}
+  beyond_range_reps: {value: 2, unit: reps, evidence_grade: C, source: "When the next load step breaks the 10% rail, add reps above the range first", reviewed_by: null, reviewed_at: null}
+  assist_step_kg: {value: 5, unit: kg of assistance, evidence_grade: C, source: "Practitioner default: next lighter band or 5 kg on an assist machine", reviewed_by: null, reviewed_at: null}
+  zone2_step_s: {value: 300, unit: s, evidence_grade: C, source: "Practitioner default: add 5 minutes at a time", reviewed_by: null, reviewed_at: null}
+  zone2_max_s: {value: 2400, unit: s, evidence_grade: B/C, source: "Science spec §4.2: easy aerobic day 30-40 min", reviewed_by: null, reviewed_at: null}
+  contacts_step: {value: 1, unit: ground contacts per set, evidence_grade: C, source: "Practitioner default: add contacts slowly, within the session cap", reviewed_by: null, reviewed_at: null}
+  e1rm_max_reps: {value: 10, unit: reps, evidence_grade: B, source: "Science spec §4: Epley for 1-10 reps only; low confidence above", reviewed_by: null, reviewed_at: null}
+  epley_divisor: {value: 30, unit: reps, evidence_grade: B, source: "Epley 1985: w x (1 + reps/30); reps + RIR when RIR is logged", reviewed_by: null, reviewed_at: null}
+  hard_set_max_rir: {value: 4, unit: reps in reserve, evidence_grade: C, source: "Science spec §4: a hard set is within about 0-4 RIR", reviewed_by: null, reviewed_at: null}
+  readiness_poor_sleep_h: {value: 6, unit: hours, evidence_grade: A/C, source: "Science spec §4: flag sleep under 6 h; 7-9 h target (Watson et al. 2015)", reviewed_by: null, reviewed_at: null}
+  readiness_ok_sleep_h: {value: 7, unit: hours, evidence_grade: A, source: "Science spec §4: 7-9 h sleep target", reviewed_by: null, reviewed_at: null}
+  readiness_poor_fatigue: {value: 4, unit: score 1-5, evidence_grade: C, source: "Science spec §4: daily 1-5 check; 4 or more is poor", reviewed_by: null, reviewed_at: null}
+  readiness_poor_sleep_quality: {value: 2, unit: score 1-5, evidence_grade: C, source: "Science spec §4: daily 1-5 check; 2 or less is poor", reviewed_by: null, reviewed_at: null}
+  readiness_set_cut_pct: {value: 25, unit: percent of sets, evidence_grade: C, source: "Science spec §4: poor readiness cuts about 20-30% of sets", reviewed_by: null, reviewed_at: null}
+  readiness_rir_ease: {value: 1, unit: reps in reserve, evidence_grade: C, source: "Science spec §4: poor readiness lowers RIR demand by 1", reviewed_by: null, reviewed_at: null}
+  readiness_short_sleep_nights: {value: 3, unit: nights in 7, evidence_grade: C, source: "Science spec §4: recurring sleep under 6 h is flagged; 3 of 7 nights treated as recurring (conservative default)", reviewed_by: null, reviewed_at: null}
+  rest_heavy_s: {value: 120, unit: s, evidence_grade: B, source: "Science spec §4: compounds 2-3 min (lower bound); product owner default 120", reviewed_by: null, reviewed_at: null}
+  rest_moderate_s: {value: 90, unit: s, evidence_grade: B/C, source: "Product owner default for work that is neither heavy nor isolation", reviewed_by: null, reviewed_at: null}
+  rest_accessory_s: {value: 60, unit: s, evidence_grade: B, source: "Science spec §4: isolation 60-120 s (lower bound)", reviewed_by: null, reviewed_at: null}

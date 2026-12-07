@@ -1622,6 +1622,38 @@
         "title": "ErrorResponse",
         "type": "object"
       },
+      "Evidence": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "name",
+          "value"
+        ],
+        "title": "Evidence",
+        "type": "object"
+      },
       "Exercise": {
         "additionalProperties": false,
         "properties": {
@@ -4444,9 +4476,24 @@
             "title": "Confidence",
             "type": "string"
           },
+          "distance_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance M"
+          },
           "exercise_id": {
             "format": "uuid",
             "title": "Exercise Id",
+            "type": "string"
+          },
+          "exercise_name": {
+            "title": "Exercise Name",
             "type": "string"
           },
           "record_type": {
@@ -4467,15 +4514,23 @@
           },
           "value": {
             "$ref": "#/components/schemas/LabelledValue"
+          },
+          "workout_session_id": {
+            "format": "uuid",
+            "title": "Workout Session Id",
+            "type": "string"
           }
         },
         "required": [
           "exercise_id",
+          "exercise_name",
           "record_type",
           "value",
+          "distance_m",
           "confidence",
           "achieved_on",
-          "set_log_id"
+          "set_log_id",
+          "workout_session_id"
         ],
         "title": "PersonalRecord",
         "type": "object"
@@ -5307,9 +5362,16 @@
             "type": "string"
           },
           "created_at": {
-            "format": "date-time",
-            "title": "Created At",
-            "type": "string"
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
           },
           "engine_version": {
             "title": "Engine Version",
@@ -5317,8 +5379,7 @@
           },
           "evidence": {
             "items": {
-              "additionalProperties": true,
-              "type": "object"
+              "$ref": "#/components/schemas/Evidence"
             },
             "title": "Evidence",
             "type": "array"
@@ -5329,9 +5390,17 @@
             "type": "string"
           },
           "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when there is no stored recommendation yet",
+            "title": "Id"
           },
           "method": {
             "enum": [
@@ -5342,6 +5411,17 @@
             ],
             "title": "Method",
             "type": "string"
+          },
+          "new_duration_s": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "New Duration S"
           },
           "new_load_kg": {
             "anyOf": [
@@ -5365,6 +5445,17 @@
             ],
             "title": "New Reps"
           },
+          "new_sets": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "New Sets"
+          },
           "reason": {
             "description": "Generated from reason_code + evidence, never free LLM text",
             "title": "Reason",
@@ -5381,6 +5472,8 @@
           "action",
           "new_load_kg",
           "new_reps",
+          "new_sets",
+          "new_duration_s",
           "reason_code",
           "reason",
           "evidence",
@@ -5411,6 +5504,16 @@
           "local_date": {
             "format": "date",
             "title": "Local Date",
+            "type": "string"
+          },
+          "readiness": {
+            "enum": [
+              "good",
+              "moderate",
+              "poor",
+              "unknown"
+            ],
+            "title": "Readiness",
             "type": "string"
           },
           "sleep_hours": {
@@ -5468,7 +5571,8 @@
         },
         "required": [
           "timezone",
-          "local_date"
+          "local_date",
+          "readiness"
         ],
         "title": "RecoveryLog",
         "type": "object"
@@ -6741,6 +6845,17 @@
             ],
             "title": "Phase Name"
           },
+          "readiness": {
+            "description": "From today's readiness check; unknown until it is answered",
+            "enum": [
+              "good",
+              "moderate",
+              "poor",
+              "unknown"
+            ],
+            "title": "Readiness",
+            "type": "string"
+          },
           "spacing_flags": {
             "description": "e.g. optional/low-intensity after a heavy day",
             "items": {
@@ -6768,7 +6883,8 @@
           "week_number",
           "phase_name",
           "spacing_flags",
-          "active_session_id"
+          "active_session_id",
+          "readiness"
         ],
         "title": "TodayWorkout",
         "type": "object"
@@ -7468,6 +7584,8 @@
             "required": false,
             "schema": {
               "default": 12,
+              "maximum": 104,
+              "minimum": 1,
               "title": "Weeks",
               "type": "integer"
             }
@@ -7586,6 +7704,8 @@
             "required": false,
             "schema": {
               "default": 12,
+              "maximum": 104,
+              "minimum": 1,
               "title": "Weeks",
               "type": "integer"
             }
@@ -7686,6 +7806,7 @@
     },
     "/api/v1/analytics/volume": {
       "get": {
+        "description": "Hard sets are completed working sets within about 0-4 reps in reserve; sets logged without an effort count as hard. Secondary muscles count half. Jumps are counted in ground contacts and sprints in metres. Warm-ups never count.",
         "operationId": "progression_volume",
         "parameters": [
           {
@@ -7694,6 +7815,8 @@
             "required": false,
             "schema": {
               "default": 12,
+              "maximum": 104,
+              "minimum": 1,
               "title": "Weeks",
               "type": "integer"
             }
@@ -16383,40 +16506,22 @@
     },
     "/api/v1/progression/recommendations": {
       "get": {
+        "description": "Made when a workout is completed. Exercises never logged return `insufficient_data`. Works for any exercise you can see.",
         "operationId": "progression_recommendations",
         "parameters": [
           {
             "in": "query",
             "name": "exercise_id",
-            "required": false,
+            "required": true,
             "schema": {
-              "anyOf": [
-                {
-                  "format": "uuid",
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Exercise Id"
-            }
-          },
-          {
-            "in": "query",
-            "name": "workout_session_id",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "format": "uuid",
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Workout Session Id"
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "maxItems": 50,
+              "minItems": 1,
+              "title": "Exercise Id",
+              "type": "array"
             }
           }
         ],
@@ -16519,6 +16624,7 @@
     },
     "/api/v1/progression/records": {
       "get": {
+        "description": "Without filters: your current best of each kind per exercise. With `workout_session_id`: the records set in that workout.",
         "operationId": "progression_records",
         "parameters": [
           {
@@ -16536,6 +16642,23 @@
                 }
               ],
               "title": "Exercise Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "workout_session_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Workout Session Id"
             }
           }
         ],
@@ -17313,7 +17436,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Recovery logs",
+        "summary": "Recovery logs, newest first",
         "tags": [
           "recovery"
         ]
@@ -17321,6 +17444,7 @@
     },
     "/api/v1/recovery/logs/{local_date}": {
       "put": {
+        "description": "Today only (one day of slack either side for timezones). Saving again replaces the day's answers. Poor readiness lowers today's targets when the workout starts.",
         "operationId": "recovery_put_log",
         "parameters": [
           {
@@ -17431,7 +17555,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Upsert a day's recovery log",
+        "summary": "Save a day's readiness check",
         "tags": [
           "recovery"
         ]

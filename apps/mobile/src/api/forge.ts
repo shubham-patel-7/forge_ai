@@ -64,6 +64,9 @@ export type EquipmentState = Schemas['UserEquipmentEntry']['state'];
 export type Alternative = Schemas['Alternative'];
 export type LimitationTag = Schemas['Limitations']['active'][number];
 export type LoggingModality = ExerciseSummary['logging_modality'];
+export type Recommendation = Schemas['Recommendation'];
+export type PersonalRecord = Schemas['PersonalRecord'];
+export type RecoveryLogInput = Schemas['RecoveryLogInput'];
 
 /** The legal documents do not exist yet; consents record this draft marker honestly. */
 export const DOCUMENT_VERSION = 'draft-1';
@@ -245,6 +248,27 @@ export const forge = {
       'GET',
       `${V1}/workouts/last-performance?${ids.map((id) => `exercise_ids=${id}`).join('&')}`,
     ),
+
+  // Repeated list parameter, built by hand as for lastPerformance (ids are UUIDs).
+  recommendations: (ids: string[]) =>
+    api.request<Recommendation[]>(
+      'GET',
+      `${V1}/progression/recommendations?${ids.map((id) => `exercise_id=${id}`).join('&')}`,
+    ),
+  records: (query: { workout_session_id?: string; exercise_id?: string } = {}) =>
+    api.request<PersonalRecord[]>('GET', `${V1}/progression/records`, { query }),
+  strength: (exerciseId: string, weeks = 12) =>
+    api.request<Schemas['StrengthSeries']>('GET', `${V1}/analytics/strength`, {
+      query: { exercise_id: exerciseId, weeks },
+    }),
+  volume: (weeks = 8) =>
+    api.request<Schemas['VolumeSeries'][]>('GET', `${V1}/analytics/volume`, { query: { weeks } }),
+  consistency: (weeks = 8) =>
+    api.request<Schemas['Consistency']>('GET', `${V1}/analytics/consistency`, { query: { weeks } }),
+  saveReadiness: (body: Omit<RecoveryLogInput, 'timezone'>) =>
+    api.request<Schemas['RecoveryLog']>('PUT', `${V1}/recovery/logs/${localDate()}`, {
+      body: { ...body, timezone: deviceTimezone() },
+    }),
 
   startExport: () => api.request<ExportJob>('POST', `${V1}/users/me/export`),
   exportStatus: (jobId: string) => api.request<ExportJob>('GET', `${V1}/users/me/export/${jobId}`),
