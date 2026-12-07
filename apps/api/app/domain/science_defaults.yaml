@@ -705,6 +705,7 @@ nutrition:
   steps_default: {value: [7000, 10000], unit: steps/day, evidence_grade: C, source: "Science spec §6.1a", reviewed_by: null, reviewed_at: null}
   sleep_hours: {value: [7, 9], unit: hours/night, evidence_grade: A, source: "Science spec §6.1a (Watson et al. 2015)", reviewed_by: null, reviewed_at: null}
   trend_alpha: {value: 0.1, unit: smoothing per day, evidence_grade: C, source: "Science spec §6.1, §7.3: smoothed trend weight; 10% per day exponential average is a common practitioner choice", reviewed_by: null, reviewed_at: null}
+  trend_warmup_days: {value: 21, unit: days of weigh-ins before the window, evidence_grade: C, source: "Derived from trend_alpha: after 21 days a 10%/day trend keeps about 11% of its start-up lag (0.9^21). Before that the maintenance window uses a least-squares slope of raw weigh-ins, which has no lag (simulated: about 160 kcal bias removed on a new user's first 4 weeks)", reviewed_by: null, reviewed_at: null}
   maintenance_min_days: {value: 14, unit: days, evidence_grade: C, source: "Science spec §7.2: window at least 14 days", reviewed_by: null, reviewed_at: null}
   maintenance_max_days: {value: 28, unit: days, evidence_grade: C, source: "Science spec §7.2: prefer 21+ days; 4 weeks used", reviewed_by: null, reviewed_at: null}
   maintenance_full_trust_days: {value: 28, unit: days, evidence_grade: C, source: "Observed estimate weighted 50% at 14 days rising to 100% at 28 days (conservative blend)", reviewed_by: null, reviewed_at: null}

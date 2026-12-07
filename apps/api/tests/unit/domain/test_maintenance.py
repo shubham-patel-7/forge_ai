@@ -57,6 +57,39 @@ def test_eight_weeks_of_data_recover_the_true_maintenance(
     assert abs(est.observed_tdee - true_tdee) <= CFG.nut("maintenance_recovery_tolerance_kcal")
 
 
+@pytest.mark.parametrize(("true_tdee", "intake"), [(2650, 2100), (2400, 2800)])
+def test_a_new_users_first_four_weeks_are_not_biased_by_trend_lag(
+    true_tdee: float, intake: float
+) -> None:
+    """The window starts at the first weigh-in, where a smoothed trend has no history yet.
+
+    A cold trend read about 160 kcal low while losing and high while gaining. Single runs
+    still scatter with scale noise, so the check is the average over many simulated users.
+    """
+    errors = []
+    for seed in range(100):
+        est = _estimate(*_simulate(true_tdee, intake, days=28, seed=seed))
+        assert est.observed_tdee is not None
+        errors.append(est.observed_tdee - true_tdee)
+    assert abs(sum(errors) / len(errors)) <= 40
+
+
+def test_a_warmed_up_trend_is_used_once_there_is_history() -> None:
+    """Eight weeks: the window's start has 28 days of weigh-ins behind it."""
+    days, weights = _simulate(2600, 2100, seed=4)
+    est = _estimate(days, weights)
+    points = mt.trend(weights, CFG)
+    first = min(d for d, _ in weights if d >= est.window_start)
+    last = max(d for d, _ in weights if d <= est.window_end)
+    by_day = dict(points)
+    change = (by_day[last] - by_day[first]) / (last - first).days
+    usable = [
+        d.intake_kcal or 0 for d in days if est.window_start <= d.local_date <= est.window_end
+    ]
+    expected = sum(usable) / len(usable) - change * CFG.nut("kcal_per_kg_body_mass")
+    assert est.observed_tdee == pytest.approx(expected, abs=0.1)
+
+
 def test_short_window_is_insufficient() -> None:
     est = _estimate(*_simulate(2600, 2100, days=10))
     assert est.status == "insufficient_data" and est.reason == "window_too_short"

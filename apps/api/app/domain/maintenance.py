@@ -1,6 +1,11 @@
-"""Adaptive maintenance from logged intake and trend weight (science spec §6.1, §7).
+"""Adaptive maintenance from logged intake and weight (science spec §6.1, §7).
 
-observed TDEE = average intake on complete days - trend change per day x 7700.
+observed TDEE = average intake on complete days - weight change per day x 7700.
+
+Weight change per day comes from the smoothed trend's change across the window once the
+trend has `trend_warmup_days` of weigh-ins before the window. Before that (a new user) the
+trend still lags and starts from one noisy reading, so the least-squares slope of the
+window's raw weigh-ins is used instead.
 
 Only complete, plausible, non-travel/illness days count; the window skips the settling
 days after a target change; the observed figure is blended with the formula until the
@@ -15,7 +20,7 @@ from typing import Literal
 
 from app.domain.science_config import ScienceDefaults
 
-ENGINE_VERSION = "maintenance-1"
+ENGINE_VERSION = "maintenance-2"
 TREND_FORMULA = ("ewma_daily", "1")
 
 Status = Literal["insufficient_data", "proposed", "no_change"]
@@ -82,6 +87,16 @@ def _at(points: Sequence[tuple[date, float]], on: date) -> float | None:
     return found
 
 
+def _slope(weigh_ins: Sequence[tuple[date, float]]) -> float:
+    """kg per day: least-squares line through raw weigh-ins. No smoothing, so no lag."""
+    origin = min(d for d, _ in weigh_ins)
+    xs = [(d - origin).days for d, _ in weigh_ins]
+    ys = [w for _, w in weigh_ins]
+    mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+    spread = sum((x - mx) ** 2 for x in xs)
+    return sum((x - mx) * (y - my) for x, y in zip(xs, ys, strict=True)) / spread if spread else 0.0
+
+
 def _fast_loss(points: Sequence[tuple[date, float]], end: date, cfg: ScienceDefaults) -> bool:
     weeks = int(cfg.rail("observed_loss_flag_consecutive_weeks"))
     limit = cfg.rail("observed_loss_flag_pct_bw_per_week")
@@ -130,9 +145,14 @@ def estimate(inp: Inputs, cfg: ScienceDefaults) -> Estimate:
 
     points = trend([(d, w) for d, w in inp.weigh_ins if d <= end], cfg)
     first, last = min(d for d, _ in weighed), max(d for d, _ in weighed)
-    t0, t1 = _at(points, first), _at(points, last)
-    assert t0 is not None and t1 is not None  # both dates are weigh-ins
-    change_per_day = (t1 - t0) / max((last - first).days, 1)
+    weighed_before = (first - min(d for d, _ in inp.weigh_ins)).days
+    if weighed_before >= cfg.nut("trend_warmup_days"):
+        # A warmed-up trend lags equally at both ends, and its history damps scale noise.
+        t0, t1 = _at(points, first), _at(points, last)
+        assert t0 is not None and t1 is not None  # both dates are weigh-ins
+        change_per_day = (t1 - t0) / max((last - first).days, 1)
+    else:
+        change_per_day = _slope(weighed)
     observed = sum(usable) / len(usable) - change_per_day * cfg.nut("kcal_per_kg_body_mass")
 
     # Half observed at the minimum window, all observed at full trust.

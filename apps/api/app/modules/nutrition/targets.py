@@ -130,7 +130,7 @@ async def _maintenance(
 
 def _labelled_maintenance(kcal: float, source: str) -> LabelledValue:
     formula = (
-        ("observed_intake_and_trend", mt.ENGINE_VERSION)
+        ("observed_intake_and_weight", mt.ENGINE_VERSION)
         if source == "observed"
         else ("bmr_x_activity_multiplier", "1")
     )
@@ -705,7 +705,7 @@ def maintenance_out(
         id=est.id,
         status=est.status,
         insufficient_reason=reason,
-        observed_tdee_kcal=kcal(est.observed_tdee_kcal, "observed_intake_and_trend", WORDING),
+        observed_tdee_kcal=kcal(est.observed_tdee_kcal, "observed_intake_and_weight", WORDING),
         formula_tdee_kcal=kcal(est.formula_tdee_kcal, "bmr_x_activity_multiplier"),
         blended_tdee_kcal=kcal(est.blended_tdee_kcal, "blend_observed_formula"),
         base_maintenance_kcal=float(est.base_maintenance_kcal)
