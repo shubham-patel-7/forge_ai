@@ -77,4 +77,4 @@ Each step is a block in `test_journey.py` (API) and is walked by hand on a phone
 
 **iOS simulator, 2026-12-08:** steps 7 and 8 checked by hand in M9 (Home check-in saved and hid itself; Progress showed it in the recovery card; a second device's set reached the open workout). The other steps were each checked on the simulator in their own milestone (M1–M8), but **the full journey on one new account has not been walked by hand yet**.
 
-Found on the walk: Home does not refresh when the date changes while the app stays open (it showed yesterday's readiness until the tab was reopened). Minor; open.
+Found on the walk, fixed the same day: (1) screens did not refresh after midnight while the app stayed open; every loaded screen now reloads when the app returns to the foreground. (2) Train offered "Resume workout" under today's plan for a workout left open the day before; it now says which day's workout is open and asks to finish it first.

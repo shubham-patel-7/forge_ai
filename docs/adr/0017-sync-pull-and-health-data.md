@@ -28,9 +28,9 @@ is tested today. API-spec open question 3 asked whether they need server endpoin
    With nothing new, `next_cursor` is the cursor passed in. The uuid7 id is the cursor.
 4. **The phone** (`workout/runtime.ts: pullChanges`) pulls when the app becomes active and at
    start-up, after flushing its own outbox. It pages to the end, saves the cursor, and if any
-   change is a `workout_session` it re-adopts the server's live session. Food, weight and
-   recovery screens reload whenever they are opened; one already open when the app returns
-   to the foreground shows the change on its next visit.
+   change is a `workout_session` it re-adopts the server's live session. Every screen that loads data
+   (`useLoad`) reloads when it is opened and when the app returns to the foreground, so food,
+   weight and recovery changes from elsewhere show up too.
 5. **Known limit**: ids are made before commit, so two writes for one user committing out of
    order could put a lower id behind a cursor that has already passed it. Accepted for now:
    one person rarely writes from two devices in the same instant, and the phone refetches its

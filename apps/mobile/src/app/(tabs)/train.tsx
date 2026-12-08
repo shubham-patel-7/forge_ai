@@ -60,6 +60,9 @@ export default function TrainScreen() {
   }
 
   const today = data?.today;
+  // A workout left open on an earlier day: say so, so "Resume" is not mistaken for today's plan.
+  const leftOpen = unfinished && today && unfinished.localDate !== today.local_date ? unfinished : null;
+  const resumeLabel = leftOpen ? `Resume ${leftOpen.localDate} workout` : 'Resume workout';
   // A rest day has nothing planned, so a workout then is a free one (no programme day).
   const planned = today?.day && today.day.intensity_tag !== 'rest' && today.day.slots.length > 0 ? today.day : null;
   // Offline, or the server is down: the copy saved earlier today is still a real plan.
@@ -100,6 +103,11 @@ export default function TrainScreen() {
           <AppText variant="label" tone="faint">
             Today
           </AppText>
+          {leftOpen ? (
+            <Notice tone="warning">
+              {`${leftOpen.title ?? 'A free workout'} from ${leftOpen.localDate} is still open. Finish it (or log what you did), then start today's.`}
+            </Notice>
+          ) : null}
           {today.spacing_flags.map((flag) => (
             <Notice key={flag} tone="warning">
               {flag}
@@ -117,7 +125,7 @@ export default function TrainScreen() {
                 <ReadinessCheck onSaved={() => void reload()} onSkip={() => setSkippedCheck(true)} />
               ) : null}
               {unfinished ? (
-                <Button label="Resume workout" onPress={() => router.push('/workout')} />
+                <Button label={resumeLabel} onPress={() => router.push('/workout')} />
               ) : (
                 <Button
                   label={planned ? 'Start workout' : 'Start a free workout'}
@@ -135,7 +143,7 @@ export default function TrainScreen() {
                   : 'Rest day.'}
               </AppText>
               {unfinished ? (
-                <Button label="Resume workout" onPress={() => router.push('/workout')} />
+                <Button label={resumeLabel} onPress={() => router.push('/workout')} />
               ) : (
                 <Button
                   label="Start a free workout"
