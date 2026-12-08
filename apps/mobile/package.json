@@ -41,7 +41,8 @@
     "android": "expo start --android",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
-    "test": "jest"
+    "test": "jest",
+    "eas-build-pre-install": "node scripts/check-store-build.js"
   },
   "private": true,
   "jest": {

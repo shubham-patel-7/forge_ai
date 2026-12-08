@@ -50,7 +50,7 @@ Status as of M9, 2026-12-07. ✅ done · ⚠️ done with a limit · ❌ open ·
 | Beta | 👤 product owner | ❌ plan in `beta-plan.md` |
 | **Android: build and walk the journey on a real Android phone** | 👤 + build | ❌ **release blocker; never run** |
 | Real iPhone (not only the simulator) | 👤 + build | ❌ |
-| Production build (EAS or Xcode) instead of Expo Go | build | ❌ |
+| Production build (EAS) instead of Expo Go | 👤 Apple and Expo accounts + build | ⚠️ configured, never built: `apps/mobile/eas.json` (remote build numbers, auto-increment). The `eas-build-pre-install` hook fails a production build unless `EXPO_PUBLIC_API_URL` is a hosted HTTPS address. `ios.config.usesNonExemptEncryption: false` (standard HTTPS only); legal to confirm. Steps: `eas-cli env:set` the API URL, then `eas-cli build --platform ios --profile production --auto-submit` to TestFlight. |
 | AI coach: key, monthly cap, switch on, live red-team run | 👤 product owner | ❌ off by default; the app ships without it |
 
 ## §24 The 15-step journey, on a new account
