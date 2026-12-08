@@ -532,6 +532,8 @@ async def log_habit(session: AsyncSession, user_id: UUID, body: s.HabitLogInput)
         .on_conflict_do_update(
             index_elements=["user_id", "local_date", "habit"],
             set_={"value": body.value, "source": body.source},
+            # an imported value never replaces what the person typed for that day (ADR 0017)
+            where=(HabitLog.source == "measured") if body.source == "measured" else None,
         )
     )
     await session.execute(stmt)

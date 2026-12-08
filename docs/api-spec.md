@@ -22,7 +22,7 @@ The machine-readable contract is [`openapi.json`](openapi.json), generated from 
 | Idempotency | Offline-writable resources take a client-generated `id` and a `client_op_id`. A repeat returns the first result. Other retryable writes take an `Idempotency-Key` header. |
 | Labelled values | Calculated numbers are `{value, unit, source, formula_name, formula_version, caveat}` with `source` one of `measured`, `calculated`, `estimated`, `user_entered`. |
 | Safety rails | When a rail changes a result the response carries `rail_notices` so the user is told. |
-| Not built yet | A declared route that is not implemented answers `501` with `{"details": {"milestone": "M3"}}`. |
+| Not built yet | No route answers `501` any more: every declared route is built (M9). |
 | Coach off | Coach routes answer `503 coach_off` when `coach_enabled` is off. When only the AI path is unavailable (off, no consent, a cap or the breaker), chat is answered by the rules coach and `/coach/food-photo` answers `503 coach_ai_unavailable`. Nothing else depends on them (ADR 0016). |
 
 ## Endpoints (114 operations)
@@ -32,7 +32,7 @@ The machine-readable contract is [`openapi.json`](openapi.json), generated from 
 | Method | Path | Purpose | Auth | Built in |
 |---|---|---|---|---|
 | GET | `/api/v1/data-sources` | Licences and attribution | public | M2 (live) |
-| GET | `/api/v1/sync/changes` | Pull changes made on other devices | token | M9 (moved from M3, ADR 0012) |
+| GET | `/api/v1/sync/changes` | Pull changes made on other devices | token | M9 (live, ADR 0017) |
 | GET | `/health` | Liveness | public | M0 (live) |
 
 ### Accounts, consent, export
@@ -278,9 +278,18 @@ The machine-readable contract is [`openapi.json`](openapi.json), generated from 
 | A maintenance decision on someone else's estimate is `404`, a second decision `409`. | Proposals are the user's to approve. |
 | Weight-log writes recompute the whole trend (`ewma_daily:1`). | One method for every point. |
 
+## Changes made in M9 (ADR 0017)
+
+| Change | Why |
+|---|---|
+| `GET /sync/changes?cursor=&limit=` is live. It returns references, oldest first: `{changes: [{resource, id, local_date}], next_cursor, has_more}`, `resource` one of `workout_session`, `food_log`, `weight_log`, `recovery_log`. `next_cursor` stays the same when nothing is new; a bad cursor is `422 invalid_cursor`; limit 1 to 200. The app refetches what changed. | A second device sees changes without polling every resource. Only the caller's own changes appear. |
+| `PUT /nutrition/habits/log` with `source: measured` (an import) never replaces a value the person typed for that day, and steps never change calorie targets. | Rule 8; INT-1. |
+| `GET /foods/barcode/{code}` is rate limited per user (120 an hour by default): `429` past it. | It calls Open Food Facts for us. |
+| The `planned()` 501 helper is gone. | Nothing left to plan. |
+
 ## Open questions
 
 1. Spec §20: any endpoint named there that is missing here?
 2. Photo food recognition: in M7 or later? No endpoint is declared for it yet.
-3. Health integrations (Apple Health, Health Connect): device-side only, or do they need server endpoints in M9?
+3. ~~Health integrations: device-side only, or server endpoints?~~ **Answered in M9 (ADR 0017):** device-side only. Imports use `PUT /nutrition/habits/log` with `source: measured`; no new endpoints.
 4. Password reset and email verification need an email provider. Which one, and is it in M1?

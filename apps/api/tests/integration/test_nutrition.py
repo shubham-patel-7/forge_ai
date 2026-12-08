@@ -413,3 +413,32 @@ def test_diet_plan_needs_a_goal(client: TestClient, account: Account) -> None:
     r = client.post(f"{V1}/nutrition/diet-plans/generate", headers=account.headers,
                     json={"week_start": TODAY.isoformat()})  # fmt: skip
     assert (r.status_code, r.json()["error"]["code"]) == (409, "no_active_goal")
+
+
+def test_imported_steps_never_replace_typed_ones_or_add_calories(
+    client: TestClient, account: Account
+) -> None:
+    onboard(client, account)
+    assert _goal(client, account).status_code == 201
+
+    def kcal() -> float:
+        params = {"local_date": TODAY.isoformat()}
+        body = client.get(f"{V1}/nutrition/macros", headers=account.headers, params=params).json()
+        return float(body["targets"]["calories_kcal"])
+
+    def steps() -> float:
+        habits = client.get(f"{V1}/nutrition/habits", headers=account.headers).json()
+        return float(next(h["today"] for h in habits if h["habit"] == "steps"))
+
+    def log(value: int, source: str) -> None:
+        body = {"local_date": TODAY.isoformat(), "habit": "steps", "value": value, "source": source}
+        response = client.put(f"{V1}/nutrition/habits/log", headers=account.headers, json=body)
+        assert response.status_code == 204, response.text
+
+    before = kcal()
+    log(6000, "user_entered")
+    log(25000, "measured")  # a health import arriving later
+    assert steps() == 6000
+    log(7000, "user_entered")  # the person can still correct it
+    assert steps() == 7000
+    assert kcal() == before  # steps refine nothing on their own and never add calories

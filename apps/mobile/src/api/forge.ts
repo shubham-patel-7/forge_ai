@@ -251,6 +251,8 @@ export const forge = {
     }),
 
   activeWorkout: () => api.request<Schemas['WorkoutSession'] | null>('GET', `${V1}/workouts/active`),
+  syncChanges: (cursor: string | null) =>
+    api.request<Schemas['ChangeFeed']>('GET', `${V1}/sync/changes`, { query: { cursor: cursor ?? undefined } }),
   workout: (id: string) => api.request<Schemas['WorkoutSession']>('GET', `${V1}/workouts/${id}`),
   workoutHistory: (cursor?: string) =>
     api.request<Schemas['Page_WorkoutSummary_']>('GET', `${V1}/workouts/history`, { query: { cursor } }),
@@ -287,6 +289,9 @@ export const forge = {
     api.request<Schemas['RecoveryLog']>('PUT', `${V1}/recovery/logs/${localDate()}`, {
       body: { ...body, timezone: deviceTimezone() },
     }),
+  recoveryLogs: (limit = 14) =>
+    api.request<Schemas['Page_RecoveryLog_']>('GET', `${V1}/recovery/logs`, { query: { limit } }),
+  recoverySummary: () => api.request<Schemas['RecoverySummary']>('GET', `${V1}/recovery/summary`),
 
   // --- Nutrition (M6) and food (M7) -------------------------------------------------------
   calculate: (body: Schemas['CalculateRequest']) =>

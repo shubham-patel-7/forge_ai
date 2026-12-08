@@ -53,6 +53,7 @@ class Settings(BaseSettings):
     rate_limit_login_window_s: int = 900
     rate_limit_refresh_max: int = 60
     rate_limit_refresh_window_s: int = 3600
+    rate_limit_barcode_per_hour: int = 120
 
     # Export and deletion (ADR 0009)
     s3_endpoint_url: str | None = "http://localhost:9000"
@@ -77,8 +78,11 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _no_development_secret_when_deployed(self) -> Self:
-        if self.environment in ("staging", "production") and self.jwt_secret == DEV_JWT_SECRET:
+        deployed = self.environment in ("staging", "production")
+        if deployed and self.jwt_secret == DEV_JWT_SECRET:
             raise ValueError("FORGE_JWT_SECRET must be set in staging and production")
+        if deployed and self.s3_secret_key == "forge-local-secret":
+            raise ValueError("FORGE_S3_SECRET_KEY must be set in staging and production")
         if len(self.jwt_secret) < 32:
             raise ValueError("FORGE_JWT_SECRET must be at least 32 characters")
         return self

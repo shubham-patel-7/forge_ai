@@ -59,10 +59,7 @@ def create_app() -> FastAPI:
         lifespan=_lifespan,
         title="FORGE AI API",
         version=settings.version,
-        description=(
-            "Contract for the FORGE AI mobile app. All quantities are metric. "
-            "Routes answering 501 are declared but not built yet; the milestone is in the error."
-        ),
+        description=("Contract for the FORGE AI mobile app. All quantities are metric."),
         generate_unique_id_function=_operation_id,
     )
     app.add_middleware(

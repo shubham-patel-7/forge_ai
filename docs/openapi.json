@@ -671,14 +671,61 @@
         "title": "CardioZoneMetrics",
         "type": "object"
       },
+      "Change": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The changed row; refetch it (gone means it was deleted)",
+            "title": "Id"
+          },
+          "local_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The day the change belongs to, when it has one",
+            "title": "Local Date"
+          },
+          "resource": {
+            "enum": [
+              "workout_session",
+              "food_log",
+              "weight_log",
+              "recovery_log"
+            ],
+            "title": "Resource",
+            "type": "string"
+          }
+        },
+        "required": [
+          "resource",
+          "id",
+          "local_date"
+        ],
+        "title": "Change",
+        "type": "object"
+      },
       "ChangeFeed": {
         "additionalProperties": false,
         "properties": {
           "changes": {
-            "description": "Rows changed since the cursor, by resource",
+            "description": "What changed since the cursor, oldest first",
             "items": {
-              "additionalProperties": true,
-              "type": "object"
+              "$ref": "#/components/schemas/Change"
             },
             "title": "Changes",
             "type": "array"
@@ -688,8 +735,16 @@
             "type": "boolean"
           },
           "next_cursor": {
-            "title": "Next Cursor",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pass back as `cursor`; same when nothing is new",
+            "title": "Next Cursor"
           }
         },
         "required": [
@@ -8153,7 +8208,7 @@
     }
   },
   "info": {
-    "description": "Contract for the FORGE AI mobile app. All quantities are metric. Routes answering 501 are declared but not built yet; the milestone is in the error.",
+    "description": "Contract for the FORGE AI mobile app. All quantities are metric.",
     "title": "FORGE AI API",
     "version": "0.2.0"
   },
@@ -19027,6 +19082,18 @@
               ],
               "description": "Opaque cursor from a previous page",
               "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
             }
           }
         ],

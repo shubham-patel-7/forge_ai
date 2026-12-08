@@ -20,6 +20,7 @@ from app.errors import ApiError, not_found
 from app.modules.foods import service as foods
 from app.modules.nutrition import schemas as s
 from app.modules.nutrition import targets
+from app.sync import record_change
 
 KEYS = ("energy_kcal", "protein_g", "fat_g", "carbs_g", "fibre_g")
 
@@ -134,6 +135,7 @@ async def create(
         **columns,
     )
     session.add(row)
+    record_change(session, user_id, "food_log", row.id, row.local_date)
     try:
         await session.commit()
     except IntegrityError:  # the same op raced in twice: answer with the stored one
@@ -178,6 +180,7 @@ async def update(
         row.quantity_g = body.quantity_g  # type: ignore[assignment]
     if body.serving_count is not None:
         row.serving_count = body.serving_count  # type: ignore[assignment]
+    record_change(session, user_id, "food_log", row.id, row.local_date)
     await session.commit()
     await session.refresh(row)
     return _out(row)
@@ -186,6 +189,7 @@ async def update(
 async def delete(session: AsyncSession, user_id: UUID, entry_id: UUID) -> None:
     row = await _own(session, user_id, entry_id)
     row.deleted_at = datetime.now(UTC)
+    record_change(session, user_id, "food_log", row.id, row.local_date)
     await session.commit()
 
 
@@ -256,6 +260,7 @@ async def set_day_status(
         .values(user_id=user_id, local_date=local_date, **values)
         .on_conflict_do_update(index_elements=["user_id", "local_date"], set_=values)
     )
+    record_change(session, user_id, "food_log", None, local_date)
     await session.commit()
 
 

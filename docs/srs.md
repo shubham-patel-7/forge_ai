@@ -154,6 +154,8 @@ Each requirement has an ID, the milestone that delivers it, and acceptance crite
 | INT-1 | Health integrations (optional) | Imported activity refines the activity multiplier and never adds calories. |
 | REL-1 | Release gates | Security review, load test of sync and search, backup/restore drill, accessibility pass, professional review of SS (SS §10), store privacy disclosures. |
 
+**Built in M9, with these limits (ADR 0017):** REC-1: the readiness check-in is on Home until today's log exists, and Progress lists the last 14 days with the short-sleep flag; a test checks poor readiness keeps every exercise. INT-1: server rule only. Imported steps or sleep (`source: measured`) never replace a typed value and never change calories; the HealthKit and Health Connect import needs a dev build and is not built. Sync pull: `GET /sync/changes` is live and the phone pulls when it comes to the foreground. REL-1: the security review (`docs/security-review.md`), load test (`docs/load-test.md`, laptop only: passes NFR-2 at 50 people at once, not 200), backup drill (`docs/runbook-backup.md`, laptop only) and accessibility pass (AA contrast test; 48 pt targets; VoiceOver order not checked with VoiceOver on) are done; expert review, legal review, the pen test and store submission are open (`docs/release-checklist.md`, `docs/review-packet.md`, `docs/store-privacy.md`, `docs/beta-plan.md`). **Android has never been run.**
+
 ## 4. Non-functional requirements
 
 | ID | Requirement | Target |

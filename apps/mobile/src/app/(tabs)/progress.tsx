@@ -17,12 +17,14 @@ import { useTheme } from '@/theme';
 const WEEKS = 8;
 
 async function loadProgress() {
-  const [consistency, volume, records] = await Promise.all([
+  const [consistency, volume, records, recovery, readiness] = await Promise.all([
     forge.consistency(WEEKS),
     forge.volume(WEEKS),
     forge.records(),
+    forge.recoveryLogs(14),
+    forge.recoverySummary(),
   ]);
-  return { consistency, volume, records };
+  return { consistency, volume, records, recovery: recovery.items, readiness };
 }
 
 function lifts(records: PersonalRecord[]) {
@@ -120,6 +122,42 @@ export default function ProgressScreen() {
           ))}
           <AppText variant="caption" tone="faint">
             Completed working sets near failure. Secondary muscles count half. Warm-ups never count.
+          </AppText>
+        </Card>
+      ) : null}
+
+      {data ? (
+        <Card>
+          <AppText variant="label" tone="faint">
+            Recovery · last 14 days
+          </AppText>
+          {data.readiness.short_sleep_flag ? (
+            <Notice tone="warning" title="Short sleep keeps coming up">
+              Several short nights this week. Sleep is the cheapest recovery there is.
+            </Notice>
+          ) : null}
+          {data.readiness.avg_sleep_hours_7d != null ? (
+            <Row label="Average sleep, 7 days" value={`${data.readiness.avg_sleep_hours_7d} h`} />
+          ) : null}
+          {data.recovery.length === 0 ? (
+            <AppText tone="muted">Do the quick check on Home or before a workout to see it here.</AppText>
+          ) : null}
+          {data.recovery.map((r) => (
+            <Row
+              key={r.local_date}
+              label={r.local_date}
+              value={[
+                r.sleep_hours != null ? `${r.sleep_hours} h` : null,
+                r.fatigue != null ? `tired ${r.fatigue}/5` : null,
+                r.soreness != null ? `sore ${r.soreness}/5` : null,
+                r.readiness !== 'unknown' ? r.readiness : null,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            />
+          ))}
+          <AppText variant="caption" tone="faint">
+            Your own answers. Poor readiness trims sets and eases effort; it never cancels a session.
           </AppText>
         </Card>
       ) : null}

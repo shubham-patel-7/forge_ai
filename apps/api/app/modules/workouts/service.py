@@ -40,6 +40,7 @@ from app.modules.exercises import service as exercise_service
 from app.modules.programs.schemas import Prescription
 from app.modules.progression import service as progression
 from app.modules.workouts import schemas as out
+from app.sync import record_change
 
 LIVE = ("active", "paused")
 # A session nobody has touched for this long no longer blocks starting a new one.
@@ -420,6 +421,7 @@ async def start(
                 rir_floor=heavy_floor if exercise.heavy_barbell else 0,
             )
         )
+    record_change(session, user_id, "workout_session", row.id, row.local_date)
     try:
         await session.flush()
     except IntegrityError:
@@ -443,6 +445,7 @@ async def complete(
         row.active_duration_s = max(row.active_duration_s, body.active_duration_s)
         row.notes = body.notes
         row.updated_at = utcnow()
+        record_change(session, user_id, "workout_session", row.id, row.local_date)
         await session.flush()
         await progression.after_workout(session, user_id, row, cfg)
         await session.commit()
@@ -473,10 +476,11 @@ async def _own_exercise_session(
     ).scalar_one_or_none()
 
 
-async def _touch(session: AsyncSession, workout_id: UUID) -> None:
+async def _touch(session: AsyncSession, user_id: UUID, workout_id: UUID) -> None:
     await session.execute(
         update(SessionRow).where(SessionRow.id == workout_id).values(updated_at=utcnow())
     )
+    record_change(session, user_id, "workout_session", workout_id)
 
 
 def _set_values(op: out.UpsertSetOp) -> dict[str, Any]:
@@ -548,7 +552,7 @@ async def _upsert_set(session: AsyncSession, user_id: UUID, op: out.UpsertSetOp)
         for key, value in _set_values(op).items():
             setattr(existing, key, value)
     await session.flush()
-    await _touch(session, owner.workout_session_id)
+    await _touch(session, user_id, owner.workout_session_id)
     return APPLIED
 
 
@@ -582,7 +586,7 @@ async def _delete_set(session: AsyncSession, user_id: UUID, op: out.DeleteSetOp)
         existing.client_updated_at = op.client_updated_at
         existing.server_received_at = utcnow()
     await session.flush()
-    await _touch(session, owner.workout_session_id)
+    await _touch(session, user_id, owner.workout_session_id)
     return APPLIED
 
 
@@ -602,7 +606,7 @@ async def _swap(
     owner.rir_floor = (
         cfg.rail("min_rir_heavy_barbell_without_spotter") if exercise.heavy_barbell else 0
     )
-    await _touch(session, owner.workout_session_id)
+    await _touch(session, user_id, owner.workout_session_id)
     return APPLIED
 
 
@@ -654,7 +658,7 @@ async def _add_exercise(
         )
     )
     await session.flush()
-    await _touch(session, workout_row.id)
+    await _touch(session, user_id, workout_row.id)
     return APPLIED
 
 
@@ -685,7 +689,7 @@ async def _reorder(session: AsyncSession, user_id: UUID, op: out.ReorderOp) -> O
     for position, ident in enumerate(op.exercise_session_ids):
         rows[ident].position = position
     await session.flush()
-    await _touch(session, workout_row.id)
+    await _touch(session, user_id, workout_row.id)
     return APPLIED
 
 
@@ -697,7 +701,7 @@ async def _flag(session: AsyncSession, user_id: UUID, op: out.FlagExerciseOp) ->
         owner.pain_flag = op.pain_flag
     if op.skipped is not None:
         owner.skipped = op.skipped
-    await _touch(session, owner.workout_session_id)
+    await _touch(session, user_id, owner.workout_session_id)
     return APPLIED
 
 

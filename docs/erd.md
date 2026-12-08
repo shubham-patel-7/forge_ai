@@ -892,6 +892,13 @@ erDiagram
 | `pending_actions` | The only way the coach (or any engine) changes user data: a row here that the **user** confirms. Payload is re-validated against safety rails at confirmation time, not only at proposal time. |
 | `recommendation_audit_logs` | **IMM**. `validator_result` records the number-check of coach output against tool results. Hashes and versions only, never message text. `user_id` is set to null when the account is deleted. |
 
+### 8a. Added in M9 (ADR 0017)
+
+| Table | Columns and notes |
+|---|---|
+| `sync_changes` | **New, append-only.** `id` (uuid7, the feed cursor), `user_id` FK, `resource` (check: `workout_session`, `food_log`, `weight_log`, `recovery_log`), `resource_id` (null for a whole-day change), `local_date`, `created_at`. Index (`user_id`, `id`). References only, never row copies. Written in the same transaction as the change. Owned: in the export and deleted with the account. |
+| `habit_logs` | No schema change. An import (`source = measured`) never overwrites a `user_entered` row for the same day. |
+
 ---
 
 ## 9. Checklist against the build plan and science spec

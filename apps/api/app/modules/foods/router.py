@@ -6,7 +6,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query
 
 from app.common.schemas import Cursor, Limit, Page
-from app.deps import CurrentUser, SessionDep, current_user
+from app.deps import CurrentUser, SessionDep, SettingsDep, current_user
 from app.domain.science_config import ScienceDefaults
 from app.modules.foods import service
 from app.modules.foods.schemas import (
@@ -21,6 +21,7 @@ from app.modules.foods.schemas import (
     SavedMeal,
     SavedMealWrite,
 )
+from app.ratelimit import get_rate_limiter
 from app.science import get_science_defaults
 
 router = APIRouter(tags=["foods"], dependencies=[Depends(current_user)])
@@ -59,7 +60,13 @@ async def recent_foods(ctx: CurrentUser, session: SessionDep) -> list[RecentFood
     description="Your own foods first, then Open Food Facts (ODbL; only the barcode is sent). "
     "404 `barcode_not_found` when no product has the core nutrients.",
 )
-async def barcode(code: str, ctx: CurrentUser, session: SessionDep, cfg: ScienceDep) -> Food:
+async def barcode(
+    code: str, ctx: CurrentUser, session: SessionDep, cfg: ScienceDep, settings: SettingsDep
+) -> Food:
+    # each unknown code is a request to Open Food Facts on our behalf: cap it per person
+    await get_rate_limiter().check(
+        "barcode", str(ctx.user_id), settings.rate_limit_barcode_per_hour, 3600
+    )
     return await service.barcode(session, ctx.user_id, code, cfg)
 
 

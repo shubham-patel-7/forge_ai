@@ -170,3 +170,23 @@ class ClientOperation(Base, CreatedMixin):
     reason: Mapped[str | None] = mapped_column(Text)
 
     __table_args__ = (UniqueConstraint("user_id", "client_op_id"),)
+
+
+SYNC_RESOURCES = ("workout_session", "food_log", "weight_log", "recovery_log")
+
+
+class SyncChange(Base, CreatedMixin):
+    """One row per change another device may need to pull (ADR 0017). The uuid7 id is the cursor."""
+
+    __tablename__ = "sync_changes"
+
+    id: Mapped[UUID] = mapped_column(PG_UUID(as_uuid=True), primary_key=True)
+    user_id: Mapped[UUID] = _owner()
+    resource: Mapped[str] = mapped_column(Text, nullable=False)
+    resource_id: Mapped[UUID | None] = mapped_column(PG_UUID(as_uuid=True))
+    local_date: Mapped[date | None] = mapped_column(Date)
+
+    __table_args__ = (
+        CheckConstraint(in_set("resource", SYNC_RESOURCES), name="resource"),
+        Index("ix_sync_changes_user_id", "user_id", "id"),
+    )

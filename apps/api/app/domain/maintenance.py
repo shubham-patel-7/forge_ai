@@ -117,6 +117,7 @@ def estimate(inp: Inputs, cfg: ScienceDefaults) -> Estimate:
         start = max(
             start, inp.last_change + timedelta(days=int(cfg.nut("maintenance_settle_days")))
         )
+    start = min(start, end)  # a goal set today (or a recent change) must not invert the window
     length = (end - start).days + 1
     if length < cfg.nut("maintenance_min_days"):
         return Estimate("insufficient_data", "window_too_short", start, end)

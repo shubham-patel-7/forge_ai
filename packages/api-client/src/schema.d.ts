@@ -1819,19 +1819,38 @@ export interface components {
             /** Zone */
             zone?: number | null;
         };
+        /** Change */
+        Change: {
+            /**
+             * Id
+             * @description The changed row; refetch it (gone means it was deleted)
+             */
+            id: string | null;
+            /**
+             * Local Date
+             * @description The day the change belongs to, when it has one
+             */
+            local_date: string | null;
+            /**
+             * Resource
+             * @enum {string}
+             */
+            resource: "workout_session" | "food_log" | "weight_log" | "recovery_log";
+        };
         /** ChangeFeed */
         ChangeFeed: {
             /**
              * Changes
-             * @description Rows changed since the cursor, by resource
+             * @description What changed since the cursor, oldest first
              */
-            changes: {
-                [key: string]: unknown;
-            }[];
+            changes: components["schemas"]["Change"][];
             /** Has More */
             has_more: boolean;
-            /** Next Cursor */
-            next_cursor: string;
+            /**
+             * Next Cursor
+             * @description Pass back as `cursor`; same when nothing is new
+             */
+            next_cursor: string | null;
         };
         /** ChatRequest */
         ChatRequest: {
@@ -13033,6 +13052,7 @@ export interface operations {
             query?: {
                 /** @description Opaque cursor from a previous page */
                 cursor?: string | null;
+                limit?: number;
             };
             header?: never;
             path?: never;

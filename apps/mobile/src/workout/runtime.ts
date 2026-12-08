@@ -81,9 +81,9 @@ export async function startWorkoutRuntime(userId: string): Promise<void> {
   await refresh();
   publish({ ready: true });
   AppState.addEventListener('change', (s) => {
-    if (s === 'active') void flush();
+    if (s === 'active') void flush().then(pullChanges);
   });
-  void flush().then(adoptServerSession);
+  void flush().then(adoptServerSession).then(pullChanges);
 }
 
 export function stopWorkoutRuntime(): void {
@@ -137,6 +137,29 @@ export async function pullServerExercises(): Promise<void> {
     if (live?.id !== local.id) return;
     await store.putSession({ ...local, exercises: model.fromServer(live, Date.now()).exercises });
     await refresh();
+  } catch (error) {
+    if (!(error instanceof NetworkError) && !(error instanceof ApiError)) throw error;
+  }
+}
+
+/** Read the change feed (ADR 0017). A workout changed elsewhere, such as on another phone or by a
+ * confirmed coach swap, is taken from the server; other screens refetch when they are opened. */
+export async function pullChanges(): Promise<void> {
+  if (!store) return;
+  try {
+    let cursor = await store.getJson<string>('sync_cursor');
+    let workoutChanged = false;
+    for (let more = true; more; ) {
+      const feed = await forge.syncChanges(cursor);
+      workoutChanged ||= feed.changes.some((c) => c.resource === 'workout_session');
+      cursor = feed.next_cursor ?? cursor;
+      more = feed.has_more;
+    }
+    await store.setJson('sync_cursor', cursor);
+    if (workoutChanged) {
+      await adoptServerSession();
+      await pullServerExercises();
+    }
   } catch (error) {
     if (!(error instanceof NetworkError) && !(error instanceof ApiError)) throw error;
   }

@@ -32,7 +32,7 @@ def test_every_user_owned_table_is_in_the_export() -> None:
         "nutrition_goals", "pending_actions", "personal_records", "progression_history",
         "recipes", "recommendation_audit_logs", "recovery_logs", "refresh_tokens",
         "safety_screenings",
-        "saved_meals", "set_logs", "training_programs", "user_equipment", "user_equipment_state",
+        "saved_meals", "set_logs", "sync_changes", "training_programs", "user_equipment", "user_equipment_state",
         "user_limitations", "user_preferences", "user_profiles", "weight_logs", "workout_sessions",
     ]  # fmt: skip
 

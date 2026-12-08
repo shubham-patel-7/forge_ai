@@ -496,3 +496,42 @@ def test_old_operations_are_forgotten_after_thirty_days(
     _send(client, lifter, _upsert(_set(started["exercises"][0]["id"])))
     assert prune_client_operations() == 0
     assert prune_client_operations((datetime.now(UTC) + timedelta(days=31)).isoformat()) >= 1
+
+
+# --- pulling changes made on another device (ADR 0017) ----------------------------------
+
+
+def _feed(client: TestClient, account: Account, **params: Any) -> dict[str, Any]:
+    response = client.get(f"{V1}/sync/changes", headers=account.headers, params=params)
+    assert response.status_code == 200, response.text
+    body: dict[str, Any] = response.json()
+    return body
+
+
+def test_the_feed_lists_changes_in_order_and_pages_by_cursor(
+    client: TestClient, lifter: Account, other: Account, plan: dict[str, Any]
+) -> None:
+    start = _feed(client, lifter)["next_cursor"]  # the athlete fixture may already have changes
+    started = _start(client, lifter, plan)
+    op = _upsert(_set(started["exercises"][0]["id"]))
+    _send(client, lifter, op)
+    _send(client, lifter, op)  # a duplicate records nothing
+    _complete(client, lifter, started["id"])
+
+    params = {"cursor": start} if start else {}
+    first = _feed(client, lifter, limit=2, **params)
+    assert first["has_more"] is True
+    rest = _feed(client, lifter, cursor=first["next_cursor"])
+    changes = first["changes"] + rest["changes"]
+    assert [(c["resource"], c["id"]) for c in changes] == [("workout_session", started["id"])] * 3
+    assert changes[0]["local_date"] == "2026-12-07"
+    assert rest["has_more"] is False
+
+    idle = _feed(client, lifter, cursor=rest["next_cursor"])
+    assert idle["changes"] == [] and idle["next_cursor"] == rest["next_cursor"]
+    assert _feed(client, other)["changes"] == []  # nobody else's changes
+
+
+def test_a_bad_cursor_is_refused(client: TestClient, lifter: Account) -> None:
+    response = client.get(f"{V1}/sync/changes", headers=lifter.headers, params={"cursor": "x"})
+    assert response.status_code == 422

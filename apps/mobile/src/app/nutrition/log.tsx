@@ -111,7 +111,7 @@ export default function FoodLogScreen() {
                 <AppText variant="label" tone="faint">
                   {slotLabel(slot)}
                 </AppText>
-                <Pressable accessibilityRole="button" onPress={() => void saveMeal(slot, entries)} hitSlop={12}>
+                <Pressable accessibilityRole="button" onPress={() => void saveMeal(slot, entries)} hitSlop={15}>
                   <AppText variant="caption" tone="accent">
                     Save as meal
                   </AppText>

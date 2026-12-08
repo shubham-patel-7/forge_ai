@@ -326,11 +326,3 @@ def test_audit_trail_has_no_health_data(client: TestClient, db: Session) -> None
     for row in rows:
         assert set(row.meta) <= {"device_label", "reason", "purpose", "granted", "kind", "fields"}
         assert "ed_positive" not in str(row.meta), "the outcome of a screen is never audited"
-
-
-def test_routes_from_later_milestones_still_answer_501(
-    client: TestClient, account: Account
-) -> None:
-    response = client.get(f"{V1}/sync/changes", headers=account.headers)
-    assert response.status_code == 501
-    assert response.json()["error"]["details"]["milestone"] == "M9"

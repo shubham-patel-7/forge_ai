@@ -91,7 +91,10 @@ def test_deployed_environments_refuse_the_development_secret() -> None:
         Settings(environment="production", jwt_secret=DEV_JWT_SECRET)
     with pytest.raises(ValidationError):
         Settings(environment="staging")
-    assert Settings(environment="production", jwt_secret="s" * 48).jwt_secret == "s" * 48
+    with pytest.raises(ValidationError):  # the dev S3 secret too
+        Settings(environment="production", jwt_secret="s" * 48)
+    good = Settings(environment="production", jwt_secret="s" * 48, s3_secret_key="k" * 40)
+    assert good.jwt_secret == "s" * 48
 
 
 def test_short_secrets_are_refused_everywhere() -> None:

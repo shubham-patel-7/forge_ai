@@ -68,6 +68,7 @@ from app.db.models.workouts import (
     ClientOperation,
     ExerciseSession,
     SetLog,
+    SyncChange,
     WorkoutSession,
 )
 
@@ -124,6 +125,7 @@ __all__ = [
     "SavedMeal",
     "SavedMealItem",
     "SetLog",
+    "SyncChange",
     "TemplateSlot",
     "TrainingProgram",
     "User",

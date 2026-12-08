@@ -20,6 +20,7 @@ from app.errors import ApiError
 from app.modules.equipment.service import user_today
 from app.modules.progression import service
 from app.science import get_science_defaults
+from app.sync import record_change
 
 router = APIRouter(prefix="/recovery", tags=["recovery"], dependencies=[Depends(current_user)])
 ScienceDep = Annotated[ScienceDefaults, Depends(get_science_defaults)]
@@ -104,6 +105,7 @@ async def put_log(
         .values(user_id=ctx.user_id, local_date=local_date, **values)
         .on_conflict_do_update(constraint="uq_recovery_logs_user_date", set_=values)
     )
+    record_change(session, ctx.user_id, "recovery_log", None, local_date)
     await session.commit()
     row = await session.scalar(
         select(Row).where(Row.user_id == ctx.user_id, Row.local_date == local_date)

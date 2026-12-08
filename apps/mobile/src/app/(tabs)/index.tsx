@@ -1,5 +1,5 @@
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
 import { forge, type Assessment, type Insight, type ScreeningResult, type TodayWorkout } from '@/api/forge';
@@ -8,6 +8,7 @@ import { AppText } from '@/components/AppText';
 import { Button, Card, Pill, Row } from '@/components/Card';
 import { Notice } from '@/components/Form';
 import { Screen } from '@/components/Screen';
+import { ReadinessCheck } from '@/features/readiness';
 import { useLoad } from '@/lib/useLoad';
 import { LABELS } from '@/onboarding/fields';
 import { useTheme } from '@/theme';
@@ -34,6 +35,7 @@ export default function HomeScreen() {
   const { colors, space } = useTheme();
   const { profile } = useSession();
   const { data, error, loading, refreshing, reload } = useLoad(loadHome);
+  const [skippedCheck, setSkippedCheck] = useState(false);
 
   // Numbers may have changed on another screen (a weigh-in, a profile edit).
   useFocusEffect(
@@ -71,6 +73,12 @@ export default function HomeScreen() {
             See Settings, Safety checks for what applies and why.
           </AppText>
         </Notice>
+      ) : null}
+
+      {data?.today.readiness === 'unknown' && !skippedCheck ? (
+        <Card>
+          <ReadinessCheck onSaved={() => void reload()} onSkip={() => setSkippedCheck(true)} />
+        </Card>
       ) : null}
 
       {data ? (

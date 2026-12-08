@@ -168,6 +168,8 @@ def test_poor_readiness_trims_todays_sets_and_eases_effort(
 
     started = _start(client, lifter, plan, local_date=today)
     planned = _first_day(plan)["slots"]
+    # REC-1: poor readiness trims, it never cancels the session or drops an exercise
+    assert len(started["exercises"]) == sum(s["resolved_exercise"] is not None for s in planned)
     for got, slot in zip(started["exercises"], planned, strict=False):
         if slot["prescription"].get("sets"):
             assert got["prescription_snapshot"]["sets"] < slot["prescription"]["sets"] or (

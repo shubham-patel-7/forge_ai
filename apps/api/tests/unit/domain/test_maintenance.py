@@ -95,6 +95,11 @@ def test_short_window_is_insufficient() -> None:
     assert est.status == "insufficient_data" and est.reason == "window_too_short"
 
 
+def test_a_goal_set_today_never_inverts_the_window() -> None:
+    est = _estimate([], [], last_change=TODAY)
+    assert est.reason == "window_too_short" and est.window_start <= est.window_end
+
+
 def test_too_few_complete_days_is_insufficient() -> None:
     est = _estimate(*_simulate(2600, 2100, complete_every=2))
     assert est.status == "insufficient_data" and est.reason == "too_few_complete_days"

@@ -35,16 +35,6 @@ class ApiError(Exception):
         self.details = details
 
 
-def planned(milestone: str) -> NoReturn:
-    """Raise the 501 every contract-only route returns until its milestone ships."""
-    raise ApiError(
-        501,
-        "not_implemented",
-        f"This endpoint is part of the API contract and is implemented in {milestone}.",
-        {"milestone": milestone},
-    )
-
-
 def not_found() -> NoReturn:
     # Same response for "does not exist" and "belongs to someone else" (ADR 0002).
     raise ApiError(404, "not_found", "Resource not found.")

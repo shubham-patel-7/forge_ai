@@ -16,6 +16,7 @@ from app.domain import maintenance as mt
 from app.domain.science_config import ScienceDefaults
 from app.errors import ApiError, not_found
 from app.modules.nutrition.schemas import WeightLogInput
+from app.sync import record_change
 
 
 async def latest_weight(session: AsyncSession, user_id: UUID) -> WeightLog | None:
@@ -80,6 +81,7 @@ async def upsert_weight(
     except IntegrityError:
         await session.rollback()
         raise ApiError(409, "id_conflict", "That id is already in use.") from None
+    record_change(session, user_id, "weight_log", row.id, row.local_date)
     await _retrend(session, user_id, cfg)
     await session.commit()
     await session.refresh(row)
@@ -131,7 +133,8 @@ async def delete_weight(
         .where(WeightLog.user_id == user_id, WeightLog.local_date == local_date)
         .returning(WeightLog.id)
     )
-    if result.scalar_one_or_none() is None:
+    if (deleted := result.scalar_one_or_none()) is None:
         not_found()
+    record_change(session, user_id, "weight_log", deleted, local_date)
     await _retrend(session, user_id, cfg)
     await session.commit()
