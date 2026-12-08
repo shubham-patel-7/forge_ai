@@ -43,7 +43,7 @@ Status as of M9, 2026-12-07. ✅ done · ⚠️ done with a limit · ❌ open ·
 | Citations re-verified, grades adjusted | 👤 coach + dietitian | ❌ |
 | Legal review: screening wording, disclaimers, referral copy, terms, privacy policy, data licences, DPDP Act | 👤 legal | ❌ |
 | Outside penetration test | 👤 security firm | ❌ scope in `security-review.md` |
-| Hosting region, managed Postgres with point-in-time recovery, Redis, S3 | 👤 product owner | ❌ |
+| Hosting region, managed Postgres with point-in-time recovery, Redis, S3 | 👤 product owner | ❌ steps drafted in `runbook-deploy.md`, never run |
 | Load test and backup drill re-run on staging | 👤 ops | ❌ |
 | Store privacy answers | 👤 product owner + legal | ❌ draft in `store-privacy.md` |
 | Apple and Google developer accounts, listings, screenshots, age rating | 👤 product owner | ❌ |

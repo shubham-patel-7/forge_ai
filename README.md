@@ -37,6 +37,7 @@ make client   # regenerate docs/openapi.json and packages/api-client
 | `docs/adr/` | Architecture decisions |
 | `docs/api-spec.md`, `docs/openapi.json` | API contract |
 | `docs/srs.md`, `docs/ux-blueprint.md` | Requirements and screens |
+| `docs/runbook-deploy.md`, `docs/runbook-backup.md`, `docs/release-checklist.md` | Hosting, backups, release gates |
 | `apps/api/app/domain/` | Pure engines and `science_defaults.yaml` |
 | `apps/api/app/modules/` | One folder per module: router, service, repo |
 | `apps/mobile/src/theme/` | Design tokens |

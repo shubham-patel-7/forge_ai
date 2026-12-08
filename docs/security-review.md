@@ -29,7 +29,8 @@ launch blocker; its scope is at the end.
 
 | # | Finding | Risk | Suggested action |
 |---|---|---|---|
-| R1 | `/docs` and `/openapi.json` are served in production. | Low: the API shape is not secret, but it helps an attacker map it. | Turn off in production, or put behind auth. |
+| R1 | `/docs` and `/openapi.json` are served in production. | Low: the API shape is not secret, but it helps an attacker map it. | **Fixed:** hidden when `FORGE_ENVIRONMENT=production` (test in `test_security.py`); still served in staging. |
+| R8 | Behind a load balancer, the client IP used by the sign-up and login limits is the balancer's unless uvicorn trusts its forwarded headers. | Medium: one shared limit for everyone, so a few sign-ups lock out all others. | Set `FORWARDED_ALLOW_IPS` on the host (`runbook-deploy.md`). |
 | R2 | If Redis is down, rate limits fall back to per-process memory. | Medium: limits multiply by the number of workers while Redis is out. Never switch off. | Alert on Redis errors; accept. |
 | R3 | CORS allows all methods and headers, but only for the configured origin list. | Low: the phone app does not use CORS; only matters for a future web app. | Narrow to the methods used when the web app ships. |
 | R4 | No global request-body size cap in the app. | Medium: a huge body is read before Pydantic rejects it. | Set a body limit (e.g. 10 MB) at the reverse proxy or load balancer. |

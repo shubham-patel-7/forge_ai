@@ -55,7 +55,12 @@ async def _lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 def create_app() -> FastAPI:
     settings = get_settings()
+    # No public API map in production (security review R1); docs/openapi.json is the contract.
+    hide_docs = settings.environment == "production"
     app = FastAPI(
+        docs_url=None if hide_docs else "/docs",
+        redoc_url=None if hide_docs else "/redoc",
+        openapi_url=None if hide_docs else "/openapi.json",
         lifespan=_lifespan,
         title="FORGE AI API",
         version=settings.version,
