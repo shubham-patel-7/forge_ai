@@ -51,12 +51,19 @@ CHILD_TABLES = (
     ("exercise_muscles", "exercise_id", "exercises"),
     ("exercise_patterns", "exercise_id", "exercises"),
     ("exercise_equipment", "exercise_id", "exercises"),
+    ("day_type_macro_targets", "calorie_target_id", "calorie_target_history"),
+    ("food_servings", "food_item_id", "food_items"),
+    ("recipe_ingredients", "recipe_id", "recipes"),
+    ("saved_meal_items", "saved_meal_id", "saved_meals"),
+    ("diet_plan_meals", "diet_plan_id", "diet_plans"),
+    ("diet_plan_items", "diet_plan_meal_id", "diet_plan_meals"),
 )
 
 
 def build_export(session: Session, user_id: UUID) -> dict[str, Any]:
     tables = {name: _rows(session, name, "user_id", user_id) for name in owned_tables()}
     tables["exercises"] = _rows(session, "exercises", "owner_user_id", user_id)
+    tables["food_items"] = _rows(session, "food_items", "owner_user_id", user_id)
     for name, column, parent in CHILD_TABLES:
         tables[name] = _where(session, name, column, [row["id"] for row in tables[parent]])
     return {

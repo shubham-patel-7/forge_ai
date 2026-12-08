@@ -1,7 +1,6 @@
 """Reference data, exercises and the user's equipment (docs/erd.md §3).
 
-`exercise_media`, `exercise_equivalencies` and `user_equipment_state` arrive with the
-milestones that use them (no licensed media yet; equivalencies and overrides are M4).
+`exercise_media` is not created: there is no licensed media yet.
 """
 
 from datetime import date
@@ -38,6 +37,11 @@ MODALITIES = (
     "mobility",
     "free_activity",
 )
+# ADR 0013. "not accessible today" is a separate per-day override (`user_equipment_state`).
+EQUIPMENT_STATES = ("available", "limited", "busy", "occasional", "unavailable")
+PLAN_STATES = frozenset({"available", "limited", "busy"})  # a programme may rely on these
+NOW_STATES = PLAN_STATES | {"occasional"}  # usable during a workout you are doing now
+FIDELITIES = ("close", "partial", "loose")
 
 
 def _fk(target: str, **kw: Any) -> Mapped[UUID]:
@@ -51,6 +55,8 @@ class DataSource(Base, IdMixin, TimestampMixin):
     licence: Mapped[str] = mapped_column(Text, nullable=False)
     licence_url: Mapped[str | None] = mapped_column(Text)
     attribution_text: Mapped[str] = mapped_column(Text, nullable=False)
+    # ODbL and similar: data from this source must stay separable and keep its licence.
+    share_alike: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="false")
     reviewed_by: Mapped[str | None] = mapped_column(Text)
     reviewed_at: Mapped[date | None] = mapped_column(Date)
 
@@ -118,6 +124,8 @@ class Exercise(Base, IdMixin, TimestampMixin):
         JSONB, nullable=False, server_default=text("'{}'::jsonb")
     )
     review_status: Mapped[str] = mapped_column(Text, nullable=False, server_default="draft")
+    # How much resistance it can offer (alternatives engine). Null: judged from the equipment.
+    resistance_ceiling: Mapped[str | None] = mapped_column(Text)
     deleted_at: Mapped[Any | None] = mapped_column(DateTime(timezone=True))
 
     __table_args__ = (
@@ -126,6 +134,9 @@ class Exercise(Base, IdMixin, TimestampMixin):
         CheckConstraint(in_set("impact_level", ("low", "high")), name="impact"),
         CheckConstraint(in_set("review_status", ("draft", "reviewed")), name="review_status"),
         CheckConstraint("stability_demand BETWEEN 1 AND 5", name="stability"),
+        CheckConstraint(
+            in_set("resistance_ceiling", ("high", "medium", "low")), name="resistance_ceiling"
+        ),
         CheckConstraint("skill_demand BETWEEN 1 AND 5", name="skill"),
         # Rule 11: a master exercise always names its licensed source.
         CheckConstraint(
@@ -220,8 +231,36 @@ class ExerciseFavourite(Base):
     )
 
 
+class ExerciseEquivalency(Base, IdMixin, TimestampMixin):
+    """A curated swap. Reviewed pairs outrank computed scores (build plan §5.3 #4)."""
+
+    __tablename__ = "exercise_equivalencies"
+
+    original_exercise_id: Mapped[UUID] = _fk("exercises.id", nullable=False)
+    alternative_exercise_id: Mapped[UUID] = _fk("exercises.id", nullable=False)
+    fidelity: Mapped[str] = mapped_column(Text, nullable=False)
+    differences: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False, server_default="{}")
+    data_source_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("data_sources.id", ondelete="RESTRICT"), nullable=False
+    )
+    reviewed_by: Mapped[str | None] = mapped_column(Text)
+    reviewed_at: Mapped[date | None] = mapped_column(Date)
+
+    __table_args__ = (
+        CheckConstraint(in_set("fidelity", FIDELITIES), name="fidelity"),
+        CheckConstraint("original_exercise_id <> alternative_exercise_id", name="not_self"),
+        CheckConstraint("(reviewed_by IS NULL) = (reviewed_at IS NULL)", name="review_pair"),
+        Index(
+            "uq_exercise_equivalencies_pair",
+            "original_exercise_id",
+            "alternative_exercise_id",
+            unique=True,
+        ),
+    )
+
+
 class UserEquipment(Base):
-    """M2 stores yes or no. The five availability states arrive in M4."""
+    """What the user has and how usable it is (ADR 0013)."""
 
     __tablename__ = "user_equipment"
 
@@ -229,3 +268,28 @@ class UserEquipment(Base):
     equipment_id: Mapped[UUID] = _fk("equipment.id", primary_key=True)
     state: Mapped[str] = mapped_column(Text, nullable=False, server_default="available")
     inventory: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+
+    __table_args__ = (CheckConstraint(in_set("state", EQUIPMENT_STATES), name="state"),)
+
+
+class UserEquipmentState(Base, IdMixin, TimestampMixin):
+    """ "Not accessible today": a per-day override of the equipment profile."""
+
+    __tablename__ = "user_equipment_state"
+
+    user_id: Mapped[UUID] = _fk("users.id", nullable=False)
+    equipment_id: Mapped[UUID] = _fk("equipment.id", nullable=False)
+    local_date: Mapped[date] = mapped_column(Date, nullable=False)
+    workout_session_id: Mapped[UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("workout_sessions.id", ondelete="SET NULL")
+    )
+
+    __table_args__ = (
+        Index(
+            "uq_user_equipment_state_day",
+            "user_id",
+            "equipment_id",
+            "local_date",
+            unique=True,
+        ),
+    )

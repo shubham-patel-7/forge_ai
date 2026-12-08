@@ -91,7 +91,22 @@ def test_deployed_environments_refuse_the_development_secret() -> None:
         Settings(environment="production", jwt_secret=DEV_JWT_SECRET)
     with pytest.raises(ValidationError):
         Settings(environment="staging")
-    assert Settings(environment="production", jwt_secret="s" * 48).jwt_secret == "s" * 48
+    with pytest.raises(ValidationError):  # the dev S3 secret too
+        Settings(environment="production", jwt_secret="s" * 48)
+    good = Settings(environment="production", jwt_secret="s" * 48, s3_secret_key="k" * 40)
+    assert good.jwt_secret == "s" * 48
+
+
+def test_production_hides_the_api_docs(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app import main
+
+    prod = Settings(environment="production", jwt_secret="s" * 48, s3_secret_key="k" * 40)
+    monkeypatch.setattr(main, "get_settings", lambda: prod)
+    hidden = main.create_app()
+    assert (hidden.docs_url, hidden.redoc_url, hidden.openapi_url) == (None, None, None)
+    assert hidden.openapi()["paths"]  # the committed contract can still be generated
+    monkeypatch.setattr(main, "get_settings", lambda: SETTINGS)
+    assert main.create_app().openapi_url == "/openapi.json"
 
 
 def test_short_secrets_are_refused_everywhere() -> None:

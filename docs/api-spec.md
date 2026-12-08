@@ -22,17 +22,17 @@ The machine-readable contract is [`openapi.json`](openapi.json), generated from 
 | Idempotency | Offline-writable resources take a client-generated `id` and a `client_op_id`. A repeat returns the first result. Other retryable writes take an `Idempotency-Key` header. |
 | Labelled values | Calculated numbers are `{value, unit, source, formula_name, formula_version, caveat}` with `source` one of `measured`, `calculated`, `estimated`, `user_entered`. |
 | Safety rails | When a rail changes a result the response carries `rail_notices` so the user is told. |
-| Not built yet | A declared route that is not implemented answers `501` with `{"details": {"milestone": "M3"}}`. |
-| Coach off | Coach routes answer `503` when the feature flag or circuit breaker is off. Nothing else depends on them. |
+| Not built yet | No route answers `501` any more: every declared route is built (M9). |
+| Coach off | Coach routes answer `503 coach_off` when `coach_enabled` is off. When only the AI path is unavailable (off, no consent, a cap or the breaker), chat is answered by the rules coach and `/coach/food-photo` answers `503 coach_ai_unavailable`. Nothing else depends on them (ADR 0016). |
 
-## Endpoints (109 operations)
+## Endpoints (114 operations)
 
 ### Meta and sync
 
 | Method | Path | Purpose | Auth | Built in |
 |---|---|---|---|---|
 | GET | `/api/v1/data-sources` | Licences and attribution | public | M2 (live) |
-| GET | `/api/v1/sync/changes` | Pull changes made on other devices | token | M3 |
+| GET | `/api/v1/sync/changes` | Pull changes made on other devices | token | M9 (live, ADR 0017) |
 | GET | `/health` | Liveness | public | M0 (live) |
 
 ### Accounts, consent, export
@@ -74,7 +74,7 @@ The machine-readable contract is [`openapi.json`](openapi.json), generated from 
 |---|---|---|---|---|
 | GET | `/api/v1/exercises` | Search and filter exercises | token | M2 (live) |
 | POST | `/api/v1/exercises` | Create a custom exercise | token | M2 (live) |
-| POST | `/api/v1/exercises/alternatives` | 3-5 alternatives with fidelity labels, or an honest 'no comparable option' | token | M4 |
+| POST | `/api/v1/exercises/alternatives` | 3-5 alternatives with fidelity labels, or an honest 'no comparable option' | token | M4 (live) |
 | DELETE | `/api/v1/exercises/{exercise_id}` | Soft-delete a custom exercise | token | M2 (live) |
 | GET | `/api/v1/exercises/{exercise_id}` | Exercise detail | token | M2 (live) |
 | PATCH | `/api/v1/exercises/{exercise_id}` | Edit a custom exercise | token | M2 (live) |
@@ -86,7 +86,7 @@ The machine-readable contract is [`openapi.json`](openapi.json), generated from 
 | Method | Path | Purpose | Auth | Built in |
 |---|---|---|---|---|
 | GET | `/api/v1/equipment` | Equipment master list | token | M2 (live) |
-| PUT | `/api/v1/equipment/overrides` | Not accessible today | token | M4 |
+| PUT | `/api/v1/equipment/overrides` | Not accessible today | token | M4 (live) |
 | GET | `/api/v1/equipment/profile` | My equipment | token | M2 (live) |
 | PUT | `/api/v1/equipment/profile` | Replace my equipment | token | M2 (live) |
 
@@ -110,24 +110,25 @@ The machine-readable contract is [`openapi.json`](openapi.json), generated from 
 
 | Method | Path | Purpose | Auth | Built in |
 |---|---|---|---|---|
-| GET | `/api/v1/workouts/active` | The one active session, if any | token | M3 |
-| GET | `/api/v1/workouts/history` | Past sessions, newest first | token | M3 |
-| POST | `/api/v1/workouts/sets` | Apply an ordered batch of idempotent operations from the client outbox | token | M3 |
-| POST | `/api/v1/workouts/start` | Start a session and snapshot the prescription | token | M3 |
+| GET | `/api/v1/workouts/last-performance` | The latest finished session's working sets for each exercise (for the previous-performance panel) | token | M3 (live) |
+| GET | `/api/v1/workouts/active` | The one active session, if any | token | M3 (live) |
+| GET | `/api/v1/workouts/history` | Past sessions, newest first | token | M3 (live) |
+| POST | `/api/v1/workouts/sets` | Apply an ordered batch of idempotent operations from the client outbox | token | M3 (live) |
+| POST | `/api/v1/workouts/start` | Start a session and snapshot the prescription | token | M3 (live) |
 | GET | `/api/v1/workouts/today` | Today's planned day, rest and play included | token | M2 (live) |
-| GET | `/api/v1/workouts/{session_id}` | One session as it was performed | token | M3 |
-| POST | `/api/v1/workouts/{session_id}/complete` | Finish a session | token | M3 |
+| GET | `/api/v1/workouts/{session_id}` | One session as it was performed | token | M3 (live) |
+| POST | `/api/v1/workouts/{session_id}/complete` | Finish a session | token | M3 (live) |
 
 ### Progression and analytics
 
 | Method | Path | Purpose | Auth | Built in |
 |---|---|---|---|---|
-| GET | `/api/v1/analytics/consistency` | Training consistency | token | M5 |
-| GET | `/api/v1/analytics/strength` | Strength trend | token | M5 |
-| GET | `/api/v1/analytics/volume` | Weekly volume per muscle | token | M5 |
-| GET | `/api/v1/progression/history` | Past recommendations | token | M5 |
-| GET | `/api/v1/progression/recommendations` | Next-session recommendation per exercise, with reason and evidence | token | M5 |
-| GET | `/api/v1/progression/records` | Personal records | token | M5 |
+| GET | `/api/v1/analytics/consistency` | Training consistency | token | M5 (live) |
+| GET | `/api/v1/analytics/strength` | Strength trend | token | M5 (live) |
+| GET | `/api/v1/analytics/volume` | Weekly volume per muscle | token | M5 (live) |
+| GET | `/api/v1/progression/history` | Past recommendations | token | M5 (live) |
+| GET | `/api/v1/progression/recommendations` | Next-session recommendation per exercise, with reason and evidence | token | M5 (live) |
+| GET | `/api/v1/progression/records` | Personal records | token | M5 (live) |
 
 ### Nutrition, weight, maintenance, food log, diet plans
 
@@ -137,7 +138,10 @@ The machine-readable contract is [`openapi.json`](openapi.json), generated from 
 | PUT | `/api/v1/nutrition/days/{local_date}` | Mark a day as completely logged | token | M7 |
 | GET | `/api/v1/nutrition/diet-plans/current` | Active meal plan | token | M7 |
 | POST | `/api/v1/nutrition/diet-plans/generate` | Generate a weekly plan | token | M7 |
+| GET | `/api/v1/nutrition/diet-plans/{plan_id}` | One plan with day totals and notes | token | M7 |
 | POST | `/api/v1/nutrition/diet-plans/{plan_id}/activate` | Accept a plan | token | M7 |
+| GET | `/api/v1/nutrition/diet-plans/{plan_id}/items/{item_id}/swaps` | Same-role foods at the same calories | token | M7 |
+| PATCH | `/api/v1/nutrition/diet-plans/{plan_id}/items/{item_id}` | Swap a food or change a portion | token | M7 |
 | GET | `/api/v1/nutrition/diet-plans/{plan_id}/shopping-list` | Derived shopping list | token | M7 |
 | GET | `/api/v1/nutrition/food-log` | A day's food log with totals | token | M7 |
 | POST | `/api/v1/nutrition/food-log` | Log a food (idempotent) | token | M7 |
@@ -162,6 +166,7 @@ The machine-readable contract is [`openapi.json`](openapi.json), generated from 
 | POST | `/api/v1/foods` | Create a custom food | token | M7 |
 | GET | `/api/v1/foods/barcode/{code}` | Barcode lookup | token | M7 |
 | GET | `/api/v1/foods/search` | Search foods | token | M7 |
+| GET | `/api/v1/foods/recent` | Recently logged foods | token | M7 |
 | DELETE | `/api/v1/foods/{food_id}` | Soft-delete a custom food | token | M7 |
 | GET | `/api/v1/foods/{food_id}` | Food detail | token | M7 |
 | PATCH | `/api/v1/foods/{food_id}` | Edit a custom food | token | M7 |
@@ -178,9 +183,9 @@ The machine-readable contract is [`openapi.json`](openapi.json), generated from 
 
 | Method | Path | Purpose | Auth | Built in |
 |---|---|---|---|---|
-| GET | `/api/v1/recovery/logs` | Recovery logs | token | M9 |
-| PUT | `/api/v1/recovery/logs/{local_date}` | Upsert a day's recovery log | token | M9 |
-| GET | `/api/v1/recovery/summary` | Readiness for today | token | M7 |
+| GET | `/api/v1/recovery/logs` | Recovery logs | token | M5 (live) |
+| PUT | `/api/v1/recovery/logs/{local_date}` | Upsert a day's recovery log | token | M5 (live) |
+| GET | `/api/v1/recovery/summary` | Readiness for today | token | M5 (live) |
 
 ### Coach
 
@@ -194,7 +199,9 @@ The machine-readable contract is [`openapi.json`](openapi.json), generated from 
 | GET | `/api/v1/coach/conversations` | Conversations | token | M8 |
 | DELETE | `/api/v1/coach/conversations/{conversation_id}` | Delete a conversation | token | M8 |
 | GET | `/api/v1/coach/conversations/{conversation_id}` | Messages | token | M8 |
-| GET | `/api/v1/coach/recommendations` | Daily action plan | token | M5 |
+| GET | `/api/v1/coach/recommendations` | Daily action plan | token | M8 |
+| GET | `/api/v1/coach/status` | Which coach answers, and what to ask | token | M8 |
+| POST | `/api/v1/coach/food-photo` | Suggest foods from a meal photo (AI coach only; nothing is logged) | token | M8 |
 
 ## Behaviour that the contract fixes now
 
@@ -206,7 +213,7 @@ The machine-readable contract is [`openapi.json`](openapi.json), generated from 
 - **`POST /exercises/alternatives`** returns 3 to 5 results with a fidelity label and differences, or `no_comparable_option` with the nearest regression and progression. A score of 1.0 is not representable.
 - **`POST /profile/screening`** accepts answers and stores only the outcome flags. It returns a list, because one special-situations submission can raise several flags. Answers are scored by position for the named `questionnaire_version` (`parq-style-1`: 7, `scoff-style-1`: 5, `special-situations-1`: 5).
 - **`POST /nutrition/calculate`** and **`POST /nutrition/goals`** return `withheld` or rail notices instead of unsafe targets.
-- **`POST /coach/actions/{action_id}/confirm`** is the only path by which a coach proposal changes data, and it re-checks the safety rails.
+- **`POST /coach/actions/{action_id}/confirm`** is the only path by which a coach proposal changes data. It runs the owning service, so every safety rail is checked again; a refusal leaves the proposal `failed` with the reason and changes nothing. Proposals expire after 48 h.
 - **`Preferences.exercise_calories_added`** only accepts `false` (ADR 0005).
 
 ## Changes made in M1 (after the M0 approval)
@@ -233,9 +240,56 @@ The machine-readable contract is [`openapi.json`](openapi.json), generated from 
 | `409 library_unavailable`, `409 onboarding_required`, `422 unsafe_prescription`, `422 low_intensity_only` | Refusals the planner can give. |
 | The export adds custom exercises and programme trees | They are the user's data. |
 
+## Changes made in M3
+
+| Change | Why |
+|---|---|
+| New `GET /workouts/last-performance?exercise_ids=…` | The "last time" panel, cached on the phone with today's plan. |
+| `ExerciseSummary.rir_floor` (1 for heavy barbell squat, bench and deadlift, else 0) | So the app never offers failure or 0 in reserve there. The server enforces it too (science spec §2.3). |
+| `ExerciseSession.skipped` | A session rebuilt from the server must know a whole exercise was skipped. |
+| `DeleteSetOp.exercise_session_id` is required | A delete must leave a tombstone even if the set never arrived. |
+| `POST /workouts/start`: `exercise_session_ids` must match the slots that have an exercise; a repeat with the same id returns the same session; `409 session_in_progress` carries the existing session; `422 rest_day`, `422 wrong_exercise_count`, `409 id_conflict` | Idempotent start, one live session per user. |
+| `POST /workouts/sets` answers per operation: `applied`, `duplicate`, `stale_ignored`, `rejected` (+ reason). Late operations on a completed session are accepted. | Exactly-once, out-of-order safe, and a workout finished offline still syncs. |
+| `GET /workouts/today` returns `active_session_id` | The Train tab shows Resume. |
+| `GET /sync/changes` moved to M9 | Not needed for M3's exit criteria. |
+| The export adds workout sessions, exercises, sets and client operations | They are the user's data. |
+| Instants are returned in UTC (`Z`) | A retry used to return a different offset. |
+
+## Changes made in M4
+
+| Change | Why |
+|---|---|
+| `UserEquipmentEntry.state` is one of `available`, `limited`, `busy`, `occasional`, `unavailable` | The five states (ADR 0013). Plans rely only on the first three. |
+| `PUT /equipment/overrides` replaces the day's "not accessible today" list; `422 invalid_date` if the date is not today (±1 day for time zones), `422 unknown_equipment`, `404` for someone else's workout | One list per local date. |
+| `POST /exercises/alternatives` is live. `409 onboarding_required` before a profile exists; `404` for an exercise or workout the user cannot see. `unavailable_equipment` takes equipment slugs. `engine_version` is `alternatives-1`. | Build plan §5.3. |
+| `GET /exercises?available_only=true` counts `occasional` equipment and ignores `unavailable` | "What can I do with what is here". |
+| The export adds `user_equipment_state` | It is the user's data. |
+
+## Changes made in M6 + M7 (ADR 0015)
+
+| Change | Why |
+|---|---|
+| Every nutrition, food, recipe and saved-meal route above is live; none answers 501. | M6 and M7 were built together. |
+| New: `GET /foods/recent`, `GET /nutrition/diet-plans/{plan_id}`, `GET /nutrition/diet-plans/{plan_id}/items/{item_id}/swaps`, `PATCH /nutrition/diet-plans/{plan_id}/items/{item_id}` (swap a food or change a portion; `422 swap_not_allowed` if the new food breaks a hard filter). | Recent foods first; editing a plan without regenerating it. |
+| `POST /nutrition/food-log` answers 201 when created and 200 for a repeat of the same `client_op_id` and id; `409` if the id belongs to a different entry. The entry freezes its nutrients. | Offline outbox (ADR 0003); history is immutable. |
+| `FoodLog.food_item_id` is returned (null for recipes and barcode products). | "Save as meal" needs it. |
+| `GET /foods/barcode/{code}`: the user's own food first, then the cached Open Food Facts product, then a live lookup. `404 barcode_not_found` when there is no product with full nutrition; `503` when Open Food Facts cannot be reached. | Only the barcode leaves the server. |
+| `POST /nutrition/goals` clamps to the rails and lists each one that changed the result; `GET /nutrition/macros` answers `404 no_active_goal` without a goal; `POST /nutrition/diet-plans/generate` answers `409 no_active_goal` and `422 diet_type_missing`. | Rails are visible, never silent. |
+| A maintenance decision on someone else's estimate is `404`, a second decision `409`. | Proposals are the user's to approve. |
+| Weight-log writes recompute the whole trend (`ewma_daily:1`). | One method for every point. |
+
+## Changes made in M9 (ADR 0017)
+
+| Change | Why |
+|---|---|
+| `GET /sync/changes?cursor=&limit=` is live. It returns references, oldest first: `{changes: [{resource, id, local_date}], next_cursor, has_more}`, `resource` one of `workout_session`, `food_log`, `weight_log`, `recovery_log`. `next_cursor` stays the same when nothing is new; a bad cursor is `422 invalid_cursor`; limit 1 to 200. The app refetches what changed. | A second device sees changes without polling every resource. Only the caller's own changes appear. |
+| `PUT /nutrition/habits/log` with `source: measured` (an import) never replaces a value the person typed for that day, and steps never change calorie targets. | Rule 8; INT-1. |
+| `GET /foods/barcode/{code}` is rate limited per user (120 an hour by default): `429` past it. | It calls Open Food Facts for us. |
+| The `planned()` 501 helper is gone. | Nothing left to plan. |
+
 ## Open questions
 
 1. Spec §20: any endpoint named there that is missing here?
 2. Photo food recognition: in M7 or later? No endpoint is declared for it yet.
-3. Health integrations (Apple Health, Health Connect): device-side only, or do they need server endpoints in M9?
+3. ~~Health integrations: device-side only, or server endpoints?~~ **Answered in M9 (ADR 0017):** device-side only. Imports use `PUT /nutrition/habits/log` with `source: measured`; no new endpoints.
 4. Password reset and email verification need an email provider. Which one, and is it in M1?

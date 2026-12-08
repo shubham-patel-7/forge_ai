@@ -1,11 +1,10 @@
-"""Weigh-ins. Built in M1 because BMI, BMR and TDEE need body weight; the trend, targets
-and everything else in this module arrive in M6 and M7."""
+"""Weigh-ins and the smoothed trend weight (M1, trend in M6)."""
 
 import base64
 from datetime import date, timedelta
 from uuid import UUID
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -13,8 +12,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.common.ids import uuid7
 from app.common.time import local_today
 from app.db.models import WeightLog
+from app.domain import maintenance as mt
+from app.domain.science_config import ScienceDefaults
 from app.errors import ApiError, not_found
 from app.modules.nutrition.schemas import WeightLogInput
+from app.sync import record_change
 
 
 async def latest_weight(session: AsyncSession, user_id: UUID) -> WeightLog | None:
@@ -28,7 +30,33 @@ async def latest_weight(session: AsyncSession, user_id: UUID) -> WeightLog | Non
     return result.scalar_one_or_none()
 
 
-async def upsert_weight(session: AsyncSession, user_id: UUID, body: WeightLogInput) -> WeightLog:
+async def _retrend(session: AsyncSession, user_id: UUID, cfg: ScienceDefaults) -> None:
+    """Recompute the user's whole trend: an edit to an old weigh-in changes every later point.
+    The first weigh-in gets no trend, because one reading is not a trend (rule 16)."""
+    # shortcut: rewrites every row per write; fine for daily weigh-ins, batch it if imports land.
+    rows = (
+        await session.execute(
+            select(WeightLog.id, WeightLog.local_date, WeightLog.weight_kg).where(
+                WeightLog.user_id == user_id
+            )
+        )
+    ).all()
+    ids = {r.local_date: r.id for r in rows}
+    points = mt.trend([(r.local_date, float(r.weight_kg)) for r in rows], cfg)
+    for i, (day, value) in enumerate(points):
+        await session.execute(
+            update(WeightLog)
+            .where(WeightLog.id == ids[day])
+            .values(
+                trend_weight_kg=round(value, 2) if i else None,
+                trend_formula_version=":".join(mt.TREND_FORMULA) if i else None,
+            )
+        )
+
+
+async def upsert_weight(
+    session: AsyncSession, user_id: UUID, body: WeightLogInput, cfg: ScienceDefaults
+) -> WeightLog:
     """One weigh-in per local day. Repeating a day replaces it, so retries are harmless."""
     if body.local_date > local_today(body.timezone) + timedelta(days=1):
         raise ApiError(422, "date_in_future", "A weigh-in cannot be dated in the future.")
@@ -44,8 +72,7 @@ async def upsert_weight(session: AsyncSession, user_id: UUID, body: WeightLogInp
         .values(id=body.id or uuid7(), user_id=user_id, **values)
         .on_conflict_do_update(
             index_elements=["user_id", "local_date"],
-            # A changed weight invalidates the stored trend; M6 recomputes it.
-            set_={**values, "trend_weight_kg": None, "trend_formula_version": None},
+            set_=values,
         )
         .returning(WeightLog)
     )
@@ -54,6 +81,8 @@ async def upsert_weight(session: AsyncSession, user_id: UUID, body: WeightLogInp
     except IntegrityError:
         await session.rollback()
         raise ApiError(409, "id_conflict", "That id is already in use.") from None
+    record_change(session, user_id, "weight_log", row.id, row.local_date)
+    await _retrend(session, user_id, cfg)
     await session.commit()
     await session.refresh(row)
     return row
@@ -96,12 +125,16 @@ async def list_weights(
     return rows, None
 
 
-async def delete_weight(session: AsyncSession, user_id: UUID, local_date: date) -> None:
+async def delete_weight(
+    session: AsyncSession, user_id: UUID, local_date: date, cfg: ScienceDefaults
+) -> None:
     result = await session.execute(
         delete(WeightLog)
         .where(WeightLog.user_id == user_id, WeightLog.local_date == local_date)
         .returning(WeightLog.id)
     )
-    if result.scalar_one_or_none() is None:
+    if (deleted := result.scalar_one_or_none()) is None:
         not_found()
+    record_change(session, user_id, "weight_log", deleted, local_date)
+    await _retrend(session, user_id, cfg)
     await session.commit()

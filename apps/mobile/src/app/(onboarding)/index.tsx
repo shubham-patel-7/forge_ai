@@ -2,14 +2,15 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 
 import { forge } from '@/api/forge';
-import { describeError, useSession } from '@/auth/session';
+import { describeError, useSession, useSignOut } from '@/auth/session';
 import { Notice, NumberField } from '@/components/Form';
 import { StepScreen } from '@/components/StepScreen';
 import { heightCm, TOTAL_STEPS, useDraft, weightKg } from '@/onboarding/draft';
 import { BasicsFields } from '@/onboarding/fields';
 
 export default function Basics() {
-  const { preferences, setPreferences, signOut } = useSession();
+  const { preferences, setPreferences } = useSession();
+  const signOut = useSignOut();
   const { draft, update } = useDraft();
   const [showErrors, setShowErrors] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -43,7 +44,7 @@ export default function Basics() {
       title="The basics"
       intro="These are used to estimate your energy needs. You can change any of them later."
       primary={{ label: 'Continue', onPress: () => void next(), busy }}
-      secondary={{ label: 'Sign out', onPress: () => void signOut() }}
+      secondary={{ label: 'Sign out', onPress: signOut }}
     >
       {error ? <Notice tone="danger">{error}</Notice> : null}
       <BasicsFields showErrors={showErrors} />

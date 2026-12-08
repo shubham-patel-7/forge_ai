@@ -22,6 +22,10 @@ class ExerciseSummary(ApiModel):
     beginner_suitable: bool
     is_custom: bool
     is_favourite: bool
+    rir_floor: float = Field(
+        default=0,
+        description="Fewest reps in reserve allowed: 1 for heavy barbell squat, bench and deadlift",
+    )
     review_status: Literal["draft", "reviewed", "custom"] = Field(
         description="`draft` content is unreviewed and is only served in local and test"
     )

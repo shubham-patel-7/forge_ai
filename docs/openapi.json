@@ -446,6 +446,7 @@
           "deficit_input_value": {
             "anyOf": [
               {
+                "maximum": 3000.0,
                 "minimum": 0.0,
                 "type": "number"
               },
@@ -466,9 +467,23 @@
             "title": "Goal Type",
             "type": "string"
           },
+          "goal_weight_kg": {
+            "anyOf": [
+              {
+                "exclusiveMaximum": 400.0,
+                "exclusiveMinimum": 25.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goal Weight Kg"
+          },
           "surplus_pct": {
             "anyOf": [
               {
+                "maximum": 50.0,
                 "minimum": 0.0,
                 "type": "number"
               },
@@ -525,6 +540,17 @@
               }
             ],
             "title": "Effective Rate Pct Per Week"
+          },
+          "maintenance_kcal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LabelledValue"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Formula TDEE, or the observed estimate once you have approved one"
           },
           "protein_basis": {
             "anyOf": [
@@ -594,6 +620,7 @@
           "status",
           "bmr_kcal",
           "tdee_kcal",
+          "maintenance_kcal",
           "targets",
           "protein_basis",
           "effective_rate_pct_per_week",
@@ -644,14 +671,61 @@
         "title": "CardioZoneMetrics",
         "type": "object"
       },
+      "Change": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The changed row; refetch it (gone means it was deleted)",
+            "title": "Id"
+          },
+          "local_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The day the change belongs to, when it has one",
+            "title": "Local Date"
+          },
+          "resource": {
+            "enum": [
+              "workout_session",
+              "food_log",
+              "weight_log",
+              "recovery_log"
+            ],
+            "title": "Resource",
+            "type": "string"
+          }
+        },
+        "required": [
+          "resource",
+          "id",
+          "local_date"
+        ],
+        "title": "Change",
+        "type": "object"
+      },
       "ChangeFeed": {
         "additionalProperties": false,
         "properties": {
           "changes": {
-            "description": "Rows changed since the cursor, by resource",
+            "description": "What changed since the cursor, oldest first",
             "items": {
-              "additionalProperties": true,
-              "type": "object"
+              "$ref": "#/components/schemas/Change"
             },
             "title": "Changes",
             "type": "array"
@@ -661,8 +735,16 @@
             "type": "boolean"
           },
           "next_cursor": {
-            "title": "Next Cursor",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pass back as `cursor`; same when nothing is new",
+            "title": "Next Cursor"
           }
         },
         "required": [
@@ -761,6 +843,22 @@
             "title": "Id",
             "type": "string"
           },
+          "mode": {
+            "anyOf": [
+              {
+                "enum": [
+                  "rules",
+                  "llm"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who wrote an assistant reply",
+            "title": "Mode"
+          },
           "proposed_actions": {
             "default": [],
             "items": {
@@ -782,9 +880,34 @@
           "id",
           "role",
           "content",
+          "mode",
           "created_at"
         ],
         "title": "CoachMessage",
+        "type": "object"
+      },
+      "CoachStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "ai_available": {
+            "description": "The AI coach is configured. Each user still needs ai_coach consent, and caps apply; otherwise the rules coach answers.",
+            "title": "Ai Available",
+            "type": "boolean"
+          },
+          "suggestions": {
+            "description": "Questions the rules coach can answer",
+            "items": {
+              "type": "string"
+            },
+            "title": "Suggestions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ai_available",
+          "suggestions"
+        ],
+        "title": "CoachStatus",
         "type": "object"
       },
       "CompleteWorkoutRequest": {
@@ -1139,6 +1262,7 @@
           "cycle_phase": {
             "anyOf": [
               {
+                "maxLength": 40,
                 "type": "string"
               },
               {
@@ -1146,6 +1270,12 @@
               }
             ],
             "title": "Cycle Phase"
+          },
+          "excluded_from_maintenance": {
+            "default": false,
+            "description": "Travel or illness: kept out of the maintenance estimate",
+            "title": "Excluded From Maintenance",
+            "type": "boolean"
           },
           "timezone": {
             "title": "Timezone",
@@ -1224,6 +1354,12 @@
             "title": "Client Updated At",
             "type": "string"
           },
+          "exercise_session_id": {
+            "description": "Lets a delete that arrives before its set still block the older edit",
+            "format": "uuid",
+            "title": "Exercise Session Id",
+            "type": "string"
+          },
           "op": {
             "const": "delete_set",
             "title": "Op",
@@ -1239,7 +1375,8 @@
           "client_op_id",
           "client_updated_at",
           "op",
-          "set_id"
+          "set_id",
+          "exercise_session_id"
         ],
         "title": "DeleteSetOp",
         "type": "object"
@@ -1247,11 +1384,14 @@
       "DietPlan": {
         "additionalProperties": false,
         "properties": {
-          "daily_totals": {
+          "constraints": {
+            "$ref": "#/components/schemas/DietPlanRequest"
+          },
+          "days": {
             "items": {
-              "$ref": "#/components/schemas/MacroTargets"
+              "$ref": "#/components/schemas/DietPlanDay"
             },
-            "title": "Daily Totals",
+            "title": "Days",
             "type": "array"
           },
           "generator_version": {
@@ -1268,6 +1408,21 @@
               "$ref": "#/components/schemas/DietPlanMeal"
             },
             "title": "Meals",
+            "type": "array"
+          },
+          "missing_roles": {
+            "description": "Meal parts with no food left after your filters (e.g. no dairy for vegans)",
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Roles",
+            "type": "array"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
             "type": "array"
           },
           "status": {
@@ -1294,11 +1449,41 @@
           "week_start",
           "status",
           "meals",
-          "daily_totals",
+          "days",
           "within_tolerance",
+          "constraints",
+          "missing_roles",
+          "notes",
           "generator_version"
         ],
         "title": "DietPlan",
+        "type": "object"
+      },
+      "DietPlanDay": {
+        "additionalProperties": false,
+        "properties": {
+          "day_index": {
+            "title": "Day Index",
+            "type": "integer"
+          },
+          "target": {
+            "$ref": "#/components/schemas/MacroTargets"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/MacroTargets"
+          },
+          "within_tolerance": {
+            "title": "Within Tolerance",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "day_index",
+          "target",
+          "totals",
+          "within_tolerance"
+        ],
+        "title": "DietPlanDay",
         "type": "object"
       },
       "DietPlanItem": {
@@ -1318,8 +1503,13 @@
                 "type": "null"
               }
             ],
-            "description": "e.g. 2 rotis, 1 katori",
+            "description": "e.g. 2 roti, 1 katori",
             "title": "Household Measure"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
           },
           "name": {
             "title": "Name",
@@ -1331,16 +1521,65 @@
           "quantity_g": {
             "title": "Quantity G",
             "type": "number"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "raw",
+              "cooked",
+              "as_sold"
+            ],
+            "title": "State",
+            "type": "string"
           }
         },
         "required": [
+          "id",
           "food_item_id",
           "name",
+          "state",
+          "role",
           "quantity_g",
           "household_measure",
           "nutrients"
         ],
         "title": "DietPlanItem",
+        "type": "object"
+      },
+      "DietPlanItemUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "food_item_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Swap to another food",
+            "title": "Food Item Id"
+          },
+          "quantity_g": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 2000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity G"
+          }
+        },
+        "title": "DietPlanItemUpdate",
         "type": "object"
       },
       "DietPlanMeal": {
@@ -1361,12 +1600,17 @@
             "title": "Meal Slot",
             "type": "string"
           },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
           "totals": {
             "$ref": "#/components/schemas/MacroTargets"
           }
         },
         "required": [
           "day_index",
+          "position",
           "meal_slot",
           "items",
           "totals"
@@ -1377,6 +1621,26 @@
       "DietPlanRequest": {
         "additionalProperties": false,
         "properties": {
+          "allergens": {
+            "default": [],
+            "description": "Hard filter, never relaxed",
+            "items": {
+              "enum": [
+                "dairy",
+                "egg",
+                "fish",
+                "gluten",
+                "nuts",
+                "peanuts",
+                "sesame",
+                "shellfish",
+                "soy"
+              ],
+              "type": "string"
+            },
+            "title": "Allergens",
+            "type": "array"
+          },
           "budget_level": {
             "anyOf": [
               {
@@ -1393,9 +1657,22 @@
             ],
             "title": "Budget Level"
           },
+          "dislikes": {
+            "default": [],
+            "description": "Food ids to leave out",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Dislikes",
+            "type": "array"
+          },
           "max_cooking_minutes": {
             "anyOf": [
               {
+                "maximum": 180.0,
+                "minimum": 5.0,
                 "type": "integer"
               },
               {
@@ -1414,6 +1691,7 @@
           "region": {
             "anyOf": [
               {
+                "maxLength": 40,
                 "type": "string"
               },
               {
@@ -1421,6 +1699,21 @@
               }
             ],
             "title": "Region"
+          },
+          "restrictions": {
+            "default": [],
+            "description": "Halal removes pork only; meat certification is not checked",
+            "items": {
+              "enum": [
+                "no_beef",
+                "no_pork",
+                "halal",
+                "jain"
+              ],
+              "type": "string"
+            },
+            "title": "Restrictions",
+            "type": "array"
           },
           "week_start": {
             "format": "date",
@@ -1517,6 +1810,7 @@
               "format": "uuid",
               "type": "string"
             },
+            "maxItems": 50,
             "title": "Not Accessible",
             "type": "array"
           },
@@ -1612,6 +1906,38 @@
           "error"
         ],
         "title": "ErrorResponse",
+        "type": "object"
+      },
+      "Evidence": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "name",
+          "value"
+        ],
+        "title": "Evidence",
         "type": "object"
       },
       "Exercise": {
@@ -1841,6 +2167,12 @@
             "title": "Review Status",
             "type": "string"
           },
+          "rir_floor": {
+            "default": 0,
+            "description": "Fewest reps in reserve allowed: 1 for heavy barbell squat, bench and deadlift",
+            "title": "Rir Floor",
+            "type": "number"
+          },
           "setup": {
             "anyOf": [
               {
@@ -2061,6 +2393,11 @@
             "title": "Sets",
             "type": "array"
           },
+          "skipped": {
+            "description": "The whole exercise was skipped; its sets stay as they were",
+            "title": "Skipped",
+            "type": "boolean"
+          },
           "substitution_reason": {
             "anyOf": [
               {
@@ -2083,6 +2420,7 @@
           "prescription_snapshot",
           "quality_over_fatigue",
           "pain_flag",
+          "skipped",
           "done",
           "sets"
         ],
@@ -2156,6 +2494,12 @@
             ],
             "title": "Review Status",
             "type": "string"
+          },
+          "rir_floor": {
+            "default": 0,
+            "description": "Fewest reps in reserve allowed: 1 for heavy barbell squat, bench and deadlift",
+            "title": "Rir Floor",
+            "type": "number"
           }
         },
         "required": [
@@ -2403,6 +2747,15 @@
             "title": "Is Custom",
             "type": "boolean"
           },
+          "kind": {
+            "default": "food",
+            "enum": [
+              "food",
+              "barcode_product"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -2481,6 +2834,17 @@
           "allergen_tags": {
             "default": [],
             "items": {
+              "enum": [
+                "dairy",
+                "egg",
+                "fish",
+                "gluten",
+                "nuts",
+                "peanuts",
+                "sesame",
+                "shellfish",
+                "soy"
+              ],
               "type": "string"
             },
             "title": "Allergen Tags",
@@ -2489,6 +2853,7 @@
           "barcode": {
             "anyOf": [
               {
+                "pattern": "^[0-9]{8,14}$",
                 "type": "string"
               },
               {
@@ -2500,6 +2865,7 @@
           "brand": {
             "anyOf": [
               {
+                "maxLength": 120,
                 "type": "string"
               },
               {
@@ -2534,6 +2900,7 @@
             "items": {
               "$ref": "#/components/schemas/ServingInput"
             },
+            "maxItems": 10,
             "title": "Servings",
             "type": "array"
           },
@@ -2558,6 +2925,19 @@
       "FoodLog": {
         "additionalProperties": false,
         "properties": {
+          "food_item_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null for recipes and barcode products",
+            "title": "Food Item Id"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -2616,6 +2996,7 @@
           "id",
           "local_date",
           "meal_slot",
+          "food_item_id",
           "name",
           "quantity_g",
           "serving_label",
@@ -2641,7 +3022,8 @@
               "barcode",
               "photo_confirmed",
               "saved_meal",
-              "plan"
+              "plan",
+              "recipe"
             ],
             "title": "Entry Method",
             "type": "string"
@@ -2656,6 +3038,7 @@
                 "type": "null"
               }
             ],
+            "description": "A food or a barcode product id (both come from /foods)",
             "title": "Food Item Id"
           },
           "id": {
@@ -2683,6 +3066,7 @@
           },
           "quantity_g": {
             "exclusiveMinimum": 0.0,
+            "maximum": 5000.0,
             "title": "Quantity G",
             "type": "number"
           },
@@ -2702,6 +3086,7 @@
             "anyOf": [
               {
                 "exclusiveMinimum": 0.0,
+                "maximum": 50.0,
                 "type": "number"
               },
               {
@@ -2749,6 +3134,14 @@
           "meal_slot": {
             "anyOf": [
               {
+                "enum": [
+                  "breakfast",
+                  "lunch",
+                  "dinner",
+                  "snack",
+                  "pre_workout",
+                  "post_workout"
+                ],
                 "type": "string"
               },
               {
@@ -2761,6 +3154,7 @@
             "anyOf": [
               {
                 "exclusiveMinimum": 0.0,
+                "maximum": 5000.0,
                 "type": "number"
               },
               {
@@ -2773,6 +3167,7 @@
             "anyOf": [
               {
                 "exclusiveMinimum": 0.0,
+                "maximum": 50.0,
                 "type": "number"
               },
               {
@@ -2780,24 +3175,66 @@
               }
             ],
             "title": "Serving Count"
-          },
-          "serving_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Serving Id"
           }
         },
         "required": [
           "client_op_id"
         ],
         "title": "FoodLogUpdate",
+        "type": "object"
+      },
+      "FoodPhotoRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "image_base64": {
+            "maxLength": 7000000,
+            "title": "Image Base64",
+            "type": "string"
+          },
+          "media_type": {
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "image/webp"
+            ],
+            "title": "Media Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "image_base64",
+          "media_type"
+        ],
+        "title": "FoodPhotoRequest",
+        "type": "object"
+      },
+      "FoodPhotoSuggestion": {
+        "additionalProperties": false,
+        "properties": {
+          "estimated_grams": {
+            "description": "Estimated from the photo, never measured",
+            "title": "Estimated Grams",
+            "type": "integer"
+          },
+          "matches": {
+            "description": "Foods to pick from; nothing is logged",
+            "items": {
+              "$ref": "#/components/schemas/FoodSummary"
+            },
+            "title": "Matches",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "estimated_grams",
+          "matches"
+        ],
+        "title": "FoodPhotoSuggestion",
         "type": "object"
       },
       "FoodSummary": {
@@ -2830,6 +3267,15 @@
           "is_custom": {
             "title": "Is Custom",
             "type": "boolean"
+          },
+          "kind": {
+            "default": "food",
+            "enum": [
+              "food",
+              "barcode_product"
+            ],
+            "title": "Kind",
+            "type": "string"
           },
           "name": {
             "title": "Name",
@@ -2869,6 +3315,17 @@
             "anyOf": [
               {
                 "items": {
+                  "enum": [
+                    "dairy",
+                    "egg",
+                    "fish",
+                    "gluten",
+                    "nuts",
+                    "peanuts",
+                    "sesame",
+                    "shellfish",
+                    "soy"
+                  ],
                   "type": "string"
                 },
                 "type": "array"
@@ -2882,6 +3339,8 @@
           "name": {
             "anyOf": [
               {
+                "maxLength": 160,
+                "minLength": 2,
                 "type": "string"
               },
               {
@@ -2906,6 +3365,7 @@
                 "items": {
                   "$ref": "#/components/schemas/ServingInput"
                 },
+                "maxItems": 10,
                 "type": "array"
               },
               {
@@ -3081,9 +3541,28 @@
             ],
             "title": "Goal Weight Kg"
           },
+          "habit_targets": {
+            "items": {
+              "$ref": "#/components/schemas/HabitTarget"
+            },
+            "title": "Habit Targets",
+            "type": "array"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
+            "type": "string"
+          },
+          "maintenance_kcal": {
+            "$ref": "#/components/schemas/LabelledValue"
+          },
+          "protein_basis": {
+            "enum": [
+              "body_weight",
+              "lean_mass",
+              "goal_weight"
+            ],
+            "title": "Protein Basis",
             "type": "string"
           },
           "rail_notices": {
@@ -3120,7 +3599,10 @@
           "goal_weight_kg",
           "starts_on",
           "targets",
-          "day_type_targets"
+          "maintenance_kcal",
+          "protein_basis",
+          "day_type_targets",
+          "habit_targets"
         ],
         "title": "Goal",
         "type": "object"
@@ -3157,6 +3639,7 @@
           "deficit_input_value": {
             "anyOf": [
               {
+                "maximum": 3000.0,
                 "minimum": 0.0,
                 "type": "number"
               },
@@ -3194,6 +3677,19 @@
             "format": "date",
             "title": "Starts On",
             "type": "string"
+          },
+          "surplus_pct": {
+            "anyOf": [
+              {
+                "maximum": 50.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Surplus Pct"
           }
         },
         "required": [
@@ -3229,6 +3725,7 @@
             "type": "string"
           },
           "value": {
+            "maximum": 100000.0,
             "minimum": 0.0,
             "title": "Value",
             "type": "number"
@@ -3245,6 +3742,12 @@
       "HabitTarget": {
         "additionalProperties": false,
         "properties": {
+          "days_on_target_7d": {
+            "default": 0,
+            "description": "Adherence, never pass/fail",
+            "title": "Days On Target 7D",
+            "type": "integer"
+          },
           "habit": {
             "enum": [
               "steps",
@@ -3260,6 +3763,17 @@
           "target_min": {
             "title": "Target Min",
             "type": "number"
+          },
+          "today": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Today"
           }
         },
         "required": [
@@ -3312,6 +3826,43 @@
         "title": "Health",
         "type": "object"
       },
+      "Ingredient": {
+        "additionalProperties": false,
+        "properties": {
+          "food_item_id": {
+            "format": "uuid",
+            "title": "Food Item Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "quantity_g": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 10000.0,
+            "title": "Quantity G",
+            "type": "number"
+          },
+          "state": {
+            "enum": [
+              "raw",
+              "cooked",
+              "as_sold"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "food_item_id",
+          "quantity_g",
+          "name",
+          "state"
+        ],
+        "title": "Ingredient",
+        "type": "object"
+      },
       "IngredientInput": {
         "additionalProperties": false,
         "properties": {
@@ -3322,6 +3873,7 @@
           },
           "quantity_g": {
             "exclusiveMinimum": 0.0,
+            "maximum": 10000.0,
             "title": "Quantity G",
             "type": "number"
           }
@@ -3486,6 +4038,36 @@
         "title": "LabelledValue",
         "type": "object"
       },
+      "LastPerformance": {
+        "additionalProperties": false,
+        "description": "The most recent finished session's working sets for one exercise.",
+        "properties": {
+          "exercise_id": {
+            "format": "uuid",
+            "title": "Exercise Id",
+            "type": "string"
+          },
+          "local_date": {
+            "format": "date",
+            "title": "Local Date",
+            "type": "string"
+          },
+          "sets": {
+            "items": {
+              "$ref": "#/components/schemas/SetLog"
+            },
+            "title": "Sets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "exercise_id",
+          "local_date",
+          "sets"
+        ],
+        "title": "LastPerformance",
+        "type": "object"
+      },
       "Limitations": {
         "additionalProperties": false,
         "properties": {
@@ -3646,6 +4228,17 @@
       "Maintenance": {
         "additionalProperties": false,
         "properties": {
+          "base_maintenance_kcal": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Maintenance Kcal"
+          },
           "blended_tdee_kcal": {
             "anyOf": [
               {
@@ -3670,6 +4263,14 @@
           "engine_version": {
             "title": "Engine Version",
             "type": "string"
+          },
+          "flags": {
+            "description": "e.g. fast_loss: losing faster than the safe rate",
+            "items": {
+              "type": "string"
+            },
+            "title": "Flags",
+            "type": "array"
           },
           "formula_tdee_kcal": {
             "anyOf": [
@@ -3714,6 +4315,18 @@
               }
             ]
           },
+          "proposed_calories_kcal": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the daily target would become if you approve",
+            "title": "Proposed Calories Kcal"
+          },
           "proposed_change_pct": {
             "anyOf": [
               {
@@ -3728,6 +4341,7 @@
           "status": {
             "enum": [
               "insufficient_data",
+              "no_change",
               "proposed",
               "approved",
               "ignored",
@@ -3784,7 +4398,10 @@
           "observed_tdee_kcal",
           "formula_tdee_kcal",
           "blended_tdee_kcal",
+          "base_maintenance_kcal",
           "proposed_change_pct",
+          "proposed_calories_kcal",
+          "flags",
           "window_start",
           "window_end",
           "complete_day_share",
@@ -3895,16 +4512,19 @@
         "additionalProperties": false,
         "properties": {
           "carbs_g": {
+            "maximum": 100.0,
             "minimum": 0.0,
             "title": "Carbs G",
             "type": "number"
           },
           "energy_kcal": {
+            "maximum": 900.0,
             "minimum": 0.0,
             "title": "Energy Kcal",
             "type": "number"
           },
           "fat_g": {
+            "maximum": 100.0,
             "minimum": 0.0,
             "title": "Fat G",
             "type": "number"
@@ -3912,6 +4532,7 @@
           "fibre_g": {
             "anyOf": [
               {
+                "maximum": 100.0,
                 "minimum": 0.0,
                 "type": "number"
               },
@@ -3930,6 +4551,7 @@
             "type": "object"
           },
           "protein_g": {
+            "maximum": 100.0,
             "minimum": 0.0,
             "title": "Protein G",
             "type": "number"
@@ -4321,9 +4943,7 @@
         "properties": {
           "action_type": {
             "enum": [
-              "workout_change",
               "calorie_target",
-              "meal_plan",
               "exercise_swap",
               "maintenance_adjust"
             ],
@@ -4345,12 +4965,26 @@
             "title": "Payload",
             "type": "object"
           },
+          "result": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the owning service did on confirm, rail notices included; or why it refused (status failed, nothing changed)",
+            "title": "Result"
+          },
           "status": {
             "enum": [
               "pending",
               "confirmed",
               "declined",
-              "expired"
+              "expired",
+              "failed"
             ],
             "title": "Status",
             "type": "string"
@@ -4366,6 +5000,7 @@
           "summary",
           "payload",
           "status",
+          "result",
           "expires_at"
         ],
         "title": "PendingAction",
@@ -4388,9 +5023,24 @@
             "title": "Confidence",
             "type": "string"
           },
+          "distance_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance M"
+          },
           "exercise_id": {
             "format": "uuid",
             "title": "Exercise Id",
+            "type": "string"
+          },
+          "exercise_name": {
+            "title": "Exercise Name",
             "type": "string"
           },
           "record_type": {
@@ -4411,15 +5061,23 @@
           },
           "value": {
             "$ref": "#/components/schemas/LabelledValue"
+          },
+          "workout_session_id": {
+            "format": "uuid",
+            "title": "Workout Session Id",
+            "type": "string"
           }
         },
         "required": [
           "exercise_id",
+          "exercise_name",
           "record_type",
           "value",
+          "distance_m",
           "confidence",
           "achieved_on",
-          "set_log_id"
+          "set_log_id",
+          "workout_session_id"
         ],
         "title": "PersonalRecord",
         "type": "object"
@@ -5131,6 +5789,29 @@
         "title": "RailNotice",
         "type": "object"
       },
+      "RecentFood": {
+        "additionalProperties": false,
+        "properties": {
+          "food": {
+            "$ref": "#/components/schemas/FoodSummary"
+          },
+          "last_quantity_g": {
+            "title": "Last Quantity G",
+            "type": "number"
+          },
+          "times_logged": {
+            "title": "Times Logged",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "food",
+          "times_logged",
+          "last_quantity_g"
+        ],
+        "title": "RecentFood",
+        "type": "object"
+      },
       "Recipe": {
         "additionalProperties": false,
         "properties": {
@@ -5152,7 +5833,7 @@
           },
           "ingredients": {
             "items": {
-              "$ref": "#/components/schemas/IngredientInput"
+              "$ref": "#/components/schemas/Ingredient"
             },
             "title": "Ingredients",
             "type": "array"
@@ -5160,6 +5841,17 @@
           "name": {
             "title": "Name",
             "type": "string"
+          },
+          "per_100g_cooked": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MacroTargets"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the cooked weight is known"
           },
           "per_serving": {
             "$ref": "#/components/schemas/MacroTargets",
@@ -5176,7 +5868,8 @@
           "servings",
           "cooked_weight_g",
           "ingredients",
-          "per_serving"
+          "per_serving",
+          "per_100g_cooked"
         ],
         "title": "Recipe",
         "type": "object"
@@ -5188,6 +5881,7 @@
             "anyOf": [
               {
                 "exclusiveMinimum": 0.0,
+                "maximum": 50000.0,
                 "type": "number"
               },
               {
@@ -5200,6 +5894,7 @@
             "items": {
               "$ref": "#/components/schemas/IngredientInput"
             },
+            "maxItems": 40,
             "minItems": 1,
             "title": "Ingredients",
             "type": "array"
@@ -5211,6 +5906,7 @@
             "type": "string"
           },
           "servings": {
+            "maximum": 50.0,
             "minimum": 1.0,
             "title": "Servings",
             "type": "integer"
@@ -5251,9 +5947,16 @@
             "type": "string"
           },
           "created_at": {
-            "format": "date-time",
-            "title": "Created At",
-            "type": "string"
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
           },
           "engine_version": {
             "title": "Engine Version",
@@ -5261,8 +5964,7 @@
           },
           "evidence": {
             "items": {
-              "additionalProperties": true,
-              "type": "object"
+              "$ref": "#/components/schemas/Evidence"
             },
             "title": "Evidence",
             "type": "array"
@@ -5273,9 +5975,17 @@
             "type": "string"
           },
           "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when there is no stored recommendation yet",
+            "title": "Id"
           },
           "method": {
             "enum": [
@@ -5286,6 +5996,17 @@
             ],
             "title": "Method",
             "type": "string"
+          },
+          "new_duration_s": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "New Duration S"
           },
           "new_load_kg": {
             "anyOf": [
@@ -5309,6 +6030,17 @@
             ],
             "title": "New Reps"
           },
+          "new_sets": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "New Sets"
+          },
           "reason": {
             "description": "Generated from reason_code + evidence, never free LLM text",
             "title": "Reason",
@@ -5325,6 +6057,8 @@
           "action",
           "new_load_kg",
           "new_reps",
+          "new_sets",
+          "new_duration_s",
           "reason_code",
           "reason",
           "evidence",
@@ -5355,6 +6089,16 @@
           "local_date": {
             "format": "date",
             "title": "Local Date",
+            "type": "string"
+          },
+          "readiness": {
+            "enum": [
+              "good",
+              "moderate",
+              "poor",
+              "unknown"
+            ],
+            "title": "Readiness",
             "type": "string"
           },
           "sleep_hours": {
@@ -5412,7 +6156,8 @@
         },
         "required": [
           "timezone",
-          "local_date"
+          "local_date",
+          "readiness"
         ],
         "title": "RecoveryLog",
         "type": "object"
@@ -5672,9 +6417,8 @@
           },
           "items": {
             "items": {
-              "$ref": "#/components/schemas/IngredientInput"
+              "$ref": "#/components/schemas/Ingredient"
             },
-            "minItems": 1,
             "title": "Items",
             "type": "array"
           },
@@ -5687,9 +6431,9 @@
           }
         },
         "required": [
+          "id",
           "name",
           "items",
-          "id",
           "totals"
         ],
         "title": "SavedMeal",
@@ -5702,11 +6446,14 @@
             "items": {
               "$ref": "#/components/schemas/IngredientInput"
             },
+            "maxItems": 30,
             "minItems": 1,
             "title": "Items",
             "type": "array"
           },
           "name": {
+            "maxLength": 120,
+            "minLength": 1,
             "title": "Name",
             "type": "string"
           }
@@ -5883,12 +6630,26 @@
             "type": "number"
           },
           "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null for barcode products (their own serving size)",
+            "title": "Id"
           },
           "is_default": {
             "title": "Is Default",
+            "type": "boolean"
+          },
+          "is_draft": {
+            "default": false,
+            "description": "FORGE estimate awaiting dietitian review",
+            "title": "Is Draft",
             "type": "boolean"
           },
           "label": {
@@ -5911,10 +6672,13 @@
         "properties": {
           "grams": {
             "exclusiveMinimum": 0.0,
+            "maximum": 5000.0,
             "title": "Grams",
             "type": "number"
           },
           "label": {
+            "maxLength": 40,
+            "minLength": 1,
             "title": "Label",
             "type": "string"
           }
@@ -6240,6 +7004,11 @@
       "ShoppingItem": {
         "additionalProperties": false,
         "properties": {
+          "converted_from_cooked": {
+            "description": "Planned cooked, bought raw: converted with the food's yield factor",
+            "title": "Converted From Cooked",
+            "type": "boolean"
+          },
           "food_item_id": {
             "format": "uuid",
             "title": "Food Item Id",
@@ -6267,7 +7036,8 @@
           "food_item_id",
           "name",
           "total_g",
-          "state"
+          "state",
+          "converted_from_cooked"
         ],
         "title": "ShoppingItem",
         "type": "object"
@@ -6595,6 +7365,36 @@
         "title": "SwapExerciseOp",
         "type": "object"
       },
+      "SwapOption": {
+        "additionalProperties": false,
+        "properties": {
+          "food_item_id": {
+            "format": "uuid",
+            "title": "Food Item Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "nutrients": {
+            "$ref": "#/components/schemas/MacroTargets"
+          },
+          "quantity_g": {
+            "description": "Amount matching the current item's calories",
+            "title": "Quantity G",
+            "type": "number"
+          }
+        },
+        "required": [
+          "food_item_id",
+          "name",
+          "quantity_g",
+          "nutrients"
+        ],
+        "title": "SwapOption",
+        "type": "object"
+      },
       "ThrowMetrics": {
         "additionalProperties": false,
         "properties": {
@@ -6685,6 +7485,17 @@
             ],
             "title": "Phase Name"
           },
+          "readiness": {
+            "description": "From today's readiness check; unknown until it is answered",
+            "enum": [
+              "good",
+              "moderate",
+              "poor",
+              "unknown"
+            ],
+            "title": "Readiness",
+            "type": "string"
+          },
           "spacing_flags": {
             "description": "e.g. optional/low-intensity after a heavy day",
             "items": {
@@ -6712,7 +7523,8 @@
           "week_number",
           "phase_name",
           "spacing_flags",
-          "active_session_id"
+          "active_session_id",
+          "readiness"
         ],
         "title": "TodayWorkout",
         "type": "object"
@@ -6869,14 +7681,21 @@
             "title": "Inventory"
           },
           "state": {
-            "description": "One of the five availability states in product spec \u00a78",
+            "default": "available",
+            "description": "available: use freely. limited: light or narrow load range. busy: shared and often taken. occasional: only some days, so plans do not rely on it. unavailable: no.",
+            "enum": [
+              "available",
+              "limited",
+              "busy",
+              "occasional",
+              "unavailable"
+            ],
             "title": "State",
             "type": "string"
           }
         },
         "required": [
-          "equipment_id",
-          "state"
+          "equipment_id"
         ],
         "title": "UserEquipmentEntry",
         "type": "object"
@@ -7389,7 +8208,7 @@
     }
   },
   "info": {
-    "description": "Contract for the FORGE AI mobile app. All quantities are metric. Routes answering 501 are declared but not built yet; the milestone is in the error.",
+    "description": "Contract for the FORGE AI mobile app. All quantities are metric.",
     "title": "FORGE AI API",
     "version": "0.2.0"
   },
@@ -7405,6 +8224,8 @@
             "required": false,
             "schema": {
               "default": 12,
+              "maximum": 104,
+              "minimum": 1,
               "title": "Weeks",
               "type": "integer"
             }
@@ -7523,6 +8344,8 @@
             "required": false,
             "schema": {
               "default": 12,
+              "maximum": 104,
+              "minimum": 1,
               "title": "Weeks",
               "type": "integer"
             }
@@ -7623,6 +8446,7 @@
     },
     "/api/v1/analytics/volume": {
       "get": {
+        "description": "Hard sets are completed working sets within about 0-4 reps in reserve; sets logged without an effort count as hard. Secondary muscles count half. Jumps are counted in ground contacts and sprints in metres. Warm-ups never count.",
         "operationId": "progression_volume",
         "parameters": [
           {
@@ -7631,6 +8455,8 @@
             "required": false,
             "schema": {
               "default": 12,
+              "maximum": 104,
+              "minimum": 1,
               "title": "Weeks",
               "type": "integer"
             }
@@ -8212,6 +9038,16 @@
               }
             },
             "description": "Contract only; implemented in a later milestone"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Coach switched off, or the AI is unavailable"
           }
         },
         "security": [
@@ -8227,6 +9063,7 @@
     },
     "/api/v1/coach/actions/{action_id}/confirm": {
       "post": {
+        "description": "Runs the same service as doing it by hand, so every rail applies again. If the service refuses, the status is `failed`, nothing changes and `result` says why.",
         "operationId": "coach_confirm_action",
         "parameters": [
           {
@@ -8320,6 +9157,16 @@
               }
             },
             "description": "Contract only; implemented in a later milestone"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Coach switched off, or the AI is unavailable"
           }
         },
         "security": [
@@ -8428,6 +9275,16 @@
               }
             },
             "description": "Contract only; implemented in a later milestone"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Coach switched off, or the AI is unavailable"
           }
         },
         "security": [
@@ -8547,7 +9404,7 @@
                 }
               }
             },
-            "description": "Coach disabled or unavailable"
+            "description": "Coach switched off, or the AI is unavailable"
           }
         },
         "security": [
@@ -8563,6 +9420,7 @@
     },
     "/api/v1/coach/chat": {
       "post": {
+        "description": "Questions about diagnosis, medication, crash diets, banned substances or training through pain get a kind redirect. Changes come back as proposals to confirm.",
         "operationId": "coach_chat",
         "requestBody": {
           "content": {
@@ -8663,7 +9521,7 @@
                 }
               }
             },
-            "description": "Coach disabled or unavailable"
+            "description": "Coach switched off, or the AI is unavailable"
           }
         },
         "security": [
@@ -8792,6 +9650,16 @@
               }
             },
             "description": "Contract only; implemented in a later milestone"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Coach switched off, or the AI is unavailable"
           }
         },
         "security": [
@@ -8807,6 +9675,7 @@
     },
     "/api/v1/coach/conversations/{conversation_id}": {
       "delete": {
+        "description": "Removes the conversation and its messages for good.",
         "operationId": "coach_delete_conversation",
         "parameters": [
           {
@@ -8893,6 +9762,16 @@
               }
             },
             "description": "Contract only; implemented in a later milestone"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Coach switched off, or the AI is unavailable"
           }
         },
         "security": [
@@ -8999,6 +9878,16 @@
               }
             },
             "description": "Contract only; implemented in a later milestone"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Coach switched off, or the AI is unavailable"
           }
         },
         "security": [
@@ -9012,8 +9901,130 @@
         ]
       }
     },
+    "/api/v1/coach/food-photo": {
+      "post": {
+        "description": "Nothing is logged and the photo is not stored. Pick foods from the matches and log them as usual. Returns 503 when the AI coach is unavailable.",
+        "operationId": "coach_food_photo",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FoodPhotoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FoodPhotoSuggestion"
+                  },
+                  "title": "Response Coach Food Photo",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not allowed, for example under 18"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found, or not owned by the caller"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflicts with the current state"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error, or a safety rule refused it"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many attempts; see `retry_after_s`"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Contract only; implemented in a later milestone"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Coach switched off, or the AI is unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Suggest foods from a meal photo (AI coach only)",
+        "tags": [
+          "coach"
+        ]
+      }
+    },
     "/api/v1/coach/recommendations": {
       "get": {
+        "description": "Insights that need attention first, then today's session, food left and habit targets. Written by rules, never by the AI.",
         "operationId": "coach_recommendations",
         "responses": {
           "200": {
@@ -9099,6 +10110,16 @@
               }
             },
             "description": "Contract only; implemented in a later milestone"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Coach switched off, or the AI is unavailable"
           }
         },
         "security": [
@@ -9107,6 +10128,112 @@
           }
         ],
         "summary": "Daily action plan",
+        "tags": [
+          "coach"
+        ]
+      }
+    },
+    "/api/v1/coach/status": {
+      "get": {
+        "operationId": "coach_coach_status",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoachStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not allowed, for example under 18"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found, or not owned by the caller"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflicts with the current state"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error, or a safety rule refused it"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many attempts; see `retry_after_s`"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Contract only; implemented in a later milestone"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Coach switched off, or the AI is unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Which coach answers, and what to ask",
         "tags": [
           "coach"
         ]
@@ -10707,6 +11834,7 @@
     },
     "/api/v1/foods/barcode/{code}": {
       "get": {
+        "description": "Your own foods first, then Open Food Facts (ODbL; only the barcode is sent). 404 `barcode_not_found` when no product has the core nutrients.",
         "operationId": "foods_barcode",
         "parameters": [
           {
@@ -10812,8 +11940,109 @@
         ]
       }
     },
+    "/api/v1/foods/recent": {
+      "get": {
+        "operationId": "foods_recent_foods",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RecentFood"
+                  },
+                  "title": "Response Foods Recent Foods",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not allowed, for example under 18"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found, or not owned by the caller"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflicts with the current state"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error, or a safety rule refused it"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many attempts; see `retry_after_s`"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Contract only; implemented in a later milestone"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Foods you log most",
+        "tags": [
+          "foods"
+        ]
+      }
+    },
     "/api/v1/foods/search": {
       "get": {
+        "description": "Trigram match on the name. Foods you log often and foods from your region rank higher. Raw and cooked are separate foods: pick the one you weighed.",
         "operationId": "foods_search_foods",
         "parameters": [
           {
@@ -10855,6 +12084,7 @@
             "schema": {
               "anyOf": [
                 {
+                  "maxLength": 40,
                   "type": "string"
                 },
                 {
@@ -11931,7 +13161,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Active meal plan",
+        "summary": "Active meal plan, else the newest proposal",
         "tags": [
           "nutrition"
         ]
@@ -11939,6 +13169,7 @@
     },
     "/api/v1/nutrition/diet-plans/generate": {
       "post": {
+        "description": "Diet type, allergens and restrictions are hard filters. The plan is a proposal until you activate it.",
         "operationId": "nutrition_generate_diet_plan",
         "requestBody": {
           "content": {
@@ -12038,6 +13269,114 @@
           }
         ],
         "summary": "Generate a weekly plan",
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
+    "/api/v1/nutrition/diet-plans/{plan_id}": {
+      "get": {
+        "operationId": "nutrition_get_diet_plan",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DietPlan"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not allowed, for example under 18"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found, or not owned by the caller"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflicts with the current state"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error, or a safety rule refused it"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many attempts; see `retry_after_s`"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Contract only; implemented in a later milestone"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "A meal plan",
         "tags": [
           "nutrition"
         ]
@@ -12146,6 +13485,256 @@
           }
         ],
         "summary": "Accept a plan",
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
+    "/api/v1/nutrition/diet-plans/{plan_id}/items/{item_id}": {
+      "patch": {
+        "operationId": "nutrition_update_plan_item",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DietPlanItemUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DietPlan"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not allowed, for example under 18"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found, or not owned by the caller"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflicts with the current state"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error, or a safety rule refused it"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many attempts; see `retry_after_s`"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Contract only; implemented in a later milestone"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Swap a food or change a portion",
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
+    "/api/v1/nutrition/diet-plans/{plan_id}/items/{item_id}/swaps": {
+      "get": {
+        "operationId": "nutrition_swap_options",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SwapOption"
+                  },
+                  "title": "Response Nutrition Swap Options",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not allowed, for example under 18"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found, or not owned by the caller"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflicts with the current state"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error, or a safety rule refused it"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many attempts; see `retry_after_s`"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Contract only; implemented in a later milestone"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Foods that can replace a plan item",
         "tags": [
           "nutrition"
         ]
@@ -12371,6 +13960,7 @@
         ]
       },
       "post": {
+        "description": "201 when stored, 200 when the same `client_op_id` or id was already stored.",
         "operationId": "nutrition_create_food_log",
         "requestBody": {
           "content": {
@@ -13211,6 +14801,7 @@
     },
     "/api/v1/nutrition/maintenance": {
       "get": {
+        "description": "Re-checked daily while waiting for data, weekly otherwise. A change is only proposed: it applies when you approve it, or automatically if you turned auto-adjust on.",
         "operationId": "nutrition_maintenance",
         "responses": {
           "200": {
@@ -16320,40 +17911,22 @@
     },
     "/api/v1/progression/recommendations": {
       "get": {
+        "description": "Made when a workout is completed. Exercises never logged return `insufficient_data`. Works for any exercise you can see.",
         "operationId": "progression_recommendations",
         "parameters": [
           {
             "in": "query",
             "name": "exercise_id",
-            "required": false,
+            "required": true,
             "schema": {
-              "anyOf": [
-                {
-                  "format": "uuid",
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Exercise Id"
-            }
-          },
-          {
-            "in": "query",
-            "name": "workout_session_id",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "format": "uuid",
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Workout Session Id"
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "maxItems": 50,
+              "minItems": 1,
+              "title": "Exercise Id",
+              "type": "array"
             }
           }
         ],
@@ -16456,6 +18029,7 @@
     },
     "/api/v1/progression/records": {
       "get": {
+        "description": "Without filters: your current best of each kind per exercise. With `workout_session_id`: the records set in that workout.",
         "operationId": "progression_records",
         "parameters": [
           {
@@ -16473,6 +18047,23 @@
                 }
               ],
               "title": "Exercise Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "workout_session_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Workout Session Id"
             }
           }
         ],
@@ -17250,7 +18841,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Recovery logs",
+        "summary": "Recovery logs, newest first",
         "tags": [
           "recovery"
         ]
@@ -17258,6 +18849,7 @@
     },
     "/api/v1/recovery/logs/{local_date}": {
       "put": {
+        "description": "Today only (one day of slack either side for timezones). Saving again replaces the day's answers. Poor readiness lowers today's targets when the workout starts.",
         "operationId": "recovery_put_log",
         "parameters": [
           {
@@ -17368,7 +18960,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Upsert a day's recovery log",
+        "summary": "Save a day's readiness check",
         "tags": [
           "recovery"
         ]
@@ -17490,6 +19082,18 @@
               ],
               "description": "Opaque cursor from a previous page",
               "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
             }
           }
         ],
@@ -18715,6 +20319,122 @@
           }
         ],
         "summary": "Past sessions, newest first",
+        "tags": [
+          "workouts"
+        ]
+      }
+    },
+    "/api/v1/workouts/last-performance": {
+      "get": {
+        "operationId": "workouts_last_performance",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "exercise_ids",
+            "required": true,
+            "schema": {
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "maxItems": 40,
+              "title": "Exercise Ids",
+              "type": "array"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LastPerformance"
+                  },
+                  "title": "Response Workouts Last Performance",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid access token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not allowed, for example under 18"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found, or not owned by the caller"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflicts with the current state"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error, or a safety rule refused it"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many attempts; see `retry_after_s`"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Contract only; implemented in a later milestone"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "The latest finished session's working sets for each exercise",
         "tags": [
           "workouts"
         ]

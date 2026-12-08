@@ -55,14 +55,16 @@ async def _lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 def create_app() -> FastAPI:
     settings = get_settings()
+    # No public API map in production (security review R1); docs/openapi.json is the contract.
+    hide_docs = settings.environment == "production"
     app = FastAPI(
+        docs_url=None if hide_docs else "/docs",
+        redoc_url=None if hide_docs else "/redoc",
+        openapi_url=None if hide_docs else "/openapi.json",
         lifespan=_lifespan,
         title="FORGE AI API",
         version=settings.version,
-        description=(
-            "Contract for the FORGE AI mobile app. All quantities are metric. "
-            "Routes answering 501 are declared but not built yet; the milestone is in the error."
-        ),
+        description=("Contract for the FORGE AI mobile app. All quantities are metric."),
         generate_unique_id_function=_operation_id,
     )
     app.add_middleware(

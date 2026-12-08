@@ -1,13 +1,14 @@
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
-import { forge, type Assessment, type ScreeningResult, type TodayWorkout } from '@/api/forge';
+import { forge, type Assessment, type Insight, type ScreeningResult, type TodayWorkout } from '@/api/forge';
 import { useSession } from '@/auth/session';
 import { AppText } from '@/components/AppText';
 import { Button, Card, Pill, Row } from '@/components/Card';
 import { Notice } from '@/components/Form';
 import { Screen } from '@/components/Screen';
+import { ReadinessCheck } from '@/features/readiness';
 import { useLoad } from '@/lib/useLoad';
 import { LABELS } from '@/onboarding/fields';
 import { useTheme } from '@/theme';
@@ -16,21 +17,25 @@ interface HomeData {
   assessment: Assessment;
   screening: ScreeningResult[];
   today: TodayWorkout;
+  /** Null when the coach is off or unreachable: Home never depends on it (rule 2). */
+  plan: Insight[] | null;
 }
 
 async function loadHome(): Promise<HomeData> {
-  const [assessment, screening, today] = await Promise.all([
+  const [assessment, screening, today, plan] = await Promise.all([
     forge.assessment(),
     forge.screening(),
     forge.today(),
+    forge.coachPlan().catch(() => null),
   ]);
-  return { assessment, screening, today };
+  return { assessment, screening, today, plan };
 }
 
 export default function HomeScreen() {
   const { colors, space } = useTheme();
   const { profile } = useSession();
   const { data, error, loading, refreshing, reload } = useLoad(loadHome);
+  const [skippedCheck, setSkippedCheck] = useState(false);
 
   // Numbers may have changed on another screen (a weigh-in, a profile edit).
   useFocusEffect(
@@ -70,6 +75,12 @@ export default function HomeScreen() {
         </Notice>
       ) : null}
 
+      {data?.today.readiness === 'unknown' && !skippedCheck ? (
+        <Card>
+          <ReadinessCheck onSaved={() => void reload()} onSkip={() => setSkippedCheck(true)} />
+        </Card>
+      ) : null}
+
       {data ? (
         <Card>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -100,8 +111,8 @@ export default function HomeScreen() {
             {profile ? <Row label="Goal" value={LABELS.goal[profile.primary_goal]} /> : null}
           </View>
           <AppText variant="caption" tone="muted">
-            A starting point from a formula. FORGE will replace it with what your own logs show
-            once nutrition tracking is available.
+            A starting point from a formula. Once you have logged food and weight for a few weeks,
+            the Nutrition tab can suggest a figure based on your own logs.
           </AppText>
           <Button label="See full assessment" variant="secondary" onPress={() => router.push('/assessment')} />
         </Card>
@@ -122,6 +133,23 @@ export default function HomeScreen() {
             </AppText>
           ))}
           <Button label="Open training" variant="secondary" onPress={() => router.push('/train')} />
+        </Card>
+      ) : null}
+
+      {data?.plan?.length ? (
+        <Card>
+          <AppText variant="label" tone="faint">
+            Coach
+          </AppText>
+          {data.plan.slice(0, 4).map((item) => (
+            <View key={item.reason_code} style={{ gap: space.xs }}>
+              <AppText variant="bodyStrong" tone={item.severity === 'safety' ? 'danger' : 'default'}>
+                {item.title}
+              </AppText>
+              <AppText tone="muted">{item.body}</AppText>
+            </View>
+          ))}
+          <Button label="Open coach" variant="secondary" onPress={() => router.push('/coach')} />
         </Card>
       ) : null}
 

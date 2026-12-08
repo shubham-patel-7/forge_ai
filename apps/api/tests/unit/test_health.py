@@ -7,7 +7,7 @@ def test_health_is_live(client: TestClient) -> None:
     body = response.json()
     assert body["status"] == "ok"
     assert body["service"] == "forge-api"
-    assert body["coach_enabled"] is False
+    assert body["coach_enabled"] is True  # the rules coach is free, so it is on
     assert response.headers["X-Request-ID"]
 
 

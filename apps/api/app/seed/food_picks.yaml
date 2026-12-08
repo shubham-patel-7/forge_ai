@@ -1,0 +1,218 @@
+# Curated food list for the USDA import (scripts/import_usda.py).
+#
+# Nutrients are NEVER written here: the import reads them from USDA FoodData Central
+# (SR Legacy, April 2018, public domain). This file only says which foods to take and adds
+# FORGE's own tags: diet class, allergens, restrictions, planner roles and household
+# measures. Measures marked `draft` are FORGE estimates awaiting dietitian review
+# (science spec §10). Allergen tags are conservative; cross-contact is not modelled.
+#
+# diet:  vegan | vegetarian (dairy, honey) | egg | meat | fish
+# tags:  beef, pork, root (excluded for Jain), honey (excluded for Jain)
+# roles: planner slots. b_grain/b_protein = breakfast, grain/main/veg/dairy/fat = lunch and
+#        dinner, fruit/nuts/shake = any meal or snack.
+# cost:  1 low, 2 medium, 3 high (rough, for the budget preference only)
+# step:  planner rounding in grams, or `serving` to plan whole pieces (roti, eggs, slices)
+
+source:
+  name: "USDA FoodData Central: SR Legacy (April 2018)"
+  licence: "Public domain (CC0 1.0 Universal)"
+  licence_url: "https://fdc.nal.usda.gov/download-datasets"
+  attribution: "U.S. Department of Agriculture, Agricultural Research Service. FoodData Central: SR Legacy, 2018. fdc.nal.usda.gov"
+  share_alike: false
+
+# Portion bounds per planner role, in grams as eaten. Practical serving sizes, not targets.
+roles:
+  b_grain: {min: 30, max: 120, step: 5}
+  b_protein: {min: 100, max: 350, step: 10}
+  grain: {min: 80, max: 400, step: 10}
+  main: {min: 100, max: 350, step: 10}
+  veg: {min: 100, max: 300, step: 10}
+  dairy: {min: 100, max: 300, step: 10}
+  fruit: {min: 80, max: 250, step: 10}
+  fat: {min: 5, max: 30, step: 5}
+  nuts: {min: 10, max: 40, step: 5}
+  shake: {min: 25, max: 40, step: 5}
+
+foods:
+  # --- grains and starches ----------------------------------------------------------
+  - {fdc: 169756, name: "Rice, white, raw", state: raw, diet: vegan, cost: 1, region: india}
+  - {fdc: 169757, name: "Rice, white, cooked", state: cooked, raw: 169756, diet: vegan, roles: [grain], cost: 1, prep: 20, region: india,
+     measures: [{label: katori, grams: 120, draft: true}]}
+  - {fdc: 169703, name: "Rice, brown, raw", state: raw, diet: vegan, cost: 2}
+  - {fdc: 169704, name: "Rice, brown, cooked", state: cooked, raw: 169703, diet: vegan, roles: [grain], cost: 2, prep: 35,
+     measures: [{label: katori, grams: 120, draft: true}]}
+  - {fdc: 171844, name: "Roti (chapati), plain", state: as_sold, diet: vegan, allergens: [gluten], roles: [grain, b_grain], cost: 1, prep: 15, region: india, step: serving,
+     measures: [{label: roti, grams: 40, draft: true, default: true}]}
+  - {fdc: 168893, name: "Whole wheat flour (atta)", state: raw, diet: vegan, allergens: [gluten], cost: 1, region: india}
+  - {fdc: 171845, name: "Naan, plain", state: as_sold, diet: vegetarian, allergens: [gluten, dairy], roles: [grain], cost: 2, prep: 5, region: india, step: serving,
+     measures: [{label: naan, grams: 90, draft: true, default: true}]}
+  - {fdc: 173904, name: "Oats, rolled, dry", state: raw, diet: vegan, allergens: [gluten], roles: [b_grain], cost: 1, prep: 5}
+  - {fdc: 172688, name: "Bread, whole wheat", state: as_sold, diet: vegan, allergens: [gluten], roles: [b_grain], cost: 1, prep: 2, step: serving,
+     measures: [{label: slice, grams: 32, draft: true, default: true}]}
+  - {fdc: 174924, name: "Bread, white", state: as_sold, diet: vegan, allergens: [gluten], cost: 1}
+  - {fdc: 169715, name: "Semolina (suji/rava), dry", state: raw, diet: vegan, allergens: [gluten], roles: [b_grain], cost: 1, prep: 15, region: india}
+  - {fdc: 169702, name: "Millet, raw", state: raw, diet: vegan, cost: 2, region: india}
+  - {fdc: 168871, name: "Millet, cooked", state: cooked, raw: 169702, diet: vegan, roles: [grain], cost: 2, prep: 25, region: india}
+  - {fdc: 168874, name: "Quinoa, raw", state: raw, diet: vegan, cost: 3}
+  - {fdc: 168917, name: "Quinoa, cooked", state: cooked, raw: 168874, diet: vegan, roles: [grain], cost: 3, prep: 20}
+  - {fdc: 168928, name: "Pasta, cooked", state: cooked, raw: 168927, diet: vegan, allergens: [gluten], roles: [grain], cost: 1, prep: 15}
+  - {fdc: 168927, name: "Pasta, dry", state: raw, diet: vegan, allergens: [gluten], cost: 1}
+  - {fdc: 170026, name: "Potato, raw", state: raw, diet: vegan, tags: [root], cost: 1}
+  - {fdc: 170440, name: "Potato, boiled", state: cooked, raw: 170026, diet: vegan, tags: [root], roles: [grain], cost: 1, prep: 25}
+  - {fdc: 168482, name: "Sweet potato, raw", state: raw, diet: vegan, tags: [root], cost: 1}
+  - {fdc: 168484, name: "Sweet potato, boiled", state: cooked, raw: 168482, diet: vegan, tags: [root], roles: [grain], cost: 1, prep: 25}
+
+  # --- pulses and soy ---------------------------------------------------------------
+  - {fdc: 172420, name: "Lentils (masoor dal), raw", state: raw, diet: vegan, cost: 1, region: india}
+  - {fdc: 172421, name: "Lentils (masoor dal), cooked", state: cooked, raw: 172420, diet: vegan, roles: [main], cost: 1, prep: 30, region: india,
+     measures: [{label: katori, grams: 150, draft: true}]}
+  - {fdc: 174256, name: "Mung beans (moong), raw", state: raw, diet: vegan, cost: 1, region: india}
+  - {fdc: 174257, name: "Mung beans (moong), cooked", state: cooked, raw: 174256, diet: vegan, roles: [main], cost: 1, prep: 30, region: india,
+     measures: [{label: katori, grams: 150, draft: true}]}
+  - {fdc: 173756, name: "Chickpeas (chana), raw", state: raw, diet: vegan, cost: 1, region: india}
+  - {fdc: 173757, name: "Chickpeas (chana), cooked", state: cooked, raw: 173756, diet: vegan, roles: [main], cost: 1, prep: 40, region: india,
+     measures: [{label: katori, grams: 150, draft: true}]}
+  - {fdc: 175193, name: "Kidney beans (rajma), raw", state: raw, diet: vegan, cost: 1, region: india}
+  - {fdc: 173740, name: "Kidney beans (rajma), cooked", state: cooked, raw: 175193, diet: vegan, roles: [main], cost: 1, prep: 45, region: india,
+     measures: [{label: katori, grams: 150, draft: true}]}
+  - {fdc: 172436, name: "Pigeon peas (toor dal), raw", state: raw, diet: vegan, cost: 1, region: india}
+  - {fdc: 172437, name: "Pigeon peas (toor dal), cooked", state: cooked, raw: 172436, diet: vegan, roles: [main], cost: 1, prep: 30, region: india,
+     measures: [{label: katori, grams: 150, draft: true}]}
+  - {fdc: 173734, name: "Black beans, raw", state: raw, diet: vegan, cost: 1}
+  - {fdc: 173735, name: "Black beans, cooked", state: cooked, raw: 173734, diet: vegan, roles: [main], cost: 1, prep: 45}
+  - {fdc: 173758, name: "Black-eyed peas (lobia), raw", state: raw, diet: vegan, cost: 1, region: india}
+  - {fdc: 173759, name: "Black-eyed peas (lobia), cooked", state: cooked, raw: 173758, diet: vegan, roles: [main], cost: 1, prep: 40, region: india}
+  - {fdc: 172425, name: "Moth beans (matki), raw", state: raw, diet: vegan, cost: 1, region: india}
+  - {fdc: 172426, name: "Moth beans (matki), cooked", state: cooked, raw: 172425, diet: vegan, roles: [main], cost: 1, prep: 35, region: india}
+  - {fdc: 172429, name: "Split peas, cooked", state: cooked, diet: vegan, roles: [main], cost: 1, prep: 35}
+  - {fdc: 174270, name: "Soybeans, raw", state: raw, diet: vegan, allergens: [soy], cost: 1}
+  - {fdc: 174271, name: "Soybeans, cooked", state: cooked, raw: 174270, diet: vegan, allergens: [soy], roles: [main], cost: 1, prep: 45}
+  - {fdc: 172475, name: "Tofu, firm", state: as_sold, diet: vegan, allergens: [soy], roles: [main, b_protein], cost: 2, prep: 15}
+  - {fdc: 174275, name: "Soy flour, defatted", state: as_sold, diet: vegan, allergens: [soy], cost: 1}
+  - {fdc: 174276, name: "Soy protein isolate powder", state: as_sold, diet: vegan, allergens: [soy], roles: [shake], cost: 3, prep: 2,
+     measures: [{label: scoop, grams: 30, draft: true, default: true}]}
+
+  # --- dairy ------------------------------------------------------------------------
+  - {fdc: 171265, name: "Milk, whole", state: as_sold, diet: vegetarian, allergens: [dairy], roles: [dairy], cost: 1, prep: 1, region: india,
+     measures: [{label: glass, grams: 250, draft: true}]}
+  - {fdc: 171267, name: "Milk, toned (2%)", state: as_sold, diet: vegetarian, allergens: [dairy], roles: [dairy], cost: 1, prep: 1, region: india,
+     measures: [{label: glass, grams: 250, draft: true}]}
+  - {fdc: 171269, name: "Milk, skimmed", state: as_sold, diet: vegetarian, allergens: [dairy], roles: [dairy], cost: 1, prep: 1,
+     measures: [{label: glass, grams: 250, draft: true}]}
+  - {fdc: 171284, name: "Curd (yogurt), whole milk", state: as_sold, diet: vegetarian, allergens: [dairy], roles: [dairy], cost: 1, prep: 1, region: india,
+     measures: [{label: katori, grams: 150, draft: true}]}
+  - {fdc: 170886, name: "Curd (yogurt), low fat", state: as_sold, diet: vegetarian, allergens: [dairy], roles: [dairy], cost: 1, prep: 1, region: india,
+     measures: [{label: katori, grams: 150, draft: true}]}
+  - {fdc: 170894, name: "Greek yogurt, nonfat", state: as_sold, diet: vegetarian, allergens: [dairy], roles: [b_protein, dairy], cost: 2, prep: 1}
+  - {fdc: 171304, name: "Greek yogurt, whole milk", state: as_sold, diet: vegetarian, allergens: [dairy], roles: [b_protein], cost: 2, prep: 1}
+  - {fdc: 172182, name: "Cottage cheese, low fat", state: as_sold, diet: vegetarian, allergens: [dairy], roles: [b_protein, main], cost: 2, prep: 1}
+  - {fdc: 170851, name: "Ricotta, whole milk", state: as_sold, diet: vegetarian, allergens: [dairy], cost: 2}
+  - {fdc: 170847, name: "Mozzarella, part skim", state: as_sold, diet: vegetarian, allergens: [dairy], cost: 2}
+  - {fdc: 173180, name: "Whey protein powder", state: as_sold, diet: vegetarian, allergens: [dairy], roles: [shake], cost: 3, prep: 2,
+     measures: [{label: scoop, grams: 30, draft: true, default: true}]}
+  - {fdc: 175215, name: "Soy milk, unsweetened", state: as_sold, diet: vegan, allergens: [soy], roles: [dairy], cost: 2, prep: 1,
+     measures: [{label: glass, grams: 250, draft: true}]}
+  - {fdc: 174832, name: "Almond milk, unsweetened", state: as_sold, diet: vegan, allergens: [nuts], cost: 2}
+
+  # --- eggs, meat and fish ----------------------------------------------------------
+  - {fdc: 171287, name: "Egg, whole, raw", state: raw, diet: egg, allergens: [egg], cost: 1}
+  - {fdc: 173424, name: "Egg, whole, boiled", state: cooked, diet: egg, allergens: [egg], roles: [b_protein], cost: 1, prep: 10, step: serving,
+     measures: [{label: egg, grams: 50, draft: true, default: true}]}
+  - {fdc: 172183, name: "Egg white, raw", state: raw, diet: egg, allergens: [egg], cost: 1}
+  - {fdc: 171077, name: "Chicken breast, raw", state: raw, diet: meat, cost: 2}
+  - {fdc: 171477, name: "Chicken breast, roasted", state: cooked, raw: 171077, diet: meat, roles: [main], cost: 2, prep: 30}
+  - {fdc: 172388, name: "Chicken thigh, roasted", state: cooked, diet: meat, roles: [main], cost: 2, prep: 35}
+  - {fdc: 175303, name: "Goat meat (mutton), raw", state: raw, diet: meat, cost: 3, region: india}
+  - {fdc: 175304, name: "Goat meat (mutton), roasted", state: cooked, raw: 175303, diet: meat, roles: [main], cost: 3, prep: 60, region: india}
+  - {fdc: 174370, name: "Lamb, minced, raw", state: raw, diet: meat, cost: 3}
+  - {fdc: 172544, name: "Lamb, minced, cooked", state: cooked, raw: 174370, diet: meat, cost: 3}
+  - {fdc: 174030, name: "Beef, minced 90% lean, raw", state: raw, diet: meat, tags: [beef], cost: 2}
+  - {fdc: 174031, name: "Beef, minced 90% lean, cooked", state: cooked, raw: 174030, diet: meat, tags: [beef], roles: [main], cost: 2, prep: 20}
+  - {fdc: 168249, name: "Pork tenderloin, raw", state: raw, diet: meat, tags: [pork], cost: 2}
+  - {fdc: 168250, name: "Pork tenderloin, roasted", state: cooked, raw: 168249, diet: meat, tags: [pork], roles: [main], cost: 2, prep: 35}
+  - {fdc: 175176, name: "Tilapia, raw", state: raw, diet: fish, allergens: [fish], cost: 2}
+  - {fdc: 175177, name: "Tilapia, cooked", state: cooked, raw: 175176, diet: fish, allergens: [fish], roles: [main], cost: 2, prep: 20}
+  - {fdc: 175167, name: "Salmon, farmed, raw", state: raw, diet: fish, allergens: [fish], cost: 3}
+  - {fdc: 175168, name: "Salmon, farmed, cooked", state: cooked, raw: 175167, diet: fish, allergens: [fish], roles: [main], cost: 3, prep: 20}
+  - {fdc: 171955, name: "Cod, raw", state: raw, diet: fish, allergens: [fish], cost: 3}
+  - {fdc: 171956, name: "Cod, cooked", state: cooked, raw: 171955, diet: fish, allergens: [fish], cost: 3}
+  - {fdc: 173709, name: "Tuna, light, canned in water", state: as_sold, diet: fish, allergens: [fish], roles: [main], cost: 2, prep: 2}
+  - {fdc: 175179, name: "Prawns (shrimp), raw", state: raw, diet: fish, allergens: [shellfish], cost: 3}
+  - {fdc: 175180, name: "Prawns (shrimp), cooked", state: cooked, raw: 175179, diet: fish, allergens: [shellfish], roles: [main], cost: 3, prep: 15}
+
+  # --- vegetables -------------------------------------------------------------------
+  - {fdc: 168462, name: "Spinach (palak), raw", state: raw, diet: vegan, cost: 1, region: india}
+  - {fdc: 168463, name: "Spinach (palak), cooked", state: cooked, diet: vegan, roles: [veg], cost: 1, prep: 15, region: india}
+  - {fdc: 169986, name: "Cauliflower (gobi), raw", state: raw, diet: vegan, cost: 1, region: india}
+  - {fdc: 170397, name: "Cauliflower (gobi), cooked", state: cooked, diet: vegan, roles: [veg], cost: 1, prep: 20, region: india}
+  - {fdc: 169975, name: "Cabbage, raw", state: raw, diet: vegan, cost: 1}
+  - {fdc: 169976, name: "Cabbage, cooked", state: cooked, diet: vegan, roles: [veg], cost: 1, prep: 15}
+  - {fdc: 169260, name: "Okra (bhindi), raw", state: raw, diet: vegan, cost: 1, region: india}
+  - {fdc: 169261, name: "Okra (bhindi), cooked", state: cooked, diet: vegan, roles: [veg], cost: 1, prep: 20, region: india}
+  - {fdc: 169228, name: "Eggplant (baingan), raw", state: raw, diet: vegan, cost: 1, region: india}
+  - {fdc: 169229, name: "Eggplant (baingan), cooked", state: cooked, diet: vegan, roles: [veg], cost: 1, prep: 20, region: india}
+  - {fdc: 169232, name: "Bottle gourd (lauki), raw", state: raw, diet: vegan, cost: 1, region: india}
+  - {fdc: 169233, name: "Bottle gourd (lauki), cooked", state: cooked, diet: vegan, roles: [veg], cost: 1, prep: 20, region: india}
+  - {fdc: 169961, name: "Green beans, raw", state: raw, diet: vegan, cost: 1}
+  - {fdc: 169141, name: "Green beans, cooked", state: cooked, diet: vegan, roles: [veg], cost: 1, prep: 15}
+  - {fdc: 170379, name: "Broccoli, raw", state: raw, diet: vegan, cost: 2}
+  - {fdc: 169967, name: "Broccoli, cooked", state: cooked, diet: vegan, roles: [veg], cost: 2, prep: 10}
+  - {fdc: 170419, name: "Green peas, raw", state: raw, diet: vegan, cost: 1, region: india}
+  - {fdc: 170017, name: "Green peas, cooked", state: cooked, diet: vegan, roles: [veg], cost: 1, prep: 10, region: india}
+  - {fdc: 170457, name: "Tomato, raw", state: raw, diet: vegan, roles: [veg], cost: 1, prep: 2}
+  - {fdc: 170000, name: "Onion, raw", state: raw, diet: vegan, tags: [root], cost: 1}
+  - {fdc: 170393, name: "Carrot, raw", state: raw, diet: vegan, tags: [root], roles: [veg], cost: 1, prep: 2}
+  - {fdc: 168409, name: "Cucumber, raw", state: raw, diet: vegan, roles: [veg], cost: 1, prep: 2, region: india}
+  - {fdc: 170427, name: "Green bell pepper (capsicum), raw", state: raw, diet: vegan, cost: 1}
+  - {fdc: 170108, name: "Red bell pepper, raw", state: raw, diet: vegan, cost: 2}
+  - {fdc: 169251, name: "Mushrooms, white, raw", state: raw, diet: vegan, cost: 2}
+  - {fdc: 169247, name: "Lettuce, romaine", state: raw, diet: vegan, cost: 2}
+  - {fdc: 169145, name: "Beetroot, raw", state: raw, diet: vegan, tags: [root], cost: 1}
+  - {fdc: 168448, name: "Pumpkin, raw", state: raw, diet: vegan, cost: 1}
+  - {fdc: 169276, name: "Radish (mooli), raw", state: raw, diet: vegan, tags: [root], cost: 1, region: india}
+  - {fdc: 169230, name: "Garlic, raw", state: raw, diet: vegan, tags: [root], cost: 1}
+
+  # --- fruit ------------------------------------------------------------------------
+  - {fdc: 173944, name: "Banana", state: raw, diet: vegan, roles: [fruit], cost: 1, prep: 1, region: india}
+  - {fdc: 171688, name: "Apple", state: raw, diet: vegan, roles: [fruit], cost: 2, prep: 1}
+  - {fdc: 169097, name: "Orange", state: raw, diet: vegan, roles: [fruit], cost: 1, prep: 1}
+  - {fdc: 169910, name: "Mango", state: raw, diet: vegan, roles: [fruit], cost: 2, prep: 2, region: india}
+  - {fdc: 169926, name: "Papaya", state: raw, diet: vegan, roles: [fruit], cost: 1, prep: 2, region: india}
+  - {fdc: 173044, name: "Guava", state: raw, diet: vegan, roles: [fruit], cost: 1, prep: 1, region: india}
+  - {fdc: 174683, name: "Grapes", state: raw, diet: vegan, roles: [fruit], cost: 2, prep: 1}
+  - {fdc: 167765, name: "Watermelon", state: raw, diet: vegan, roles: [fruit], cost: 1, prep: 2}
+  - {fdc: 169134, name: "Pomegranate", state: raw, diet: vegan, roles: [fruit], cost: 2, prep: 5, region: india}
+  - {fdc: 171726, name: "Dates, deglet noor", state: as_sold, diet: vegan, cost: 2}
+
+  # --- fats, nuts and seeds ---------------------------------------------------------
+  - {fdc: 172337, name: "Mustard oil", state: as_sold, diet: vegan, roles: [fat], cost: 1, prep: 0, region: india,
+     measures: [{label: teaspoon, grams: 5, draft: true}]}
+  - {fdc: 171025, name: "Sunflower oil", state: as_sold, diet: vegan, roles: [fat], cost: 1, prep: 0,
+     measures: [{label: teaspoon, grams: 5, draft: true}]}
+  - {fdc: 171413, name: "Olive oil", state: as_sold, diet: vegan, roles: [fat], cost: 2, prep: 0,
+     measures: [{label: teaspoon, grams: 5, draft: true}]}
+  - {fdc: 172336, name: "Canola oil", state: as_sold, diet: vegan, cost: 1}
+  - {fdc: 171412, name: "Coconut oil", state: as_sold, diet: vegan, cost: 2, region: india}
+  - {fdc: 173412, name: "Ghee (butter oil)", state: as_sold, diet: vegetarian, allergens: [dairy], roles: [fat], cost: 2, prep: 0, region: india,
+     measures: [{label: teaspoon, grams: 5, draft: true}]}
+  - {fdc: 173430, name: "Butter, unsalted", state: as_sold, diet: vegetarian, allergens: [dairy], cost: 2}
+  - {fdc: 170567, name: "Almonds", state: raw, diet: vegan, allergens: [nuts], roles: [nuts], cost: 3, prep: 0}
+  - {fdc: 170162, name: "Cashews", state: raw, diet: vegan, allergens: [nuts], roles: [nuts], cost: 3, prep: 0}
+  - {fdc: 170187, name: "Walnuts", state: raw, diet: vegan, allergens: [nuts], roles: [nuts], cost: 3, prep: 0}
+  - {fdc: 170184, name: "Pistachios", state: raw, diet: vegan, allergens: [nuts], cost: 3}
+  - {fdc: 172430, name: "Peanuts, raw", state: raw, diet: vegan, allergens: [peanuts], roles: [nuts], cost: 1, prep: 0, region: india}
+  - {fdc: 173806, name: "Peanuts, dry roasted", state: as_sold, diet: vegan, allergens: [peanuts], roles: [nuts], cost: 1, prep: 0, region: india}
+  - {fdc: 172470, name: "Peanut butter, smooth", state: as_sold, diet: vegan, allergens: [peanuts], roles: [nuts], cost: 2, prep: 0,
+     measures: [{label: tablespoon, grams: 16, draft: true}]}
+  - {fdc: 169414, name: "Flaxseed", state: raw, diet: vegan, roles: [nuts], cost: 1, prep: 0, region: india}
+  - {fdc: 170554, name: "Chia seeds", state: raw, diet: vegan, cost: 2}
+  - {fdc: 170150, name: "Sesame seeds (til)", state: raw, diet: vegan, allergens: [sesame], cost: 1, region: india}
+  - {fdc: 170556, name: "Pumpkin seeds", state: raw, diet: vegan, roles: [nuts], cost: 2, prep: 0}
+  - {fdc: 170562, name: "Sunflower seeds", state: raw, diet: vegan, cost: 2}
+  - {fdc: 170169, name: "Coconut, fresh", state: raw, diet: vegan, cost: 1, region: india}
+  - {fdc: 170170, name: "Coconut, desiccated", state: as_sold, diet: vegan, cost: 1, region: india}
+
+  # --- other ------------------------------------------------------------------------
+  - {fdc: 169640, name: "Honey", state: as_sold, diet: vegetarian, tags: [honey], cost: 2}
+  - {fdc: 169655, name: "Sugar", state: as_sold, diet: vegan, cost: 1}
+  - {fdc: 172231, name: "Turmeric, ground", state: as_sold, diet: vegan, tags: [root], cost: 1, region: india}

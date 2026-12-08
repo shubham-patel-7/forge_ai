@@ -9,6 +9,7 @@ os.environ.setdefault(
     "FORGE_DATABASE_URL", "postgresql+psycopg://forge:forge@localhost:5432/forge_test"
 )
 os.environ["FORGE_ENVIRONMENT"] = "test"
+os.environ["FORGE_OPEN_FOOD_FACTS_ENABLED"] = "false"
 os.environ["FORGE_REDIS_URL"] = os.environ.get("FORGE_TEST_REDIS_URL", "redis://localhost:6379/15")
 os.environ["FORGE_S3_BUCKET"] = "forge-test"
 os.environ["FORGE_CELERY_EAGER"] = "true"

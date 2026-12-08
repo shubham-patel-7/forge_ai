@@ -1,11 +1,11 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 
-import { forge, type EquipmentItem, type LimitationTag } from '@/api/forge';
+import { forge, type EquipmentItem, type EquipmentState, type LimitationTag } from '@/api/forge';
 import { describeError } from '@/auth/session';
 import { AppText } from '@/components/AppText';
-import { Checkbox, Notice } from '@/components/Form';
+import { Checkbox, Chips, Notice } from '@/components/Form';
 import { StepScreen } from '@/components/StepScreen';
 import { words } from '@/features/training';
 import { useTheme } from '@/theme';
@@ -22,13 +22,26 @@ const LIMITATIONS: LimitationTag[] = [
   'high_impact',
 ];
 
+// "unavailable" exists in the API but is the same as not ticking the item, so it is not offered.
+const STATES: { value: EquipmentState; label: string }[] = [
+  { value: 'available', label: 'Yes' },
+  { value: 'limited', label: 'Light only' },
+  { value: 'busy', label: 'Often taken' },
+  { value: 'occasional', label: 'Some days' },
+];
+const HINT: Partial<Record<EquipmentState, string>> = {
+  limited: 'Swaps that need heavier loads rank lower.',
+  busy: 'Plans still use it; a swap is one tap away in the workout.',
+  occasional: 'Plans will not rely on it. You can still swap to it on the day.',
+};
+
 const toggle = <T,>(list: T[], item: T) =>
   list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
 
 export default function EquipmentScreen() {
-  const { colors } = useTheme();
+  const { colors, space } = useTheme();
   const [items, setItems] = useState<EquipmentItem[] | null>(null);
-  const [owned, setOwned] = useState<string[]>([]);
+  const [owned, setOwned] = useState<Record<string, EquipmentState>>({});
   const [limits, setLimits] = useState<LimitationTag[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -39,7 +52,7 @@ export default function EquipmentScreen() {
       .then(([all, mine, current]) => {
         if (!active) return;
         setItems(all);
-        setOwned(mine);
+        setOwned(Object.fromEntries(mine.filter((m) => m.state !== 'unavailable').map((m) => [m.equipment_id, m.state])));
         setLimits(current);
       })
       .catch((caught: unknown) => active && setError(describeError(caught)));
@@ -52,7 +65,7 @@ export default function EquipmentScreen() {
     setBusy(true);
     setError(null);
     try {
-      await forge.saveEquipment(owned);
+      await forge.saveEquipment(Object.entries(owned).map(([equipment_id, state]) => ({ equipment_id, state })));
       await forge.saveLimitations(limits);
       router.back();
     } catch (caught) {
@@ -64,18 +77,44 @@ export default function EquipmentScreen() {
   return (
     <StepScreen
       title="Equipment and limitations"
-      intro="Tick what you can use. Bodyweight work needs nothing."
+      intro="Tick what you can use, and say how usable it is. Bodyweight work needs nothing."
       // Saving before the lists have loaded would wipe them.
       primary={{ label: 'Save', onPress: () => void save(), busy, disabled: !items }}
       onBack={() => router.back()}
     >
       {error ? <Notice tone="danger">{error}</Notice> : null}
       {!items && !error ? <ActivityIndicator color={colors.textMuted} accessibilityLabel="Loading" /> : null}
-      {items?.map((item) => (
-        <Checkbox key={item.id} checked={owned.includes(item.id)} accessibilityLabel={item.name} onChange={() => setOwned((list) => toggle(list, item.id))}>
-          <AppText>{item.name}</AppText>
-        </Checkbox>
-      ))}
+      {items?.map((item) => {
+        const state = owned[item.id];
+        return (
+          <View key={item.id} style={{ gap: space.sm }}>
+            <Checkbox
+              checked={state !== undefined}
+              accessibilityLabel={item.name}
+              onChange={() =>
+                setOwned(({ [item.id]: had, ...rest }) => (had ? rest : { ...rest, [item.id]: 'available' }))
+              }
+            >
+              <AppText>{item.name}</AppText>
+            </Checkbox>
+            {state ? (
+              <View style={{ paddingLeft: space.xl, gap: space.xs }}>
+                <Chips
+                  label="How usable?"
+                  options={STATES}
+                  value={state}
+                  onChange={(next) => setOwned((all) => ({ ...all, [item.id]: next ?? 'available' }))}
+                />
+                {HINT[state] ? (
+                  <AppText variant="caption" tone="faint">
+                    {HINT[state]}
+                  </AppText>
+                ) : null}
+              </View>
+            ) : null}
+          </View>
+        );
+      })}
       {items ? (
         <>
           <AppText variant="heading">Anything to work around?</AppText>

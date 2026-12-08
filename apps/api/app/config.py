@@ -18,7 +18,28 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://forge:forge@localhost:5432/forge"
     redis_url: str = "redis://localhost:6379/0"
     cors_origins: list[str] = ["http://localhost:8081"]
-    coach_enabled: bool = False
+    # The coach (ADR 0016). The rules coach is plain code and free, so it is on. The Claude
+    # chat stays off until there is a key, a monthly cap above 0 and the user's consent.
+    coach_enabled: bool = True
+    coach_llm_enabled: bool = False
+    anthropic_api_key: str | None = None
+    coach_model: str = "claude-opus-5-5"
+    coach_effort: Literal["low", "medium", "high"] = "low"
+    coach_llm_monthly_cap_usd: float = 0.0
+    coach_user_daily_llm_messages: int = 40
+    coach_user_daily_cost_usd: float = 1.0
+    coach_chat_per_hour: int = 60
+    coach_max_tool_rounds: int = 4
+    coach_action_ttl_h: int = 48
+    # USD per million tokens: input, output, cache read, cache write. Checked 2026-12-07.
+    coach_prices: dict[str, tuple[float, float, float, float]] = {
+        "claude-opus-5-5": (4.0, 20.0, 0.20, 5.0),
+        "claude-sonnet-5-5": (2.0, 10.0, 0.10, 2.5),
+        "claude-haiku-5-5": (0.10, 0.50, 0.01, 0.125),
+    }
+    # Barcode lookups (ADR 0015). Off in tests: they never call the network.
+    open_food_facts_enabled: bool = True
+    open_food_facts_url: str = "https://world.openfoodfacts.org"
 
     # Tokens (ADR 0009)
     jwt_secret: str = DEV_JWT_SECRET
@@ -32,6 +53,7 @@ class Settings(BaseSettings):
     rate_limit_login_window_s: int = 900
     rate_limit_refresh_max: int = 60
     rate_limit_refresh_window_s: int = 3600
+    rate_limit_barcode_per_hour: int = 120
 
     # Export and deletion (ADR 0009)
     s3_endpoint_url: str | None = "http://localhost:9000"
@@ -56,8 +78,11 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _no_development_secret_when_deployed(self) -> Self:
-        if self.environment in ("staging", "production") and self.jwt_secret == DEV_JWT_SECRET:
+        deployed = self.environment in ("staging", "production")
+        if deployed and self.jwt_secret == DEV_JWT_SECRET:
             raise ValueError("FORGE_JWT_SECRET must be set in staging and production")
+        if deployed and self.s3_secret_key == "forge-local-secret":
+            raise ValueError("FORGE_S3_SECRET_KEY must be set in staging and production")
         if len(self.jwt_secret) < 32:
             raise ValueError("FORGE_JWT_SECRET must be at least 32 characters")
         return self

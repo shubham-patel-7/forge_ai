@@ -46,6 +46,7 @@ export function Screen({ eyebrow, title, children, refreshing, onRefresh, onBack
     <ScrollView
       style={{ flex: 1, backgroundColor: colors.background }}
       keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets
       contentContainerStyle={{
         paddingTop: insets.top + (onBack ? space.xs : space.lg),
         paddingBottom: space.xxxl,

@@ -1,5 +1,6 @@
 """Accounts, tokens, consent, export and deletion (ADR 0009)."""
 
+import asyncio
 import logging
 from datetime import timedelta
 from uuid import UUID
@@ -115,7 +116,11 @@ async def register(
     if await repo.live_user_by_email(session, email) is not None:
         raise ApiError(409, "email_taken", "An account with this email already exists.")
 
-    user = User(id=uuid7(), email=email, password_hash=security.hash_password(body.password))
+    user = User(
+        id=uuid7(),
+        email=email,
+        password_hash=await asyncio.to_thread(security.hash_password, body.password),
+    )
     session.add(user)
     try:
         await session.flush()
@@ -157,7 +162,9 @@ async def login(
     )
     user = await repo.live_user_by_email(session, email)
     # Always verify, even for an unknown address, so both cases take the same time.
-    if not security.verify_password(body.password, user.password_hash if user else None):
+    if not await asyncio.to_thread(
+        security.verify_password, body.password, user.password_hash if user else None
+    ):
         audit.record(
             session,
             action="login.failed",
@@ -173,7 +180,7 @@ async def login(
         raise INVALID_CREDENTIALS
 
     if security.password_needs_rehash(user.password_hash):
-        user.password_hash = security.hash_password(body.password)
+        user.password_hash = await asyncio.to_thread(security.hash_password, body.password)
     tokens, _ = await _issue_tokens(session, settings, user.id, device_label=body.device_label)
     meta = {"device_label": body.device_label} if body.device_label else None
     audit.record(session, action="login.succeeded", user_id=user.id, info=info, meta=meta)
@@ -254,8 +261,8 @@ async def update_user(
     user = await get_owned_user(session, ctx)
     if body.email is None and body.new_password is None:
         return user
-    if body.current_password is None or not security.verify_password(
-        body.current_password, user.password_hash
+    if body.current_password is None or not await asyncio.to_thread(
+        security.verify_password, body.current_password, user.password_hash
     ):
         raise ApiError(403, "password_required", "Enter your current password to make this change.")
 
@@ -269,7 +276,7 @@ async def update_user(
             user.email_verified = False
             changed.append("email")
     if body.new_password is not None:
-        user.password_hash = security.hash_password(body.new_password)
+        user.password_hash = await asyncio.to_thread(security.hash_password, body.new_password)
         # Every other device is signed out; this one stays.
         await repo.revoke_all(session, user.id, utcnow(), keep_family=ctx.family_id)
         changed.append("password")

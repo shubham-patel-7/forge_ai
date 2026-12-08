@@ -4,7 +4,7 @@ import { View } from 'react-native';
 
 import { forge, type Preferences } from '@/api/forge';
 import { API_URL, useHealth } from '@/api/health';
-import { describeError, useSession } from '@/auth/session';
+import { describeError, useSession, useSignOut } from '@/auth/session';
 import { AppText } from '@/components/AppText';
 import { Button, Card, Pill, Row } from '@/components/Card';
 import { Chips, Notice } from '@/components/Form';
@@ -15,7 +15,8 @@ import { useTheme } from '@/theme';
 
 export default function Settings() {
   const { space } = useTheme();
-  const { preferences, setPreferences, signOut } = useSession();
+  const { preferences, setPreferences } = useSession();
+  const signOut = useSignOut();
   const account = useLoad(forge.me);
   const { state } = useHealth();
   const [error, setError] = useState<string | null>(null);
@@ -106,7 +107,7 @@ export default function Settings() {
         </View>
       </Card>
 
-      <Button label="Sign out" variant="secondary" onPress={() => void signOut()} />
+      <Button label="Sign out" variant="secondary" onPress={signOut} />
     </Screen>
   );
 }

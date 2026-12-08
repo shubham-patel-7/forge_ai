@@ -20,6 +20,7 @@ from sqlalchemy.orm import Session
 from alembic import command
 from app.config import get_settings
 from app.db.session import get_sync_engine, sync_session
+from app.seed.__main__ import load_foods
 from app.seed.__main__ import run as load_catalogue
 
 PASSWORD = "correct horse battery staple"
@@ -39,6 +40,7 @@ def database() -> None:
     command.upgrade(Config("alembic.ini"), "head")
     with sync_session() as session:
         load_catalogue(session)
+        load_foods(session)
     redis.Redis.from_url(settings.redis_url).flushdb()
 
 

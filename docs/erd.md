@@ -176,7 +176,7 @@ erDiagram
 | `user_preferences` | New `bmr_equation`; check `exercise_calories_added = false`. | Equation choice (build plan §1 #7); the policy is enforced by the database too. |
 | `safety_screenings` | New `submission_id`. The current state of a kind is every row of its newest submission. Clearance is a new row, never an update. | Several special situations per submission; history stays immutable. |
 | `users` | `deleted_at` is set when deletion is requested; the purge job hard-deletes after the grace period. | ADR 0009. |
-| `client_operations` | Not created yet. It arrives in M3 with its first user (workout sync). | Nothing in M1 needs it: M1 writes are upserts keyed by natural keys. |
+| `client_operations` | Created in M3 (migration 0004). | Nothing in M1 needed it: M1 writes are upserts keyed by natural keys. |
 | `weight_logs` | Created in M1 (section 6) with `trend_weight_kg` null. | Body weight is an input to the M1 assessment. |
 
 ---
@@ -430,11 +430,52 @@ erDiagram
 | Table | Delta | Why |
 |---|---|---|
 | `exercises` | New `heavy_barbell`, `preference_order`. | RIR rail for heavy lifts; planner order. |
-| `exercise_media`, `exercise_equivalencies`, `user_equipment_state`, `science_config` | Not created. | No licensed media; M4; YAML is the source of truth. |
+| `exercise_media`, `science_config` | Not created. | No licensed media; YAML is the source of truth. `exercise_equivalencies` and `user_equipment_state` arrived in M4 (§4c). |
 | `user_equipment` | Primary key `(user_id, equipment_id)`. | |
 | `training_programs` | No `data_source_id`, `library_program_id` or `current_version_id`; new `library_key`, `activated_on`. `user_id` is not null. | The library lives in the content file; current version is the highest number; `today` needs the start date. |
 
 ---
+
+### 4b. Deltas made in M3 (section 5)
+
+| Table | Delta | Why |
+|---|---|---|
+| `workout_sessions` | New `title`. The one-live-session index is `uq_workout_sessions_one_live`. A session untouched for 24 h is set to `abandoned` when another starts. | ADR 0012. |
+| `exercise_sessions` | UQ `(workout_session_id, position)` is deferrable, initially deferred. New `skipped`, `quality_over_fatigue`, `rir_floor`. Still no `done` column. | A reorder swaps positions inside one transaction. The snapshot keeps the rules that applied then. |
+| `set_logs` | New `user_id` (authorisation), `deleted_at` (tombstone), `server_received_at`. UQ `(exercise_session_id, set_index)` applies to live rows only. | A late older edit must not undo a delete. |
+| `client_operations` | `(id, user_id, client_op_id, op_type, result, reason, created_at)`, UQ `(user_id, client_op_id)`. Pruned after 30 days by `prune_client_operations`. | Idempotent writes (rule 5). |
+| `working_set_logs` (view) | Live set rows of type working, drop or failure. | One definition of "counts towards volume" (warm-ups excluded). |
+
+### 4c. Deltas made in M4 (section 3)
+
+| Table | Delta | Why |
+|---|---|---|
+| `user_equipment` | Check on `state`: `available`, `limited`, `busy`, `occasional`, `unavailable`. | ADR 0013 answers open question 2. |
+| `user_equipment_state` | `(id, user_id, equipment_id, local_date, workout_session_id, created_at, updated_at)`, UQ `(user_id, equipment_id, local_date)`. No `state` column: a row means "not accessible that day". | "Not accessible today". |
+| `exercise_equivalencies` | As drawn, plus `data_source_id` (required) and timestamps; UQ `(original_exercise_id, alternative_exercise_id)`; `reviewed_by` and `reviewed_at` set together. Seeded with the science spec §5 table, unreviewed. | Rule 11; reviewed pairs outrank computed ones. |
+| `exercises` | New `resistance_ceiling` (`high`, `medium`, `low`, or null = judged from equipment). | Resistance adequacy (ADR 0013). |
+
+### 4d. Deltas made in M5 (section 5, ADR 0014)
+
+| Table | Delta | Why |
+|---|---|---|
+| `progression_history` | Adds `exercise_session_id` (UQ: one recommendation per performed exercise), `new_sets`, `new_duration_s`, `method`, `engine_version`; `evidence` is a list of `{name, value}`. | Finishing twice is harmless; every row says which engine made it. |
+| `personal_records` | Adds `exercise_session_id`, `set_log_id` (UQ with `record_type`), `distance_m` (best time per distance), `achieved_on`. | A record points at the set that made it. |
+| `recovery_logs` | Built now (was M9) and used for the readiness check; `source in ('user_entered','measured')`. No separate `readiness_checks` table. | One daily log for M5 and M9. |
+
+### 4e. Deltas made in M6 + M7 (sections 6 and 7, ADR 0015)
+
+| Table | Delta | Why |
+|---|---|---|
+| `barcode_products` | **New.** Open Food Facts products by `barcode` (UQ), with nutrients, `serving_g`, `fetched_at` and `data_source_id` (ODbL, share-alike). | ODbL rows stay separable (ADR 0007). |
+| `food_logs` | Adds `barcode_product_id` (a log points at a food, a recipe or a barcode product) and `serving_label` (frozen with the nutrient snapshot). | History does not change when a food does. |
+| `food_items` | Adds `yield_formula`, `diet_class` (`vegan`, `vegetarian`, `egg`, `meat`, `fish`; null = not plannable), `restriction_tags`, `planner_roles`, `cost_level` (1–3), `prep_minutes`, `plan_by_serving`. Trigram index on `name`; a user's custom food names are unique while not deleted. | Raw/cooked yields and the planner's hard filters. |
+| `food_servings` | Adds `is_draft`. | Household measures await dietitian review. |
+| `nutrition_goals` | Adds `surplus_pct`, `day_type_targets`; one `active` goal per user (partial UQ). | Gain goals and the day-type switch. |
+| `calorie_target_history` | Adds `maintenance_kcal`, `maintenance_source` (`formula` or `observed`); check that 4P + 4C + 9F reconcile within 2% or 5 kcal. | Every target says what it was built on. |
+| `maintenance_estimates` | Adds `base_maintenance_kcal`; status adds `no_change` (a change under the noise threshold). | The figure the proposal was compared with. |
+| `diet_plans` | Adds `day_targets` (the targets each day was solved for). | Plans are checked against what they were built for. |
+| `user_preferences` | `maintenance_auto_adjust` is used (default off). | Spec §7: never change targets silently. |
 
 ## 5. Live workouts and progression
 
@@ -806,25 +847,30 @@ erDiagram
         uuid id PK
         uuid user_id FK
         text title
-        timestamptz deleted_at
+        timestamptz updated_at
     }
     coach_messages {
         uuid id PK
         uuid conversation_id FK
         uuid user_id FK
-        text role "user|assistant|tool"
+        text role "user|assistant"
         text content
-        jsonb tool_calls
-        int prompt_tokens
-        int completion_tokens
+        jsonb cards "tool results shown with the reply"
+        text mode "rules|llm"
+        text model
+        int input_tokens
+        int output_tokens
+        numeric cost_usd
     }
     pending_actions {
         uuid id PK
         uuid user_id FK
         uuid coach_message_id FK
-        text action_type "workout_change|calorie_target|meal_plan|exercise_swap|maintenance_adjust"
+        text action_type "calorie_target|exercise_swap|maintenance_adjust"
+        text summary
         jsonb payload
-        text status "pending|confirmed|declined|expired"
+        text status "pending|confirmed|declined|expired|failed"
+        jsonb result
         timestamptz decided_at
         timestamptz expires_at
     }
@@ -832,6 +878,7 @@ erDiagram
         uuid id PK
         uuid user_id FK
         text origin "coach|progression|maintenance|planner|diet"
+        text kind "chat|refusal|validator_fallback|llm_unavailable|proposal|confirm|decline"
         text model_or_engine_version
         jsonb inputs_ref
         jsonb output
@@ -841,9 +888,16 @@ erDiagram
 
 | Table | Constraints and notes |
 |---|---|
-| `coach_conversations`, `coach_messages` | **SD** on conversations. Free-text content: app-level encryption decision is deferred to an ADR in M8. |
+| `coach_conversations`, `coach_messages` | Deleting a conversation is a **hard delete** (built in M8; was planned as SD). No app-level encryption of message text (ADR 0016). |
 | `pending_actions` | The only way the coach (or any engine) changes user data: a row here that the **user** confirms. Payload is re-validated against safety rails at confirmation time, not only at proposal time. |
-| `recommendation_audit_logs` | **IMM**. `validator_result` records the number-check of coach output against tool results. |
+| `recommendation_audit_logs` | **IMM**. `validator_result` records the number-check of coach output against tool results. Hashes and versions only, never message text. `user_id` is set to null when the account is deleted. |
+
+### 8a. Added in M9 (ADR 0017)
+
+| Table | Columns and notes |
+|---|---|
+| `sync_changes` | **New, append-only.** `id` (uuid7, the feed cursor), `user_id` FK, `resource` (check: `workout_session`, `food_log`, `weight_log`, `recovery_log`), `resource_id` (null for a whole-day change), `local_date`, `created_at`. Index (`user_id`, `id`). References only, never row copies. Written in the same transaction as the change. Owned: in the export and deleted with the account. |
+| `habit_logs` | No schema change. An import (`source = measured`) never overwrites a `user_entered` row for the same day. |
 
 ---
 
@@ -868,7 +922,7 @@ erDiagram
 ## 10. Open questions for the product owner
 
 1. Spec §19 entity list: anything named there that is missing here?
-2. Spec §8 "five equipment states": exact names?
+2. ~~Spec §8 "five equipment states": exact names?~~ Chosen in M4: ADR 0013.
 3. Spec §5 "six programme categories": exact names?
 4. Spec §3 onboarding fields: any field not covered by `user_profiles` / `user_preferences`?
-5. Should `coach_messages.content` and workout/food `notes` be app-level encrypted (cost: no server-side search)?
+5. ~~Should `coach_messages.content` and workout/food `notes` be app-level encrypted?~~ No: ADR 0016 (encryption at rest is an infrastructure matter).

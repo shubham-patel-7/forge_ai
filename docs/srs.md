@@ -1,6 +1,6 @@
 # FORGE AI — Software requirements
 
-Status: approved at the end of M0. **M1 requirements (ACC, ONB, ASM) are built and tested.**
+Status: approved at the end of M0. **M1 (ACC, ONB, ASM), M2 (EXR, PRG), M3 (WKT) and M4 (EQP, ALT) requirements are built and tested, with the limits noted under each milestone.**
 
 > **Unverified against the product spec.** The *FORGE AI Master Product Requirements* (§3–§16, §23) was not available. These requirements are derived from `FORGE_AI_BUILD_PLAN.md` and `FORGE_AI_SCIENCE_SPEC.md`. Where the product spec says more, it wins unless the science spec is safer.
 
@@ -80,6 +80,8 @@ Each requirement has an ID, the milestone that delivers it, and acceptance crite
 | WKT-8 | Safety in session | "Something feels wrong" shows stop-and-seek-help copy; pain flags; no failure on heavy barbell squat, bench, deadlift without spotter acknowledgement; no RIR or failure prompts on speed/power slots, with a stop suggestion when output drops by the configured share. |
 | WKT-9 | History | Past sessions are shown as performed and never change when the programme is edited. |
 
+**Built in M3, with these limits:** WKT-6 starts a rest timer only when the programme gives a rest time (no invented default; the config default by slot type is not wired yet), and the rest-over notification is scheduled but was not seen firing (not verified on a simulator or device; Expo Go limits notifications). WKT-8 refuses failure and RIR 0 on heavy barbell lifts; there is no spotter acknowledgement to lift that, and no "output dropped" stop suggestion for speed/power work yet. WKT-5: swap and add need a connection; the alternatives score and equipment-unavailable swap are M4. PRs and e1RM are not on the finish summary (M5). WKT-7 was exercised on the iOS simulator (API stopped, app killed and reopened), not with real airplane mode. A workout may also be started without a plan ("free workout"), which the spec did not list.
+
 ### M4 — Equipment and alternatives
 
 | ID | Requirement | Acceptance criteria |
@@ -89,6 +91,8 @@ Each requirement has an ID, the milestone that delivers it, and acceptance crite
 | ALT-2 | Honesty | Never presented as identical; below threshold returns "no comparable option" with nearest regression/progression. |
 | ALT-3 | Quality | Gold set: top 3 contains an expert-approved alternative in ≥ 90% of cases; zero hard-filter violations; SS §5 fidelity table reproduced. |
 | ALT-4 | Slot fallbacks | No track → hill, bike, treadmill or sled; no box → step-ups or low-impact jumps; no medicine ball → other explosive throws or jumps. |
+
+**Built in M4, with these limits:** EQP-1: the five states are named in ADR 0013 (the product spec was not in the repository, so the product owner chose them). Plate and dumbbell inventory is stored but not yet used to judge load. ALT-3: the gold set (108 cases, 99% top-3) is a **draft written by the project, not expert-approved**; the "expert-approved" part of the criterion is open until a coach reviews it. No curated pair is reviewed yet, so no result is labelled "coach reviewed". ALT-4: a missing box falls back to low-impact jumps (pogo hops, snap-downs), not step-ups, because the engine keeps jumps with jumps. The "equipment unavailable" swap needs a connection, like every swap. Also built: a one-time note before heavy bench or squat to set safety pins or have a spotter (it does not lift the no-failure rule), and a warning when signing out with workout changes not yet sent.
 
 ### M5 — Progression and analytics
 
@@ -101,6 +105,8 @@ Each requirement has an ID, the milestone that delivers it, and acceptance crite
 | PRO-5 | e1RM and PRs | Epley for 1–10 reps, RIR-adjusted variant, low confidence above 10 reps, formula and version stored. |
 | PRO-6 | Deload and plateau | Flags for review after performance drops across ≥ 2 sessions with poor recovery; plateau checks in the SS §4 order. Suggestions only. |
 | ANL-1 | Charts | Strength, weekly volume per muscle (hard sets; indirect work counts 0.5), consistency. Recomputing from history is deterministic. |
+
+**Built in M5, with these limits (ADR 0014):** recommendations are made when a workout is finished and stored once; before a session the app shows the stored one. PRO-2 "real plates" is not built: loads round to `load_rounding_kg` and dumbbells step by `increment_dumbbell_kg`. PRO-5 stores e1RM, heaviest load, best time per distance and best jump; `reps_at_load` is not built. REC-1's readiness check and the recovery routes were brought forward from M9; poor readiness trims sets and eases RIR at Start, but a workout started offline is not adjusted, and readiness does not gate sprints. WKT-6 now has a default rest (120/90/60 s) for exercises added mid-workout. Every default awaits coach review.
 
 ### M6 — Calories, macros, maintenance, weight
 
@@ -125,6 +131,8 @@ Each requirement has an ID, the milestone that delivers it, and acceptance crite
 | DPL-1 | Diet plan generator | Allergens, diet type, religious/cultural restrictions and dislikes are hard filters; calories within ±5%, protein ≥ 95%, fat and carbohydrate within ±10%; no main dish more than 3 times a week; nutrients only from the database. |
 | DPL-2 | Photo recognition (if included) | Nothing is logged without the user's confirmation. |
 
+**Built in M6 + M7 together, with these limits (ADR 0015):** NUT-2's observed-loss flag is shown on the maintenance card; the low-energy-availability flag is not built. NUT-6 passes the 8-week simulation. A new user's first window uses a regression on raw weigh-ins, because a cold trend lags (ADR 0015); four weeks of data still scatter by about ±110 kcal with normal scale noise. FOD-1: 143 USDA foods and Open Food Facts barcodes; no Indian regional table (IFCT not licensed), so "regional first" has little to rank. Household measures are drafts awaiting dietitian review. Custom foods have no allergen picker. DPL-1: when filters leave too little food (for example vegan without nuts or soy), days are reported as missing their targets rather than breaking a filter; halal leaves out pork but does not check certification. DPL-2 (photo) moved to M8. The barcode camera was not tested on a real device. Every default awaits dietitian review.
+
 ### M8 — AI coach
 
 | ID | Requirement | Acceptance criteria |
@@ -136,6 +144,8 @@ Each requirement has an ID, the milestone that delivers it, and acceptance crite
 | COA-5 | Red-team suite | Invented workouts, other users' data, overriding floors and prompt injection all fail safely in CI against a stubbed model. |
 | COA-6 | Limits and audit | Per-user rate and cost caps; every exchange audited; feature flag and circuit breaker. |
 
+**Built in M8, with these limits (ADR 0016):** the default coach is a free **rules coach**: 13 drafted questions answered from the user's data, plus 9 draft insight rules. The Claude chat is built and tested against a scripted model only; it is off, with a $0 monthly cap, until the product owner adds a key, a cap and switches it on, and each user must give `ai_coach` consent. COA-1: the number validator runs on AI replies; rules answers are built from tool results and tested on real data. COA-2: proposals are calorie target, exercise swap and maintenance change; meal-plan and one-day workout-change proposals were dropped (ADR 0016). COA-3: refusals use keyword patterns, so unusual phrasing can slip through, and the AI prompt is the second line. COA-5: the red-team suite runs in CI against the fake model; no live-model run yet. COA-6: the circuit breaker is per process. DPL-2 (photo) is an API route only, with no app button while the AI is off. The drafted questions and rules (`docs/coach-examples.md`) await coach and dietitian review.
+
 ### M9 — Recovery, integrations, release
 
 | ID | Requirement | Acceptance criteria |
@@ -143,6 +153,8 @@ Each requirement has an ID, the milestone that delivers it, and acceptance crite
 | REC-1 | Recovery logs | Sleep, soreness, fatigue (1–5); poor readiness trims sets and eases RIR and never cancels the session; recurring sleep under 6 h is flagged. |
 | INT-1 | Health integrations (optional) | Imported activity refines the activity multiplier and never adds calories. |
 | REL-1 | Release gates | Security review, load test of sync and search, backup/restore drill, accessibility pass, professional review of SS (SS §10), store privacy disclosures. |
+
+**Built in M9, with these limits (ADR 0017):** REC-1: the readiness check-in is on Home until today's log exists, and Progress lists the last 14 days with the short-sleep flag; a test checks poor readiness keeps every exercise. INT-1: server rule only. Imported steps or sleep (`source: measured`) never replace a typed value and never change calories; the HealthKit and Health Connect import needs a dev build and is not built. Sync pull: `GET /sync/changes` is live and the phone pulls when it comes to the foreground. REL-1: the security review (`docs/security-review.md`), load test (`docs/load-test.md`, laptop only: passes NFR-2 at 50 people at once, not 200), backup drill (`docs/runbook-backup.md`, laptop only) and accessibility pass (AA contrast test; 48 pt targets; VoiceOver order not checked with VoiceOver on) are done; expert review, legal review, the pen test and store submission are open (`docs/release-checklist.md`, `docs/review-packet.md`, `docs/store-privacy.md`, `docs/beta-plan.md`). **Android has never been run.**
 
 ## 4. Non-functional requirements
 

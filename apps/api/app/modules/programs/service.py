@@ -15,6 +15,7 @@ from app import seed
 from app.common.ids import uuid7
 from app.common.time import local_today, utcnow
 from app.db.models import (
+    PLAN_STATES,
     Equipment,
     Exercise,
     ProgramDay,
@@ -38,6 +39,7 @@ from app.modules.exercises import service as exercise_service
 from app.modules.nutrition import service as nutrition
 from app.modules.profiles import service as profiles
 from app.modules.programs import schemas as out
+from app.modules.progression import service as progression
 
 PLANNER_VERSION = "rules-1"
 CATEGORIES = tuple(seed.programmes()["categories"])
@@ -68,7 +70,7 @@ async def athlete_for(
     equipment = await session.execute(
         select(Equipment.slug)
         .join(UserEquipment, UserEquipment.equipment_id == Equipment.id)
-        .where(UserEquipment.user_id == user_id)
+        .where(UserEquipment.user_id == user_id, UserEquipment.state.in_(PLAN_STATES))
     )
     limitations = set(
         (
@@ -747,4 +749,38 @@ async def today(
         return None, week.week_number, week.phase_name, [], "rest"
     flags = planner.week_flags(_domain_weeks(version)[index], cfg).get(day.day_index, [])
     kind = {"rest": "rest", "play": "play"}.get(day.intensity_tag, "training")
+    if kind == "training" and (
+        await progression.readiness_today(session, user_id, local_date, cfg) == "poor"
+    ):  # the same change workouts.start applies, shown before Start
+        for slot in day.slots:
+            raw = slot.prescription.model_dump(exclude_none=True)
+            slot.prescription = out.Prescription.model_validate(
+                progression.adjusted(raw, "poor", cfg)
+            )
+        flags = [*flags, "Readiness is low today, so sets are trimmed and effort is easier."]
     return day, week.week_number, week.phase_name, flags, kind
+
+
+async def week_intensities(
+    session: AsyncSession, user_id: UUID, local_date: date
+) -> list[str] | None:
+    """Intensity tag for each weekday (Mon-Sun) of the active programme week containing the
+    date; days without a session are rest. None when no programme is running that week."""
+    program = (
+        await session.execute(
+            select(TrainingProgram).where(
+                TrainingProgram.user_id == user_id,
+                TrainingProgram.status == "active",
+                TrainingProgram.deleted_at.is_(None),
+            )
+        )
+    ).scalar_one_or_none()
+    if program is None or program.activated_on is None:
+        return None
+    version = await _version_out(session, user_id, (await _versions(session, program.id))[-1])
+    start = program.activated_on - timedelta(days=program.activated_on.weekday())
+    index = max(0, (local_date - start).days // 7)
+    if index >= len(version.weeks):
+        return None
+    tags = {d.day_index: d.intensity_tag for d in version.weeks[index].days}
+    return [tags.get(i, "rest") for i in range(7)]

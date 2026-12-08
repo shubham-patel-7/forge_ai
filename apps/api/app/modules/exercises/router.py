@@ -1,4 +1,4 @@
-"""Exercise library and, from M4, smart alternatives."""
+"""Exercise library and smart alternatives."""
 
 from uuid import UUID
 
@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Query
 
 from app.common.schemas import Cursor, Limit, LoggingModality, Page
 from app.deps import CurrentUser, SessionDep, current_user
-from app.errors import planned
+from app.modules.exercises import alternatives as alternatives_service
 from app.modules.exercises import service
 from app.modules.exercises.schemas import (
     AlternativesRequest,
@@ -61,8 +61,10 @@ async def create_exercise(body: ExerciseCreate, ctx: CurrentUser, session: Sessi
     response_model=AlternativesResponse,
     summary="3-5 alternatives with fidelity labels, or an honest 'no comparable option'",
 )
-async def alternatives(body: AlternativesRequest) -> AlternativesResponse:
-    planned("M4")
+async def alternatives(
+    body: AlternativesRequest, ctx: CurrentUser, session: SessionDep
+) -> AlternativesResponse:
+    return await alternatives_service.alternatives(session, ctx.user_id, body)
 
 
 @router.get("/{exercise_id}", response_model=Exercise, summary="Exercise detail")

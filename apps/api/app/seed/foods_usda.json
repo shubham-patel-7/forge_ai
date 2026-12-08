@@ -1,0 +1,6261 @@
+{
+ "source": {
+  "name": "USDA FoodData Central: SR Legacy (April 2018)",
+  "licence": "Public domain (CC0 1.0 Universal)",
+  "licence_url": "https://fdc.nal.usda.gov/download-datasets",
+  "attribution": "U.S. Department of Agriculture, Agricultural Research Service. FoodData Central: SR Legacy, 2018. fdc.nal.usda.gov",
+  "share_alike": false
+ },
+ "roles": {
+  "b_grain": {
+   "min": 30,
+   "max": 120,
+   "step": 5
+  },
+  "b_protein": {
+   "min": 100,
+   "max": 350,
+   "step": 10
+  },
+  "grain": {
+   "min": 80,
+   "max": 400,
+   "step": 10
+  },
+  "main": {
+   "min": 100,
+   "max": 350,
+   "step": 10
+  },
+  "veg": {
+   "min": 100,
+   "max": 300,
+   "step": 10
+  },
+  "dairy": {
+   "min": 100,
+   "max": 300,
+   "step": 10
+  },
+  "fruit": {
+   "min": 80,
+   "max": 250,
+   "step": 10
+  },
+  "fat": {
+   "min": 5,
+   "max": 30,
+   "step": 5
+  },
+  "nuts": {
+   "min": 10,
+   "max": 40,
+   "step": 5
+  },
+  "shake": {
+   "min": 25,
+   "max": 40,
+   "step": 5
+  }
+ },
+ "foods": [
+  {
+   "external_id": "174832",
+   "name": "Almond milk, unsweetened",
+   "usda_name": "Beverages, almond milk, unsweetened, shelf stable",
+   "state": "as_sold",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 1.31,
+    "energy_kcal": 15.0,
+    "fat_g": 0.96,
+    "fibre_g": 0.2,
+    "protein_g": 0.4,
+    "saturated_fat_g": 0.08,
+    "sodium_mg": 72.0,
+    "sugars_g": 0.81
+   },
+   "servings": [
+    {
+     "label": "1 cup",
+     "grams": 262.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [
+    "nuts"
+   ],
+   "tags": [],
+   "roles": [],
+   "region": null,
+   "cost": 2,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "170567",
+   "name": "Almonds",
+   "usda_name": "Nuts, almonds",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 21.55,
+    "energy_kcal": 579.0,
+    "fat_g": 49.93,
+    "fibre_g": 12.5,
+    "protein_g": 21.15,
+    "saturated_fat_g": 3.802,
+    "sodium_mg": 1.0,
+    "sugars_g": 4.35
+   },
+   "servings": [
+    {
+     "label": "1 cup, whole",
+     "grams": 143.0,
+     "draft": false
+    },
+    {
+     "label": "1 cup, sliced",
+     "grams": 92.0,
+     "draft": false
+    },
+    {
+     "label": "1 cup, slivered",
+     "grams": 108.0,
+     "draft": false
+    },
+    {
+     "label": "1 cup, ground",
+     "grams": 95.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [
+    "nuts"
+   ],
+   "tags": [],
+   "roles": [
+    "nuts"
+   ],
+   "region": null,
+   "cost": 3,
+   "prep_min": 0,
+   "step": null
+  },
+  {
+   "external_id": "171688",
+   "name": "Apple",
+   "usda_name": "Apples, raw, with skin (Includes foods for USDA's Food Distribution Program)",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 13.81,
+    "energy_kcal": 52.0,
+    "fat_g": 0.17,
+    "fibre_g": 2.4,
+    "protein_g": 0.26,
+    "saturated_fat_g": 0.028,
+    "sodium_mg": 1.0,
+    "sugars_g": 10.39
+   },
+   "servings": [
+    {
+     "label": "1 cup, quartered or chopped",
+     "grams": 125.0,
+     "draft": false
+    },
+    {
+     "label": "1 cup slices",
+     "grams": 109.0,
+     "draft": false
+    },
+    {
+     "label": "1 large (3-1/4\" dia)",
+     "grams": 223.0,
+     "draft": false
+    },
+    {
+     "label": "1 medium (3\" dia)",
+     "grams": 182.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [
+    "fruit"
+   ],
+   "region": null,
+   "cost": 2,
+   "prep_min": 1,
+   "step": null
+  },
+  {
+   "external_id": "173944",
+   "name": "Banana",
+   "usda_name": "Bananas, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 22.84,
+    "energy_kcal": 89.0,
+    "fat_g": 0.33,
+    "fibre_g": 2.6,
+    "protein_g": 1.09,
+    "saturated_fat_g": 0.112,
+    "sodium_mg": 1.0,
+    "sugars_g": 12.23
+   },
+   "servings": [
+    {
+     "label": "1 cup, mashed",
+     "grams": 225.0,
+     "draft": false
+    },
+    {
+     "label": "1 cup, sliced",
+     "grams": 150.0,
+     "draft": false
+    },
+    {
+     "label": "1 extra small (less than 6\" long)",
+     "grams": 81.0,
+     "draft": false
+    },
+    {
+     "label": "1 small (6\" to 6-7/8\" long)",
+     "grams": 101.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [
+    "fruit"
+   ],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 1,
+   "step": null
+  },
+  {
+   "external_id": "174031",
+   "name": "Beef, minced 90% lean, cooked",
+   "usda_name": "Beef, ground, 90% lean meat / 10% fat, patty, cooked, broiled",
+   "state": "cooked",
+   "raw_external_id": "174030",
+   "yield_factor": 0.77,
+   "yield_formula": "protein_mass_balance/1",
+   "per_100g": {
+    "carbs_g": 0.0,
+    "energy_kcal": 217.0,
+    "fat_g": 11.75,
+    "fibre_g": 0.0,
+    "protein_g": 26.11,
+    "saturated_fat_g": 4.628,
+    "sodium_mg": 68.0,
+    "sugars_g": 0.0
+   },
+   "servings": [
+    {
+     "label": "3 oz",
+     "grams": 85.0,
+     "draft": false
+    }
+   ],
+   "diet": "meat",
+   "allergens": [],
+   "tags": [
+    "beef"
+   ],
+   "roles": [
+    "main"
+   ],
+   "region": null,
+   "cost": 2,
+   "prep_min": 20,
+   "step": null
+  },
+  {
+   "external_id": "174030",
+   "name": "Beef, minced 90% lean, raw",
+   "usda_name": "Beef, ground, 90% lean meat / 10% fat, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 0.0,
+    "energy_kcal": 176.0,
+    "fat_g": 10.0,
+    "fibre_g": 0.0,
+    "protein_g": 20.0,
+    "saturated_fat_g": 3.927,
+    "sodium_mg": 66.0,
+    "sugars_g": 0.0
+   },
+   "servings": [
+    {
+     "label": "4 oz",
+     "grams": 113.0,
+     "draft": false
+    }
+   ],
+   "diet": "meat",
+   "allergens": [],
+   "tags": [
+    "beef"
+   ],
+   "roles": [],
+   "region": null,
+   "cost": 2,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "169145",
+   "name": "Beetroot, raw",
+   "usda_name": "Beets, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 9.56,
+    "energy_kcal": 43.0,
+    "fat_g": 0.17,
+    "fibre_g": 2.8,
+    "protein_g": 1.61,
+    "saturated_fat_g": 0.027,
+    "sodium_mg": 78.0,
+    "sugars_g": 6.76
+   },
+   "servings": [
+    {
+     "label": "1 cup",
+     "grams": 136.0,
+     "draft": false
+    },
+    {
+     "label": "1 beet (2\" dia)",
+     "grams": 82.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [
+    "root"
+   ],
+   "roles": [],
+   "region": null,
+   "cost": 1,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "173735",
+   "name": "Black beans, cooked",
+   "usda_name": "Beans, black, mature seeds, cooked, boiled, without salt",
+   "state": "cooked",
+   "raw_external_id": "173734",
+   "yield_factor": 2.44,
+   "yield_formula": "protein_mass_balance/1",
+   "per_100g": {
+    "carbs_g": 23.71,
+    "energy_kcal": 132.0,
+    "fat_g": 0.54,
+    "fibre_g": 8.7,
+    "protein_g": 8.86,
+    "saturated_fat_g": 0.139,
+    "sodium_mg": 1.0,
+    "sugars_g": 0.32
+   },
+   "servings": [
+    {
+     "label": "1 cup",
+     "grams": 172.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [
+    "main"
+   ],
+   "region": null,
+   "cost": 1,
+   "prep_min": 45,
+   "step": null
+  },
+  {
+   "external_id": "173734",
+   "name": "Black beans, raw",
+   "usda_name": "Beans, black, mature seeds, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 62.36,
+    "energy_kcal": 341.0,
+    "fat_g": 1.42,
+    "fibre_g": 15.5,
+    "protein_g": 21.6,
+    "saturated_fat_g": 0.366,
+    "sodium_mg": 5.0,
+    "sugars_g": 2.12
+   },
+   "servings": [
+    {
+     "label": "1 cup",
+     "grams": 194.0,
+     "draft": false
+    },
+    {
+     "label": "1 tbsp",
+     "grams": 12.1,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [],
+   "region": null,
+   "cost": 1,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "173759",
+   "name": "Black-eyed peas (lobia), cooked",
+   "usda_name": "Cowpeas, common (blackeyes, crowder, southern), mature seeds, cooked, boiled, without salt",
+   "state": "cooked",
+   "raw_external_id": "173758",
+   "yield_factor": 3.04,
+   "yield_formula": "protein_mass_balance/1",
+   "per_100g": {
+    "carbs_g": 20.76,
+    "energy_kcal": 116.0,
+    "fat_g": 0.53,
+    "fibre_g": 6.5,
+    "protein_g": 7.73,
+    "saturated_fat_g": 0.138,
+    "sodium_mg": 4.0,
+    "sugars_g": 3.3
+   },
+   "servings": [
+    {
+     "label": "1 cup",
+     "grams": 171.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [
+    "main"
+   ],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 40,
+   "step": null
+  },
+  {
+   "external_id": "173758",
+   "name": "Black-eyed peas (lobia), raw",
+   "usda_name": "Cowpeas, common (blackeyes, crowder, southern), mature seeds, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 60.03,
+    "energy_kcal": 336.0,
+    "fat_g": 1.26,
+    "fibre_g": 10.6,
+    "protein_g": 23.52,
+    "saturated_fat_g": 0.331,
+    "sodium_mg": 16.0,
+    "sugars_g": 6.9
+   },
+   "servings": [
+    {
+     "label": "1 cup",
+     "grams": 167.0,
+     "draft": false
+    },
+    {
+     "label": "1 tbsp",
+     "grams": 10.5,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "169233",
+   "name": "Bottle gourd (lauki), cooked",
+   "usda_name": "Gourd, white-flowered (calabash), cooked, boiled, drained, without salt",
+   "state": "cooked",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 3.69,
+    "energy_kcal": 15.0,
+    "fat_g": 0.02,
+    "fibre_g": 1.2,
+    "protein_g": 0.6,
+    "saturated_fat_g": 0.002,
+    "sodium_mg": 2.0
+   },
+   "servings": [
+    {
+     "label": "1 cup (1\" cubes)",
+     "grams": 146.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [
+    "veg"
+   ],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 20,
+   "step": null
+  },
+  {
+   "external_id": "169232",
+   "name": "Bottle gourd (lauki), raw",
+   "usda_name": "Gourd, white-flowered (calabash), raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 3.39,
+    "energy_kcal": 14.0,
+    "fat_g": 0.02,
+    "fibre_g": 0.5,
+    "protein_g": 0.62,
+    "saturated_fat_g": 0.002,
+    "sodium_mg": 2.0
+   },
+   "servings": [
+    {
+     "label": "0.5 cup (1\" pieces)",
+     "grams": 58.0,
+     "draft": false
+    },
+    {
+     "label": "1 gourd",
+     "grams": 771.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "174924",
+   "name": "Bread, white",
+   "usda_name": "Bread, white, commercially prepared (includes soft bread crumbs)",
+   "state": "as_sold",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 49.42,
+    "energy_kcal": 266.0,
+    "fat_g": 3.33,
+    "fibre_g": 2.7,
+    "protein_g": 8.85,
+    "saturated_fat_g": 0.698,
+    "sodium_mg": 490.0,
+    "sugars_g": 5.67
+   },
+   "servings": [
+    {
+     "label": "1 slice",
+     "grams": 29.0,
+     "draft": false
+    },
+    {
+     "label": "1 oz",
+     "grams": 28.35,
+     "draft": false
+    },
+    {
+     "label": "1 cup, crumbs",
+     "grams": 45.0,
+     "draft": false
+    },
+    {
+     "label": "1 cup, cubes",
+     "grams": 35.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [
+    "gluten"
+   ],
+   "tags": [],
+   "roles": [],
+   "region": null,
+   "cost": 1,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "172688",
+   "name": "Bread, whole wheat",
+   "usda_name": "Bread, whole-wheat, commercially prepared",
+   "state": "as_sold",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 42.71,
+    "energy_kcal": 252.0,
+    "fat_g": 3.5,
+    "fibre_g": 6.0,
+    "protein_g": 12.45,
+    "saturated_fat_g": 0.722,
+    "sodium_mg": 455.0,
+    "sugars_g": 4.34
+   },
+   "servings": [
+    {
+     "label": "slice",
+     "grams": 32.0,
+     "draft": true,
+     "default": true
+    },
+    {
+     "label": "1 slice",
+     "grams": 32.0,
+     "draft": false
+    },
+    {
+     "label": "1 oz",
+     "grams": 28.35,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [
+    "gluten"
+   ],
+   "tags": [],
+   "roles": [
+    "b_grain"
+   ],
+   "region": null,
+   "cost": 1,
+   "prep_min": 2,
+   "step": "serving"
+  },
+  {
+   "external_id": "169967",
+   "name": "Broccoli, cooked",
+   "usda_name": "Broccoli, cooked, boiled, drained, without salt",
+   "state": "cooked",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 7.18,
+    "energy_kcal": 35.0,
+    "fat_g": 0.41,
+    "fibre_g": 3.3,
+    "protein_g": 2.38,
+    "saturated_fat_g": 0.079,
+    "sodium_mg": 41.0,
+    "sugars_g": 1.39
+   },
+   "servings": [
+    {
+     "label": "0.5 cup, chopped",
+     "grams": 78.0,
+     "draft": false
+    },
+    {
+     "label": "1 stalk, large (11\"-12\" long)",
+     "grams": 280.0,
+     "draft": false
+    },
+    {
+     "label": "1 stalk, medium (7-1/2\" - 8\" long)",
+     "grams": 180.0,
+     "draft": false
+    },
+    {
+     "label": "1 stalk, small (5\" long)",
+     "grams": 140.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [
+    "veg"
+   ],
+   "region": null,
+   "cost": 2,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "170379",
+   "name": "Broccoli, raw",
+   "usda_name": "Broccoli, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 6.64,
+    "energy_kcal": 34.0,
+    "fat_g": 0.37,
+    "fibre_g": 2.6,
+    "protein_g": 2.82,
+    "saturated_fat_g": 0.114,
+    "sodium_mg": 33.0,
+    "sugars_g": 1.7
+   },
+   "servings": [
+    {
+     "label": "1 cup chopped",
+     "grams": 91.0,
+     "draft": false
+    },
+    {
+     "label": "1 bunch",
+     "grams": 608.0,
+     "draft": false
+    },
+    {
+     "label": "1 spear (about 5\" long)",
+     "grams": 31.0,
+     "draft": false
+    },
+    {
+     "label": "1 stalk",
+     "grams": 151.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [],
+   "region": null,
+   "cost": 2,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "173430",
+   "name": "Butter, unsalted",
+   "usda_name": "Butter, without salt",
+   "state": "as_sold",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 0.06,
+    "energy_kcal": 717.0,
+    "fat_g": 81.11,
+    "fibre_g": 0.0,
+    "protein_g": 0.85,
+    "saturated_fat_g": 50.489,
+    "sodium_mg": 11.0,
+    "sugars_g": 0.06
+   },
+   "servings": [
+    {
+     "label": "1 pat (1\" sq, 1/3\" high)",
+     "grams": 5.0,
+     "draft": false
+    },
+    {
+     "label": "1 tbsp",
+     "grams": 14.2,
+     "draft": false
+    },
+    {
+     "label": "1 cup",
+     "grams": 227.0,
+     "draft": false
+    },
+    {
+     "label": "1 stick",
+     "grams": 113.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegetarian",
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "roles": [],
+   "region": null,
+   "cost": 2,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "169976",
+   "name": "Cabbage, cooked",
+   "usda_name": "Cabbage, cooked, boiled, drained, without salt",
+   "state": "cooked",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 5.51,
+    "energy_kcal": 23.0,
+    "fat_g": 0.06,
+    "fibre_g": 1.9,
+    "protein_g": 1.27,
+    "saturated_fat_g": 0.0,
+    "sodium_mg": 8.0,
+    "sugars_g": 2.79
+   },
+   "servings": [
+    {
+     "label": "0.5 cup, shredded",
+     "grams": 75.0,
+     "draft": false
+    },
+    {
+     "label": "1 head",
+     "grams": 1262.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [
+    "veg"
+   ],
+   "region": null,
+   "cost": 1,
+   "prep_min": 15,
+   "step": null
+  },
+  {
+   "external_id": "169975",
+   "name": "Cabbage, raw",
+   "usda_name": "Cabbage, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 5.8,
+    "energy_kcal": 25.0,
+    "fat_g": 0.1,
+    "fibre_g": 2.5,
+    "protein_g": 1.28,
+    "saturated_fat_g": 0.034,
+    "sodium_mg": 18.0,
+    "sugars_g": 3.2
+   },
+   "servings": [
+    {
+     "label": "1 cup, chopped",
+     "grams": 89.0,
+     "draft": false
+    },
+    {
+     "label": "1 cup, shredded",
+     "grams": 70.0,
+     "draft": false
+    },
+    {
+     "label": "1 head, large (about 7\" dia)",
+     "grams": 1248.0,
+     "draft": false
+    },
+    {
+     "label": "1 leaf, large",
+     "grams": 33.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [],
+   "region": null,
+   "cost": 1,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "172336",
+   "name": "Canola oil",
+   "usda_name": "Oil, canola",
+   "state": "as_sold",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 0.0,
+    "energy_kcal": 884.0,
+    "fat_g": 100.0,
+    "fibre_g": 0.0,
+    "protein_g": 0.0,
+    "saturated_fat_g": 7.365,
+    "sodium_mg": 0.0,
+    "sugars_g": 0.0
+   },
+   "servings": [
+    {
+     "label": "1 tbsp",
+     "grams": 14.0,
+     "draft": false
+    },
+    {
+     "label": "1 cup",
+     "grams": 218.0,
+     "draft": false
+    },
+    {
+     "label": "1 tsp",
+     "grams": 4.5,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [],
+   "region": null,
+   "cost": 1,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "170393",
+   "name": "Carrot, raw",
+   "usda_name": "Carrots, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 9.58,
+    "energy_kcal": 41.0,
+    "fat_g": 0.24,
+    "fibre_g": 2.8,
+    "protein_g": 0.93,
+    "saturated_fat_g": 0.032,
+    "sodium_mg": 69.0,
+    "sugars_g": 4.74
+   },
+   "servings": [
+    {
+     "label": "1 cup chopped",
+     "grams": 128.0,
+     "draft": false
+    },
+    {
+     "label": "1 cup grated",
+     "grams": 110.0,
+     "draft": false
+    },
+    {
+     "label": "1 cup strips or slices",
+     "grams": 122.0,
+     "draft": false
+    },
+    {
+     "label": "1 large (7-1/4\" to 8-/1/2\" long)",
+     "grams": 72.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [
+    "root"
+   ],
+   "roles": [
+    "veg"
+   ],
+   "region": null,
+   "cost": 1,
+   "prep_min": 2,
+   "step": null
+  },
+  {
+   "external_id": "170162",
+   "name": "Cashews",
+   "usda_name": "Nuts, cashew nuts, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 30.19,
+    "energy_kcal": 553.0,
+    "fat_g": 43.85,
+    "fibre_g": 3.3,
+    "protein_g": 18.22,
+    "saturated_fat_g": 7.783,
+    "sodium_mg": 12.0,
+    "sugars_g": 5.91
+   },
+   "servings": [
+    {
+     "label": "1 oz",
+     "grams": 28.35,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [
+    "nuts"
+   ],
+   "tags": [],
+   "roles": [
+    "nuts"
+   ],
+   "region": null,
+   "cost": 3,
+   "prep_min": 0,
+   "step": null
+  },
+  {
+   "external_id": "170397",
+   "name": "Cauliflower (gobi), cooked",
+   "usda_name": "Cauliflower, cooked, boiled, drained, without salt",
+   "state": "cooked",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 4.11,
+    "energy_kcal": 23.0,
+    "fat_g": 0.45,
+    "fibre_g": 2.3,
+    "protein_g": 1.84,
+    "saturated_fat_g": 0.07,
+    "sodium_mg": 15.0,
+    "sugars_g": 2.08
+   },
+   "servings": [
+    {
+     "label": "0.5 cup (1\" pieces)",
+     "grams": 62.0,
+     "draft": false
+    },
+    {
+     "label": "3 flowerets",
+     "grams": 54.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [
+    "veg"
+   ],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 20,
+   "step": null
+  },
+  {
+   "external_id": "169986",
+   "name": "Cauliflower (gobi), raw",
+   "usda_name": "Cauliflower, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 4.97,
+    "energy_kcal": 25.0,
+    "fat_g": 0.28,
+    "fibre_g": 2.0,
+    "protein_g": 1.92,
+    "saturated_fat_g": 0.13,
+    "sodium_mg": 30.0,
+    "sugars_g": 1.91
+   },
+   "servings": [
+    {
+     "label": "1 cup chopped (1/2\" pieces)",
+     "grams": 107.0,
+     "draft": false
+    },
+    {
+     "label": "1 floweret",
+     "grams": 13.0,
+     "draft": false
+    },
+    {
+     "label": "1 head large (6-7\" dia.)",
+     "grams": 840.0,
+     "draft": false
+    },
+    {
+     "label": "1 head medium (5-6\" dia.)",
+     "grams": 588.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "170554",
+   "name": "Chia seeds",
+   "usda_name": "Seeds, chia seeds, dried",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 42.12,
+    "energy_kcal": 486.0,
+    "fat_g": 30.74,
+    "fibre_g": 34.4,
+    "protein_g": 16.54,
+    "saturated_fat_g": 3.33,
+    "sodium_mg": 16.0
+   },
+   "servings": [
+    {
+     "label": "1 oz",
+     "grams": 28.35,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [],
+   "region": null,
+   "cost": 2,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "171077",
+   "name": "Chicken breast, raw",
+   "usda_name": "Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 0.0,
+    "energy_kcal": 120.0,
+    "fat_g": 2.62,
+    "fibre_g": 0.0,
+    "protein_g": 22.5,
+    "saturated_fat_g": 0.563,
+    "sodium_mg": 45.0,
+    "sugars_g": 0.0
+   },
+   "servings": [
+    {
+     "label": "4 oz",
+     "grams": 113.0,
+     "draft": false
+    },
+    {
+     "label": "1 piece",
+     "grams": 272.0,
+     "draft": false
+    },
+    {
+     "label": "1 package",
+     "grams": 926.0,
+     "draft": false
+    }
+   ],
+   "diet": "meat",
+   "allergens": [],
+   "tags": [],
+   "roles": [],
+   "region": null,
+   "cost": 2,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "171477",
+   "name": "Chicken breast, roasted",
+   "usda_name": "Chicken, broilers or fryers, breast, meat only, cooked, roasted",
+   "state": "cooked",
+   "raw_external_id": "171077",
+   "yield_factor": 0.73,
+   "yield_formula": "protein_mass_balance/1",
+   "per_100g": {
+    "carbs_g": 0.0,
+    "energy_kcal": 165.0,
+    "fat_g": 3.57,
+    "fibre_g": 0.0,
+    "protein_g": 31.02,
+    "saturated_fat_g": 1.01,
+    "sodium_mg": 74.0,
+    "sugars_g": 0.0
+   },
+   "servings": [
+    {
+     "label": "1 cup, chopped or diced",
+     "grams": 140.0,
+     "draft": false
+    },
+    {
+     "label": "1 unit (yield from 1 lb ready-to-cook chicken)",
+     "grams": 52.0,
+     "draft": false
+    },
+    {
+     "label": "0.5 breast, bone and skin removed",
+     "grams": 86.0,
+     "draft": false
+    }
+   ],
+   "diet": "meat",
+   "allergens": [],
+   "tags": [],
+   "roles": [
+    "main"
+   ],
+   "region": null,
+   "cost": 2,
+   "prep_min": 30,
+   "step": null
+  },
+  {
+   "external_id": "172388",
+   "name": "Chicken thigh, roasted",
+   "usda_name": "Chicken, broilers or fryers, thigh, meat only, cooked, roasted",
+   "state": "cooked",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 0.0,
+    "energy_kcal": 179.0,
+    "fat_g": 8.15,
+    "fibre_g": 0.0,
+    "protein_g": 24.76,
+    "saturated_fat_g": 2.311,
+    "sodium_mg": 106.0,
+    "sugars_g": 0.0
+   },
+   "servings": [
+    {
+     "label": "3 oz",
+     "grams": 85.0,
+     "draft": false
+    },
+    {
+     "label": "1 thigh without skin",
+     "grams": 116.0,
+     "draft": false
+    },
+    {
+     "label": "1 thigh with skin",
+     "grams": 137.0,
+     "draft": false
+    }
+   ],
+   "diet": "meat",
+   "allergens": [],
+   "tags": [],
+   "roles": [
+    "main"
+   ],
+   "region": null,
+   "cost": 2,
+   "prep_min": 35,
+   "step": null
+  },
+  {
+   "external_id": "173757",
+   "name": "Chickpeas (chana), cooked",
+   "usda_name": "Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt",
+   "state": "cooked",
+   "raw_external_id": "173756",
+   "yield_factor": 2.31,
+   "yield_formula": "protein_mass_balance/1",
+   "per_100g": {
+    "carbs_g": 27.42,
+    "energy_kcal": 164.0,
+    "fat_g": 2.59,
+    "fibre_g": 7.6,
+    "protein_g": 8.86,
+    "saturated_fat_g": 0.269,
+    "sodium_mg": 7.0,
+    "sugars_g": 4.8
+   },
+   "servings": [
+    {
+     "label": "katori",
+     "grams": 150.0,
+     "draft": true,
+     "default": false
+    },
+    {
+     "label": "1 cup",
+     "grams": 164.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [
+    "main"
+   ],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 40,
+   "step": null
+  },
+  {
+   "external_id": "173756",
+   "name": "Chickpeas (chana), raw",
+   "usda_name": "Chickpeas (garbanzo beans, bengal gram), mature seeds, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 62.95,
+    "energy_kcal": 378.0,
+    "fat_g": 6.04,
+    "fibre_g": 12.2,
+    "protein_g": 20.47,
+    "saturated_fat_g": 0.603,
+    "sodium_mg": 24.0,
+    "sugars_g": 10.7
+   },
+   "servings": [
+    {
+     "label": "1 cup",
+     "grams": 200.0,
+     "draft": false
+    },
+    {
+     "label": "1 tbsp",
+     "grams": 12.5,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "171412",
+   "name": "Coconut oil",
+   "usda_name": "Oil, coconut",
+   "state": "as_sold",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 0.0,
+    "energy_kcal": 892.0,
+    "fat_g": 99.06,
+    "fibre_g": 0.0,
+    "protein_g": 0.0,
+    "saturated_fat_g": 82.475,
+    "sodium_mg": 0.0,
+    "sugars_g": 0.0
+   },
+   "servings": [
+    {
+     "label": "1 tbsp",
+     "grams": 13.6,
+     "draft": false
+    },
+    {
+     "label": "1 cup",
+     "grams": 218.0,
+     "draft": false
+    },
+    {
+     "label": "1 tsp",
+     "grams": 4.5,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [],
+   "region": "india",
+   "cost": 2,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "170170",
+   "name": "Coconut, desiccated",
+   "usda_name": "Nuts, coconut meat, dried (desiccated), not sweetened",
+   "state": "as_sold",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 23.65,
+    "energy_kcal": 660.0,
+    "fat_g": 64.53,
+    "fibre_g": 16.3,
+    "protein_g": 6.88,
+    "saturated_fat_g": 57.218,
+    "sodium_mg": 37.0,
+    "sugars_g": 7.35
+   },
+   "servings": [
+    {
+     "label": "1 oz",
+     "grams": 28.35,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "170169",
+   "name": "Coconut, fresh",
+   "usda_name": "Nuts, coconut meat, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 15.23,
+    "energy_kcal": 354.0,
+    "fat_g": 33.49,
+    "fibre_g": 9.0,
+    "protein_g": 3.33,
+    "saturated_fat_g": 29.698,
+    "sodium_mg": 20.0,
+    "sugars_g": 6.23
+   },
+   "servings": [
+    {
+     "label": "1 cup, shredded",
+     "grams": 80.0,
+     "draft": false
+    },
+    {
+     "label": "1 medium",
+     "grams": 397.0,
+     "draft": false
+    },
+    {
+     "label": "1 piece (2\" x 2\" x 1/2\")",
+     "grams": 45.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "171956",
+   "name": "Cod, cooked",
+   "usda_name": "Fish, cod, Atlantic, cooked, dry heat",
+   "state": "cooked",
+   "raw_external_id": "171955",
+   "yield_factor": 0.78,
+   "yield_formula": "protein_mass_balance/1",
+   "per_100g": {
+    "carbs_g": 0.0,
+    "energy_kcal": 105.0,
+    "fat_g": 0.86,
+    "fibre_g": 0.0,
+    "protein_g": 22.83,
+    "saturated_fat_g": 0.168,
+    "sodium_mg": 78.0,
+    "sugars_g": 0.0
+   },
+   "servings": [
+    {
+     "label": "3 oz",
+     "grams": 85.0,
+     "draft": false
+    },
+    {
+     "label": "1 fillet",
+     "grams": 180.0,
+     "draft": false
+    }
+   ],
+   "diet": "fish",
+   "allergens": [
+    "fish"
+   ],
+   "tags": [],
+   "roles": [],
+   "region": null,
+   "cost": 3,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "171955",
+   "name": "Cod, raw",
+   "usda_name": "Fish, cod, Atlantic, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 0.0,
+    "energy_kcal": 82.0,
+    "fat_g": 0.67,
+    "fibre_g": 0.0,
+    "protein_g": 17.81,
+    "saturated_fat_g": 0.131,
+    "sodium_mg": 54.0,
+    "sugars_g": 0.0
+   },
+   "servings": [
+    {
+     "label": "3 oz",
+     "grams": 85.0,
+     "draft": false
+    },
+    {
+     "label": "1 fillet",
+     "grams": 231.0,
+     "draft": false
+    }
+   ],
+   "diet": "fish",
+   "allergens": [
+    "fish"
+   ],
+   "tags": [],
+   "roles": [],
+   "region": null,
+   "cost": 3,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "172182",
+   "name": "Cottage cheese, low fat",
+   "usda_name": "Cheese, cottage, lowfat, 2% milkfat",
+   "state": "as_sold",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 4.76,
+    "energy_kcal": 81.0,
+    "fat_g": 2.27,
+    "fibre_g": 0.0,
+    "protein_g": 10.45,
+    "saturated_fat_g": 1.235,
+    "sodium_mg": 308.0,
+    "sugars_g": 4.0
+   },
+   "servings": [
+    {
+     "label": "4 oz",
+     "grams": 113.0,
+     "draft": false
+    },
+    {
+     "label": "1 cup (not packed)",
+     "grams": 226.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegetarian",
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "roles": [
+    "b_protein",
+    "main"
+   ],
+   "region": null,
+   "cost": 2,
+   "prep_min": 1,
+   "step": null
+  },
+  {
+   "external_id": "168409",
+   "name": "Cucumber, raw",
+   "usda_name": "Cucumber, with peel, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 3.63,
+    "energy_kcal": 15.0,
+    "fat_g": 0.11,
+    "fibre_g": 0.5,
+    "protein_g": 0.65,
+    "saturated_fat_g": 0.037,
+    "sodium_mg": 2.0,
+    "sugars_g": 1.67
+   },
+   "servings": [
+    {
+     "label": "0.5 cup slices",
+     "grams": 52.0,
+     "draft": false
+    },
+    {
+     "label": "1 cucumber (8-1/4\")",
+     "grams": 301.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [
+    "veg"
+   ],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 2,
+   "step": null
+  },
+  {
+   "external_id": "170886",
+   "name": "Curd (yogurt), low fat",
+   "usda_name": "Yogurt, plain, low fat",
+   "state": "as_sold",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 7.04,
+    "energy_kcal": 63.0,
+    "fat_g": 1.55,
+    "fibre_g": 0.0,
+    "protein_g": 5.25,
+    "saturated_fat_g": 1.0,
+    "sodium_mg": 70.0,
+    "sugars_g": 7.04
+   },
+   "servings": [
+    {
+     "label": "katori",
+     "grams": 150.0,
+     "draft": true,
+     "default": false
+    },
+    {
+     "label": "1 container (6 oz)",
+     "grams": 170.0,
+     "draft": false
+    },
+    {
+     "label": "1 container (8 oz)",
+     "grams": 227.0,
+     "draft": false
+    },
+    {
+     "label": "0.5 container (4 oz)",
+     "grams": 113.0,
+     "draft": false
+    },
+    {
+     "label": "1 cup (8 fl oz)",
+     "grams": 245.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegetarian",
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "roles": [
+    "dairy"
+   ],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 1,
+   "step": null
+  },
+  {
+   "external_id": "171284",
+   "name": "Curd (yogurt), whole milk",
+   "usda_name": "Yogurt, plain, whole milk",
+   "state": "as_sold",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 4.66,
+    "energy_kcal": 61.0,
+    "fat_g": 3.25,
+    "fibre_g": 0.0,
+    "protein_g": 3.47,
+    "saturated_fat_g": 2.096,
+    "sodium_mg": 46.0,
+    "sugars_g": 4.66
+   },
+   "servings": [
+    {
+     "label": "katori",
+     "grams": 150.0,
+     "draft": true,
+     "default": false
+    },
+    {
+     "label": "1 container (6 oz)",
+     "grams": 170.0,
+     "draft": false
+    },
+    {
+     "label": "1 container (8 oz)",
+     "grams": 227.0,
+     "draft": false
+    },
+    {
+     "label": "0.5 container (4 oz)",
+     "grams": 113.0,
+     "draft": false
+    },
+    {
+     "label": "1 cup (8 fl oz)",
+     "grams": 245.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegetarian",
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "roles": [
+    "dairy"
+   ],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 1,
+   "step": null
+  },
+  {
+   "external_id": "171726",
+   "name": "Dates, deglet noor",
+   "usda_name": "Dates, deglet noor",
+   "state": "as_sold",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 75.03,
+    "energy_kcal": 282.0,
+    "fat_g": 0.39,
+    "fibre_g": 8.0,
+    "protein_g": 2.45,
+    "saturated_fat_g": 0.032,
+    "sodium_mg": 2.0,
+    "sugars_g": 63.35
+   },
+   "servings": [
+    {
+     "label": "1 cup, chopped",
+     "grams": 147.0,
+     "draft": false
+    },
+    {
+     "label": "1 date, pitted",
+     "grams": 7.1,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [],
+   "region": null,
+   "cost": 2,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "172183",
+   "name": "Egg white, raw",
+   "usda_name": "Egg, white, raw, fresh",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 0.73,
+    "energy_kcal": 52.0,
+    "fat_g": 0.17,
+    "fibre_g": 0.0,
+    "protein_g": 10.9,
+    "saturated_fat_g": 0.0,
+    "sodium_mg": 166.0,
+    "sugars_g": 0.71
+   },
+   "servings": [
+    {
+     "label": "1 large",
+     "grams": 33.0,
+     "draft": false
+    },
+    {
+     "label": "1 cup",
+     "grams": 243.0,
+     "draft": false
+    }
+   ],
+   "diet": "egg",
+   "allergens": [
+    "egg"
+   ],
+   "tags": [],
+   "roles": [],
+   "region": null,
+   "cost": 1,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "173424",
+   "name": "Egg, whole, boiled",
+   "usda_name": "Egg, whole, cooked, hard-boiled",
+   "state": "cooked",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 1.12,
+    "energy_kcal": 155.0,
+    "fat_g": 10.61,
+    "fibre_g": 0.0,
+    "protein_g": 12.58,
+    "saturated_fat_g": 3.267,
+    "sodium_mg": 124.0,
+    "sugars_g": 1.12
+   },
+   "servings": [
+    {
+     "label": "egg",
+     "grams": 50.0,
+     "draft": true,
+     "default": true
+    },
+    {
+     "label": "1 cup, chopped",
+     "grams": 136.0,
+     "draft": false
+    },
+    {
+     "label": "1 tbsp",
+     "grams": 8.5,
+     "draft": false
+    },
+    {
+     "label": "1 large",
+     "grams": 50.0,
+     "draft": false
+    }
+   ],
+   "diet": "egg",
+   "allergens": [
+    "egg"
+   ],
+   "tags": [],
+   "roles": [
+    "b_protein"
+   ],
+   "region": null,
+   "cost": 1,
+   "prep_min": 10,
+   "step": "serving"
+  },
+  {
+   "external_id": "171287",
+   "name": "Egg, whole, raw",
+   "usda_name": "Egg, whole, raw, fresh",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 0.72,
+    "energy_kcal": 143.0,
+    "fat_g": 9.51,
+    "fibre_g": 0.0,
+    "protein_g": 12.56,
+    "saturated_fat_g": 3.126,
+    "sodium_mg": 142.0,
+    "sugars_g": 0.37
+   },
+   "servings": [
+    {
+     "label": "1 large",
+     "grams": 50.0,
+     "draft": false
+    },
+    {
+     "label": "1 extra large",
+     "grams": 56.0,
+     "draft": false
+    },
+    {
+     "label": "1 jumbo",
+     "grams": 63.0,
+     "draft": false
+    },
+    {
+     "label": "1 cup (4.86 large eggs)",
+     "grams": 243.0,
+     "draft": false
+    }
+   ],
+   "diet": "egg",
+   "allergens": [
+    "egg"
+   ],
+   "tags": [],
+   "roles": [],
+   "region": null,
+   "cost": 1,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "169229",
+   "name": "Eggplant (baingan), cooked",
+   "usda_name": "Eggplant, cooked, boiled, drained, without salt",
+   "state": "cooked",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 8.73,
+    "energy_kcal": 35.0,
+    "fat_g": 0.23,
+    "fibre_g": 2.5,
+    "protein_g": 0.83,
+    "saturated_fat_g": 0.044,
+    "sodium_mg": 1.0,
+    "sugars_g": 3.2
+   },
+   "servings": [
+    {
+     "label": "1 cup (1\" cubes)",
+     "grams": 99.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [
+    "veg"
+   ],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 20,
+   "step": null
+  },
+  {
+   "external_id": "169228",
+   "name": "Eggplant (baingan), raw",
+   "usda_name": "Eggplant, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 5.88,
+    "energy_kcal": 25.0,
+    "fat_g": 0.18,
+    "fibre_g": 3.0,
+    "protein_g": 0.98,
+    "saturated_fat_g": 0.034,
+    "sodium_mg": 2.0,
+    "sugars_g": 3.53
+   },
+   "servings": [
+    {
+     "label": "1 cup, cubes",
+     "grams": 82.0,
+     "draft": false
+    },
+    {
+     "label": "1 eggplant, peeled (yield from 1-1/4 lb)",
+     "grams": 458.0,
+     "draft": false
+    },
+    {
+     "label": "1 eggplant, unpeeled (approx 1-1/4 lb)",
+     "grams": 548.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "169414",
+   "name": "Flaxseed",
+   "usda_name": "Seeds, flaxseed",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 28.88,
+    "energy_kcal": 534.0,
+    "fat_g": 42.16,
+    "fibre_g": 27.3,
+    "protein_g": 18.29,
+    "saturated_fat_g": 3.663,
+    "sodium_mg": 30.0,
+    "sugars_g": 1.55
+   },
+   "servings": [
+    {
+     "label": "1 tbsp, whole",
+     "grams": 10.3,
+     "draft": false
+    },
+    {
+     "label": "1 cup, whole",
+     "grams": 168.0,
+     "draft": false
+    },
+    {
+     "label": "1 tbsp, ground",
+     "grams": 7.0,
+     "draft": false
+    },
+    {
+     "label": "1 tsp, whole",
+     "grams": 3.4,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [
+    "nuts"
+   ],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 0,
+   "step": null
+  },
+  {
+   "external_id": "169230",
+   "name": "Garlic, raw",
+   "usda_name": "Garlic, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 33.06,
+    "energy_kcal": 149.0,
+    "fat_g": 0.5,
+    "fibre_g": 2.1,
+    "protein_g": 6.36,
+    "saturated_fat_g": 0.089,
+    "sodium_mg": 17.0,
+    "sugars_g": 1.0
+   },
+   "servings": [
+    {
+     "label": "1 cup",
+     "grams": 136.0,
+     "draft": false
+    },
+    {
+     "label": "1 tsp",
+     "grams": 2.8,
+     "draft": false
+    },
+    {
+     "label": "1 clove",
+     "grams": 3.0,
+     "draft": false
+    },
+    {
+     "label": "3 cloves",
+     "grams": 9.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [
+    "root"
+   ],
+   "roles": [],
+   "region": null,
+   "cost": 1,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "173412",
+   "name": "Ghee (butter oil)",
+   "usda_name": "Butter oil, anhydrous",
+   "state": "as_sold",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 0.0,
+    "energy_kcal": 876.0,
+    "fat_g": 99.48,
+    "fibre_g": 0.0,
+    "protein_g": 0.28,
+    "saturated_fat_g": 61.924,
+    "sodium_mg": 2.0,
+    "sugars_g": 0.0
+   },
+   "servings": [
+    {
+     "label": "teaspoon",
+     "grams": 5.0,
+     "draft": true,
+     "default": false
+    },
+    {
+     "label": "1 tbsp",
+     "grams": 12.8,
+     "draft": false
+    },
+    {
+     "label": "1 cup",
+     "grams": 205.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegetarian",
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "roles": [
+    "fat"
+   ],
+   "region": "india",
+   "cost": 2,
+   "prep_min": 0,
+   "step": null
+  },
+  {
+   "external_id": "175303",
+   "name": "Goat meat (mutton), raw",
+   "usda_name": "Game meat, goat, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 0.0,
+    "energy_kcal": 109.0,
+    "fat_g": 2.31,
+    "fibre_g": 0.0,
+    "protein_g": 20.6,
+    "saturated_fat_g": 0.71,
+    "sodium_mg": 82.0
+   },
+   "servings": [
+    {
+     "label": "1 oz",
+     "grams": 28.35,
+     "draft": false
+    },
+    {
+     "label": "1 lb",
+     "grams": 453.6,
+     "draft": false
+    }
+   ],
+   "diet": "meat",
+   "allergens": [],
+   "tags": [],
+   "roles": [],
+   "region": "india",
+   "cost": 3,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "175304",
+   "name": "Goat meat (mutton), roasted",
+   "usda_name": "Game meat, goat, cooked, roasted",
+   "state": "cooked",
+   "raw_external_id": "175303",
+   "yield_factor": 0.76,
+   "yield_formula": "protein_mass_balance/1",
+   "per_100g": {
+    "carbs_g": 0.0,
+    "energy_kcal": 143.0,
+    "fat_g": 3.03,
+    "fibre_g": 0.0,
+    "protein_g": 27.1,
+    "saturated_fat_g": 0.93,
+    "sodium_mg": 86.0,
+    "sugars_g": 0.0
+   },
+   "servings": [
+    {
+     "label": "3 oz",
+     "grams": 85.0,
+     "draft": false
+    },
+    {
+     "label": "1 piece, cooked (yield from 1 lb raw meat, boneless)",
+     "grams": 340.0,
+     "draft": false
+    }
+   ],
+   "diet": "meat",
+   "allergens": [],
+   "tags": [],
+   "roles": [
+    "main"
+   ],
+   "region": "india",
+   "cost": 3,
+   "prep_min": 60,
+   "step": null
+  },
+  {
+   "external_id": "174683",
+   "name": "Grapes",
+   "usda_name": "Grapes, red or green (European type, such as Thompson seedless), raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 18.1,
+    "energy_kcal": 69.0,
+    "fat_g": 0.16,
+    "fibre_g": 0.9,
+    "protein_g": 0.72,
+    "saturated_fat_g": 0.054,
+    "sodium_mg": 2.0,
+    "sugars_g": 15.48
+   },
+   "servings": [
+    {
+     "label": "1 cup",
+     "grams": 151.0,
+     "draft": false
+    },
+    {
+     "label": "10 grapes",
+     "grams": 49.0,
+     "draft": false
+    },
+    {
+     "label": "1 NLEA serving",
+     "grams": 126.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [
+    "fruit"
+   ],
+   "region": null,
+   "cost": 2,
+   "prep_min": 1,
+   "step": null
+  },
+  {
+   "external_id": "170894",
+   "name": "Greek yogurt, nonfat",
+   "usda_name": "Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)",
+   "state": "as_sold",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 3.6,
+    "energy_kcal": 59.0,
+    "fat_g": 0.39,
+    "fibre_g": 0.0,
+    "protein_g": 10.19,
+    "saturated_fat_g": 0.117,
+    "sodium_mg": 36.0,
+    "sugars_g": 3.24
+   },
+   "servings": [
+    {
+     "label": "1 container",
+     "grams": 170.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegetarian",
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "roles": [
+    "b_protein",
+    "dairy"
+   ],
+   "region": null,
+   "cost": 2,
+   "prep_min": 1,
+   "step": null
+  },
+  {
+   "external_id": "171304",
+   "name": "Greek yogurt, whole milk",
+   "usda_name": "Yogurt, Greek, plain, whole milk",
+   "state": "as_sold",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 3.98,
+    "energy_kcal": 97.0,
+    "fat_g": 5.0,
+    "fibre_g": 0.0,
+    "protein_g": 9.0,
+    "saturated_fat_g": 2.395,
+    "sodium_mg": 35.0,
+    "sugars_g": 4.0
+   },
+   "servings": [],
+   "diet": "vegetarian",
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "roles": [
+    "b_protein"
+   ],
+   "region": null,
+   "cost": 2,
+   "prep_min": 1,
+   "step": null
+  },
+  {
+   "external_id": "169141",
+   "name": "Green beans, cooked",
+   "usda_name": "Beans, snap, green, cooked, boiled, drained, without salt",
+   "state": "cooked",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 7.88,
+    "energy_kcal": 35.0,
+    "fat_g": 0.28,
+    "fibre_g": 3.2,
+    "protein_g": 1.89,
+    "saturated_fat_g": 0.064,
+    "sodium_mg": 1.0,
+    "sugars_g": 3.63
+   },
+   "servings": [
+    {
+     "label": "1 cup",
+     "grams": 125.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [
+    "veg"
+   ],
+   "region": null,
+   "cost": 1,
+   "prep_min": 15,
+   "step": null
+  },
+  {
+   "external_id": "169961",
+   "name": "Green beans, raw",
+   "usda_name": "Beans, snap, green, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 6.97,
+    "energy_kcal": 31.0,
+    "fat_g": 0.22,
+    "fibre_g": 2.7,
+    "protein_g": 1.83,
+    "saturated_fat_g": 0.05,
+    "sodium_mg": 6.0,
+    "sugars_g": 3.26
+   },
+   "servings": [
+    {
+     "label": "1 cup 1/2\" pieces",
+     "grams": 100.0,
+     "draft": false
+    },
+    {
+     "label": "10 beans (4\" long)",
+     "grams": 55.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [],
+   "region": null,
+   "cost": 1,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "170427",
+   "name": "Green bell pepper (capsicum), raw",
+   "usda_name": "Peppers, sweet, green, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 4.64,
+    "energy_kcal": 20.0,
+    "fat_g": 0.17,
+    "fibre_g": 1.7,
+    "protein_g": 0.86,
+    "saturated_fat_g": 0.058,
+    "sodium_mg": 3.0,
+    "sugars_g": 2.4
+   },
+   "servings": [
+    {
+     "label": "1 cup, chopped",
+     "grams": 149.0,
+     "draft": false
+    },
+    {
+     "label": "1 cup, sliced",
+     "grams": 92.0,
+     "draft": false
+    },
+    {
+     "label": "1 tbsp",
+     "grams": 9.3,
+     "draft": false
+    },
+    {
+     "label": "1 large (2-1/4 per lb, approx 3-3/4\" long, 3\" dia)",
+     "grams": 164.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [],
+   "region": null,
+   "cost": 1,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "170017",
+   "name": "Green peas, cooked",
+   "usda_name": "Peas, green, frozen, cooked, boiled, drained, without salt",
+   "state": "cooked",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 14.26,
+    "energy_kcal": 78.0,
+    "fat_g": 0.27,
+    "fibre_g": 4.5,
+    "protein_g": 5.15,
+    "saturated_fat_g": 0.049,
+    "sodium_mg": 72.0,
+    "sugars_g": 4.4
+   },
+   "servings": [
+    {
+     "label": "0.5 cup",
+     "grams": 80.0,
+     "draft": false
+    },
+    {
+     "label": "1 package (10 oz) yields",
+     "grams": 253.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [
+    "veg"
+   ],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "170419",
+   "name": "Green peas, raw",
+   "usda_name": "Peas, green, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 14.45,
+    "energy_kcal": 81.0,
+    "fat_g": 0.4,
+    "fibre_g": 5.7,
+    "protein_g": 5.42,
+    "saturated_fat_g": 0.071,
+    "sodium_mg": 5.0,
+    "sugars_g": 5.67
+   },
+   "servings": [
+    {
+     "label": "1 cup",
+     "grams": 145.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "173044",
+   "name": "Guava",
+   "usda_name": "Guavas, common, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 14.32,
+    "energy_kcal": 68.0,
+    "fat_g": 0.95,
+    "fibre_g": 5.4,
+    "protein_g": 2.55,
+    "saturated_fat_g": 0.272,
+    "sodium_mg": 2.0,
+    "sugars_g": 8.92
+   },
+   "servings": [
+    {
+     "label": "1 cup",
+     "grams": 165.0,
+     "draft": false
+    },
+    {
+     "label": "1 fruit, without refuse",
+     "grams": 55.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [
+    "fruit"
+   ],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 1,
+   "step": null
+  },
+  {
+   "external_id": "169640",
+   "name": "Honey",
+   "usda_name": "Honey",
+   "state": "as_sold",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 82.4,
+    "energy_kcal": 304.0,
+    "fat_g": 0.0,
+    "fibre_g": 0.2,
+    "protein_g": 0.3,
+    "saturated_fat_g": 0.0,
+    "sodium_mg": 4.0,
+    "sugars_g": 82.12
+   },
+   "servings": [
+    {
+     "label": "1 cup",
+     "grams": 339.0,
+     "draft": false
+    },
+    {
+     "label": "1 tbsp",
+     "grams": 21.0,
+     "draft": false
+    },
+    {
+     "label": "1 packet (0.5 oz)",
+     "grams": 14.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegetarian",
+   "allergens": [],
+   "tags": [
+    "honey"
+   ],
+   "roles": [],
+   "region": null,
+   "cost": 2,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "173740",
+   "name": "Kidney beans (rajma), cooked",
+   "usda_name": "Beans, kidney, all types, mature seeds, cooked, boiled, without salt",
+   "state": "cooked",
+   "raw_external_id": "175193",
+   "yield_factor": 2.72,
+   "yield_formula": "protein_mass_balance/1",
+   "per_100g": {
+    "carbs_g": 22.8,
+    "energy_kcal": 127.0,
+    "fat_g": 0.5,
+    "fibre_g": 6.4,
+    "protein_g": 8.67,
+    "saturated_fat_g": 0.073,
+    "sodium_mg": 1.0,
+    "sugars_g": 0.32
+   },
+   "servings": [
+    {
+     "label": "katori",
+     "grams": 150.0,
+     "draft": true,
+     "default": false
+    },
+    {
+     "label": "1 cup",
+     "grams": 177.0,
+     "draft": false
+    },
+    {
+     "label": "1 tbsp",
+     "grams": 11.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [
+    "main"
+   ],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 45,
+   "step": null
+  },
+  {
+   "external_id": "175193",
+   "name": "Kidney beans (rajma), raw",
+   "usda_name": "Beans, kidney, all types, mature seeds, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 60.01,
+    "energy_kcal": 333.0,
+    "fat_g": 0.83,
+    "fibre_g": 24.9,
+    "protein_g": 23.58,
+    "saturated_fat_g": 0.12,
+    "sodium_mg": 24.0,
+    "sugars_g": 2.23
+   },
+   "servings": [
+    {
+     "label": "1 cup",
+     "grams": 184.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "172544",
+   "name": "Lamb, minced, cooked",
+   "usda_name": "Lamb, ground, cooked, broiled",
+   "state": "cooked",
+   "raw_external_id": "174370",
+   "yield_factor": 0.67,
+   "yield_formula": "protein_mass_balance/1",
+   "per_100g": {
+    "carbs_g": 0.0,
+    "energy_kcal": 283.0,
+    "fat_g": 19.65,
+    "fibre_g": 0.0,
+    "protein_g": 24.75,
+    "saturated_fat_g": 8.12,
+    "sodium_mg": 81.0,
+    "sugars_g": 0.0
+   },
+   "servings": [
+    {
+     "label": "3 oz",
+     "grams": 85.0,
+     "draft": false
+    },
+    {
+     "label": "1 unit, cooked (yield from 1 lb raw meat)",
+     "grams": 313.0,
+     "draft": false
+    }
+   ],
+   "diet": "meat",
+   "allergens": [],
+   "tags": [],
+   "roles": [],
+   "region": null,
+   "cost": 3,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "174370",
+   "name": "Lamb, minced, raw",
+   "usda_name": "Lamb, ground, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 0.0,
+    "energy_kcal": 282.0,
+    "fat_g": 23.41,
+    "fibre_g": 0.0,
+    "protein_g": 16.56,
+    "saturated_fat_g": 10.19,
+    "sodium_mg": 59.0,
+    "sugars_g": 0.0
+   },
+   "servings": [
+    {
+     "label": "1 oz",
+     "grams": 28.35,
+     "draft": false
+    },
+    {
+     "label": "4 oz",
+     "grams": 113.0,
+     "draft": false
+    }
+   ],
+   "diet": "meat",
+   "allergens": [],
+   "tags": [],
+   "roles": [],
+   "region": null,
+   "cost": 3,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "172421",
+   "name": "Lentils (masoor dal), cooked",
+   "usda_name": "Lentils, mature seeds, cooked, boiled, without salt",
+   "state": "cooked",
+   "raw_external_id": "172420",
+   "yield_factor": 2.73,
+   "yield_formula": "protein_mass_balance/1",
+   "per_100g": {
+    "carbs_g": 20.13,
+    "energy_kcal": 116.0,
+    "fat_g": 0.38,
+    "fibre_g": 7.9,
+    "protein_g": 9.02,
+    "saturated_fat_g": 0.053,
+    "sodium_mg": 2.0,
+    "sugars_g": 1.8
+   },
+   "servings": [
+    {
+     "label": "katori",
+     "grams": 150.0,
+     "draft": true,
+     "default": false
+    },
+    {
+     "label": "1 cup",
+     "grams": 198.0,
+     "draft": false
+    },
+    {
+     "label": "1 tbsp",
+     "grams": 12.3,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [
+    "main"
+   ],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 30,
+   "step": null
+  },
+  {
+   "external_id": "172420",
+   "name": "Lentils (masoor dal), raw",
+   "usda_name": "Lentils, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 63.35,
+    "energy_kcal": 352.0,
+    "fat_g": 1.06,
+    "fibre_g": 10.7,
+    "protein_g": 24.63,
+    "saturated_fat_g": 0.154,
+    "sodium_mg": 6.0,
+    "sugars_g": 2.03
+   },
+   "servings": [
+    {
+     "label": "1 cup",
+     "grams": 192.0,
+     "draft": false
+    },
+    {
+     "label": "1 tablespoon",
+     "grams": 12.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "169247",
+   "name": "Lettuce, romaine",
+   "usda_name": "Lettuce, cos or romaine, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 3.29,
+    "energy_kcal": 17.0,
+    "fat_g": 0.3,
+    "fibre_g": 2.1,
+    "protein_g": 1.23,
+    "saturated_fat_g": 0.039,
+    "sodium_mg": 8.0,
+    "sugars_g": 1.19
+   },
+   "servings": [
+    {
+     "label": "1 cup shredded",
+     "grams": 47.0,
+     "draft": false
+    },
+    {
+     "label": "1 leaf inner",
+     "grams": 6.0,
+     "draft": false
+    },
+    {
+     "label": "1 leaf outer",
+     "grams": 28.0,
+     "draft": false
+    },
+    {
+     "label": "1 head",
+     "grams": 626.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [],
+   "region": null,
+   "cost": 2,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "169910",
+   "name": "Mango",
+   "usda_name": "Mangos, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 14.98,
+    "energy_kcal": 60.0,
+    "fat_g": 0.38,
+    "fibre_g": 1.6,
+    "protein_g": 0.82,
+    "saturated_fat_g": 0.092,
+    "sodium_mg": 1.0,
+    "sugars_g": 13.66
+   },
+   "servings": [
+    {
+     "label": "1 cup pieces",
+     "grams": 165.0,
+     "draft": false
+    },
+    {
+     "label": "1 fruit without refuse",
+     "grams": 336.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [
+    "fruit"
+   ],
+   "region": "india",
+   "cost": 2,
+   "prep_min": 2,
+   "step": null
+  },
+  {
+   "external_id": "171269",
+   "name": "Milk, skimmed",
+   "usda_name": "Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim)",
+   "state": "as_sold",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 4.96,
+    "energy_kcal": 34.0,
+    "fat_g": 0.08,
+    "fibre_g": 0.0,
+    "protein_g": 3.37,
+    "saturated_fat_g": 0.056,
+    "sodium_mg": 42.0,
+    "sugars_g": 5.09
+   },
+   "servings": [
+    {
+     "label": "glass",
+     "grams": 250.0,
+     "draft": true,
+     "default": false
+    },
+    {
+     "label": "1 cup",
+     "grams": 245.0,
+     "draft": false
+    },
+    {
+     "label": "1 fl oz",
+     "grams": 30.6,
+     "draft": false
+    },
+    {
+     "label": "1 quart",
+     "grams": 980.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegetarian",
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "roles": [
+    "dairy"
+   ],
+   "region": null,
+   "cost": 1,
+   "prep_min": 1,
+   "step": null
+  },
+  {
+   "external_id": "171267",
+   "name": "Milk, toned (2%)",
+   "usda_name": "Milk, reduced fat, fluid, 2% milkfat, with added vitamin A and vitamin D",
+   "state": "as_sold",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 4.8,
+    "energy_kcal": 50.0,
+    "fat_g": 1.98,
+    "fibre_g": 0.0,
+    "protein_g": 3.3,
+    "saturated_fat_g": 1.257,
+    "sodium_mg": 47.0,
+    "sugars_g": 5.06
+   },
+   "servings": [
+    {
+     "label": "glass",
+     "grams": 250.0,
+     "draft": true,
+     "default": false
+    },
+    {
+     "label": "1 cup",
+     "grams": 244.0,
+     "draft": false
+    },
+    {
+     "label": "1 fl oz",
+     "grams": 30.5,
+     "draft": false
+    },
+    {
+     "label": "1 quart",
+     "grams": 976.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegetarian",
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "roles": [
+    "dairy"
+   ],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 1,
+   "step": null
+  },
+  {
+   "external_id": "171265",
+   "name": "Milk, whole",
+   "usda_name": "Milk, whole, 3.25% milkfat, with added vitamin D",
+   "state": "as_sold",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 4.8,
+    "energy_kcal": 61.0,
+    "fat_g": 3.25,
+    "fibre_g": 0.0,
+    "protein_g": 3.15,
+    "saturated_fat_g": 1.865,
+    "sodium_mg": 43.0,
+    "sugars_g": 5.05
+   },
+   "servings": [
+    {
+     "label": "glass",
+     "grams": 250.0,
+     "draft": true,
+     "default": false
+    },
+    {
+     "label": "1 cup",
+     "grams": 244.0,
+     "draft": false
+    },
+    {
+     "label": "1 fl oz",
+     "grams": 30.5,
+     "draft": false
+    },
+    {
+     "label": "1 tbsp",
+     "grams": 15.0,
+     "draft": false
+    },
+    {
+     "label": "1 quart",
+     "grams": 976.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegetarian",
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "roles": [
+    "dairy"
+   ],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 1,
+   "step": null
+  },
+  {
+   "external_id": "168871",
+   "name": "Millet, cooked",
+   "usda_name": "Millet, cooked",
+   "state": "cooked",
+   "raw_external_id": "169702",
+   "yield_factor": 3.14,
+   "yield_formula": "protein_mass_balance/1",
+   "per_100g": {
+    "carbs_g": 23.67,
+    "energy_kcal": 119.0,
+    "fat_g": 1.0,
+    "fibre_g": 1.3,
+    "protein_g": 3.51,
+    "saturated_fat_g": 0.172,
+    "sodium_mg": 2.0,
+    "sugars_g": 0.13
+   },
+   "servings": [
+    {
+     "label": "1 cup",
+     "grams": 174.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [
+    "grain"
+   ],
+   "region": "india",
+   "cost": 2,
+   "prep_min": 25,
+   "step": null
+  },
+  {
+   "external_id": "169702",
+   "name": "Millet, raw",
+   "usda_name": "Millet, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 72.85,
+    "energy_kcal": 378.0,
+    "fat_g": 4.22,
+    "fibre_g": 8.5,
+    "protein_g": 11.02,
+    "saturated_fat_g": 0.723,
+    "sodium_mg": 5.0
+   },
+   "servings": [
+    {
+     "label": "1 cup",
+     "grams": 200.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [],
+   "region": "india",
+   "cost": 2,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "172426",
+   "name": "Moth beans (matki), cooked",
+   "usda_name": "Mothbeans, mature seeds, cooked, boiled, without salt",
+   "state": "cooked",
+   "raw_external_id": "172425",
+   "yield_factor": 2.94,
+   "yield_formula": "protein_mass_balance/1",
+   "per_100g": {
+    "carbs_g": 20.96,
+    "energy_kcal": 117.0,
+    "fat_g": 0.55,
+    "protein_g": 7.81,
+    "saturated_fat_g": 0.124,
+    "sodium_mg": 10.0
+   },
+   "servings": [
+    {
+     "label": "1 cup",
+     "grams": 177.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [
+    "main"
+   ],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 35,
+   "step": null
+  },
+  {
+   "external_id": "172425",
+   "name": "Moth beans (matki), raw",
+   "usda_name": "Mothbeans, mature seeds, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 61.52,
+    "energy_kcal": 343.0,
+    "fat_g": 1.61,
+    "protein_g": 22.94,
+    "saturated_fat_g": 0.364,
+    "sodium_mg": 30.0
+   },
+   "servings": [
+    {
+     "label": "1 cup",
+     "grams": 196.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "170847",
+   "name": "Mozzarella, part skim",
+   "usda_name": "Cheese, mozzarella, part skim milk",
+   "state": "as_sold",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 2.77,
+    "energy_kcal": 254.0,
+    "fat_g": 15.92,
+    "fibre_g": 0.0,
+    "protein_g": 24.26,
+    "saturated_fat_g": 10.114,
+    "sodium_mg": 619.0,
+    "sugars_g": 1.13
+   },
+   "servings": [
+    {
+     "label": "1 oz",
+     "grams": 28.35,
+     "draft": false
+    }
+   ],
+   "diet": "vegetarian",
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "roles": [],
+   "region": null,
+   "cost": 2,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "174257",
+   "name": "Mung beans (moong), cooked",
+   "usda_name": "Mung beans, mature seeds, cooked, boiled, without salt",
+   "state": "cooked",
+   "raw_external_id": "174256",
+   "yield_factor": 3.4,
+   "yield_formula": "protein_mass_balance/1",
+   "per_100g": {
+    "carbs_g": 19.15,
+    "energy_kcal": 105.0,
+    "fat_g": 0.38,
+    "fibre_g": 7.6,
+    "protein_g": 7.02,
+    "saturated_fat_g": 0.116,
+    "sodium_mg": 2.0,
+    "sugars_g": 2.0
+   },
+   "servings": [
+    {
+     "label": "katori",
+     "grams": 150.0,
+     "draft": true,
+     "default": false
+    },
+    {
+     "label": "1 cup",
+     "grams": 202.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [
+    "main"
+   ],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 30,
+   "step": null
+  },
+  {
+   "external_id": "174256",
+   "name": "Mung beans (moong), raw",
+   "usda_name": "Mung beans, mature seeds, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 62.62,
+    "energy_kcal": 347.0,
+    "fat_g": 1.15,
+    "fibre_g": 16.3,
+    "protein_g": 23.86,
+    "saturated_fat_g": 0.348,
+    "sodium_mg": 15.0,
+    "sugars_g": 6.6
+   },
+   "servings": [
+    {
+     "label": "1 cup",
+     "grams": 207.0,
+     "draft": false
+    },
+    {
+     "label": "1 tbsp",
+     "grams": 13.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "169251",
+   "name": "Mushrooms, white, raw",
+   "usda_name": "Mushrooms, white, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 3.26,
+    "energy_kcal": 22.0,
+    "fat_g": 0.34,
+    "fibre_g": 1.0,
+    "protein_g": 3.09,
+    "saturated_fat_g": 0.05,
+    "sodium_mg": 5.0,
+    "sugars_g": 1.98
+   },
+   "servings": [
+    {
+     "label": "1 cup, pieces or slices",
+     "grams": 70.0,
+     "draft": false
+    },
+    {
+     "label": "1 cup, whole",
+     "grams": 96.0,
+     "draft": false
+    },
+    {
+     "label": "1 large",
+     "grams": 23.0,
+     "draft": false
+    },
+    {
+     "label": "1 medium",
+     "grams": 18.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [],
+   "region": null,
+   "cost": 2,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "172337",
+   "name": "Mustard oil",
+   "usda_name": "Oil, mustard",
+   "state": "as_sold",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 0.0,
+    "energy_kcal": 884.0,
+    "fat_g": 100.0,
+    "fibre_g": 0.0,
+    "protein_g": 0.0,
+    "saturated_fat_g": 11.582,
+    "sodium_mg": 0.0
+   },
+   "servings": [
+    {
+     "label": "teaspoon",
+     "grams": 5.0,
+     "draft": true,
+     "default": false
+    },
+    {
+     "label": "1 tbsp",
+     "grams": 14.0,
+     "draft": false
+    },
+    {
+     "label": "1 cup",
+     "grams": 218.0,
+     "draft": false
+    },
+    {
+     "label": "1 tsp",
+     "grams": 4.5,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [
+    "fat"
+   ],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 0,
+   "step": null
+  },
+  {
+   "external_id": "171845",
+   "name": "Naan, plain",
+   "usda_name": "Bread, naan, plain, commercially prepared, refrigerated",
+   "state": "as_sold",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 50.43,
+    "energy_kcal": 291.0,
+    "fat_g": 5.65,
+    "fibre_g": 2.2,
+    "protein_g": 9.62,
+    "saturated_fat_g": 1.393,
+    "sodium_mg": 465.0,
+    "sugars_g": 3.55
+   },
+   "servings": [
+    {
+     "label": "naan",
+     "grams": 90.0,
+     "draft": true,
+     "default": true
+    },
+    {
+     "label": "1 piece",
+     "grams": 90.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegetarian",
+   "allergens": [
+    "dairy",
+    "gluten"
+   ],
+   "tags": [],
+   "roles": [
+    "grain"
+   ],
+   "region": "india",
+   "cost": 2,
+   "prep_min": 5,
+   "step": "serving"
+  },
+  {
+   "external_id": "173904",
+   "name": "Oats, rolled, dry",
+   "usda_name": "Cereals, oats, regular and quick, not fortified, dry",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 67.7,
+    "energy_kcal": 379.0,
+    "fat_g": 6.52,
+    "fibre_g": 10.1,
+    "protein_g": 13.15,
+    "saturated_fat_g": 1.11,
+    "sodium_mg": 6.0,
+    "sugars_g": 0.99
+   },
+   "servings": [
+    {
+     "label": "1 cup",
+     "grams": 81.0,
+     "draft": false
+    },
+    {
+     "label": "0.33 cup",
+     "grams": 27.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [
+    "gluten"
+   ],
+   "tags": [],
+   "roles": [
+    "b_grain"
+   ],
+   "region": null,
+   "cost": 1,
+   "prep_min": 5,
+   "step": null
+  },
+  {
+   "external_id": "169261",
+   "name": "Okra (bhindi), cooked",
+   "usda_name": "Okra, cooked, boiled, drained, without salt",
+   "state": "cooked",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 4.51,
+    "energy_kcal": 22.0,
+    "fat_g": 0.21,
+    "fibre_g": 2.5,
+    "protein_g": 1.87,
+    "saturated_fat_g": 0.045,
+    "sodium_mg": 6.0,
+    "sugars_g": 2.4
+   },
+   "servings": [
+    {
+     "label": "0.5 cup slices",
+     "grams": 80.0,
+     "draft": false
+    },
+    {
+     "label": "8 pods (3\" long)",
+     "grams": 85.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [
+    "veg"
+   ],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 20,
+   "step": null
+  },
+  {
+   "external_id": "169260",
+   "name": "Okra (bhindi), raw",
+   "usda_name": "Okra, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 7.45,
+    "energy_kcal": 33.0,
+    "fat_g": 0.19,
+    "fibre_g": 3.2,
+    "protein_g": 1.93,
+    "saturated_fat_g": 0.026,
+    "sodium_mg": 7.0,
+    "sugars_g": 1.48
+   },
+   "servings": [
+    {
+     "label": "1 cup",
+     "grams": 100.0,
+     "draft": false
+    },
+    {
+     "label": "8 pods (3\" long)",
+     "grams": 95.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "171413",
+   "name": "Olive oil",
+   "usda_name": "Oil, olive, salad or cooking",
+   "state": "as_sold",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 0.0,
+    "energy_kcal": 884.0,
+    "fat_g": 100.0,
+    "fibre_g": 0.0,
+    "protein_g": 0.0,
+    "saturated_fat_g": 13.808,
+    "sodium_mg": 2.0,
+    "sugars_g": 0.0
+   },
+   "servings": [
+    {
+     "label": "teaspoon",
+     "grams": 5.0,
+     "draft": true,
+     "default": false
+    },
+    {
+     "label": "1 tablespoon",
+     "grams": 13.5,
+     "draft": false
+    },
+    {
+     "label": "1 cup",
+     "grams": 216.0,
+     "draft": false
+    },
+    {
+     "label": "1 tsp",
+     "grams": 4.5,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [
+    "fat"
+   ],
+   "region": null,
+   "cost": 2,
+   "prep_min": 0,
+   "step": null
+  },
+  {
+   "external_id": "170000",
+   "name": "Onion, raw",
+   "usda_name": "Onions, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 9.34,
+    "energy_kcal": 40.0,
+    "fat_g": 0.1,
+    "fibre_g": 1.7,
+    "protein_g": 1.1,
+    "saturated_fat_g": 0.042,
+    "sodium_mg": 4.0,
+    "sugars_g": 4.24
+   },
+   "servings": [
+    {
+     "label": "1 cup, chopped",
+     "grams": 160.0,
+     "draft": false
+    },
+    {
+     "label": "1 cup, sliced",
+     "grams": 115.0,
+     "draft": false
+    },
+    {
+     "label": "1 tbsp chopped",
+     "grams": 10.0,
+     "draft": false
+    },
+    {
+     "label": "1 large",
+     "grams": 150.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [
+    "root"
+   ],
+   "roles": [],
+   "region": null,
+   "cost": 1,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "169097",
+   "name": "Orange",
+   "usda_name": "Oranges, raw, all commercial varieties",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 11.75,
+    "energy_kcal": 47.0,
+    "fat_g": 0.12,
+    "fibre_g": 2.4,
+    "protein_g": 0.94,
+    "saturated_fat_g": 0.015,
+    "sodium_mg": 0.0,
+    "sugars_g": 9.35
+   },
+   "servings": [
+    {
+     "label": "1 cup, sections",
+     "grams": 180.0,
+     "draft": false
+    },
+    {
+     "label": "1 large (3-1/16\" dia)",
+     "grams": 184.0,
+     "draft": false
+    },
+    {
+     "label": "1 small (2-3/8\" dia)",
+     "grams": 96.0,
+     "draft": false
+    },
+    {
+     "label": "1 fruit (2-5/8\" dia)",
+     "grams": 131.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [
+    "fruit"
+   ],
+   "region": null,
+   "cost": 1,
+   "prep_min": 1,
+   "step": null
+  },
+  {
+   "external_id": "169926",
+   "name": "Papaya",
+   "usda_name": "Papayas, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 10.82,
+    "energy_kcal": 43.0,
+    "fat_g": 0.26,
+    "fibre_g": 1.7,
+    "protein_g": 0.47,
+    "saturated_fat_g": 0.081,
+    "sodium_mg": 8.0,
+    "sugars_g": 7.82
+   },
+   "servings": [
+    {
+     "label": "1 cup 1\" pieces",
+     "grams": 145.0,
+     "draft": false
+    },
+    {
+     "label": "1 cup, mashed",
+     "grams": 230.0,
+     "draft": false
+    },
+    {
+     "label": "1 fruit, small",
+     "grams": 157.0,
+     "draft": false
+    },
+    {
+     "label": "1 fruit, large",
+     "grams": 781.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [
+    "fruit"
+   ],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 2,
+   "step": null
+  },
+  {
+   "external_id": "168928",
+   "name": "Pasta, cooked",
+   "usda_name": "Pasta, cooked, unenriched, without added salt",
+   "state": "cooked",
+   "raw_external_id": "168927",
+   "yield_factor": 2.25,
+   "yield_formula": "protein_mass_balance/1",
+   "per_100g": {
+    "carbs_g": 30.86,
+    "energy_kcal": 158.0,
+    "fat_g": 0.93,
+    "fibre_g": 1.8,
+    "protein_g": 5.8,
+    "saturated_fat_g": 0.176,
+    "sodium_mg": 1.0,
+    "sugars_g": 0.56
+   },
+   "servings": [
+    {
+     "label": "1 cup spaghetti not packed",
+     "grams": 124.0,
+     "draft": false
+    },
+    {
+     "label": "1 cup spaghetti packed",
+     "grams": 151.0,
+     "draft": false
+    },
+    {
+     "label": "1 cup elbows not packed",
+     "grams": 120.0,
+     "draft": false
+    },
+    {
+     "label": "1 cup elbows packed",
+     "grams": 132.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [
+    "gluten"
+   ],
+   "tags": [],
+   "roles": [
+    "grain"
+   ],
+   "region": null,
+   "cost": 1,
+   "prep_min": 15,
+   "step": null
+  },
+  {
+   "external_id": "168927",
+   "name": "Pasta, dry",
+   "usda_name": "Pasta, dry, unenriched",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 74.67,
+    "energy_kcal": 371.0,
+    "fat_g": 1.51,
+    "fibre_g": 3.2,
+    "protein_g": 13.04,
+    "saturated_fat_g": 0.277,
+    "sodium_mg": 6.0,
+    "sugars_g": 2.67
+   },
+   "servings": [
+    {
+     "label": "1 cup spaghetti",
+     "grams": 91.0,
+     "draft": false
+    },
+    {
+     "label": "2 oz",
+     "grams": 57.0,
+     "draft": false
+    },
+    {
+     "label": "1 cup elbows",
+     "grams": 122.0,
+     "draft": false
+    },
+    {
+     "label": "1 cup penne",
+     "grams": 95.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [
+    "gluten"
+   ],
+   "tags": [],
+   "roles": [],
+   "region": null,
+   "cost": 1,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "172470",
+   "name": "Peanut butter, smooth",
+   "usda_name": "Peanut butter, smooth style, without salt",
+   "state": "as_sold",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 22.31,
+    "energy_kcal": 598.0,
+    "fat_g": 51.36,
+    "fibre_g": 5.0,
+    "protein_g": 22.21,
+    "saturated_fat_g": 10.325,
+    "sodium_mg": 17.0,
+    "sugars_g": 10.49
+   },
+   "servings": [
+    {
+     "label": "tablespoon",
+     "grams": 16.0,
+     "draft": true,
+     "default": false
+    },
+    {
+     "label": "2 tbsp",
+     "grams": 32.0,
+     "draft": false
+    },
+    {
+     "label": "1 cup",
+     "grams": 258.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [
+    "peanuts"
+   ],
+   "tags": [],
+   "roles": [
+    "nuts"
+   ],
+   "region": null,
+   "cost": 2,
+   "prep_min": 0,
+   "step": null
+  },
+  {
+   "external_id": "173806",
+   "name": "Peanuts, dry roasted",
+   "usda_name": "Peanuts, all types, dry-roasted, without salt",
+   "state": "as_sold",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 21.26,
+    "energy_kcal": 587.0,
+    "fat_g": 49.66,
+    "fibre_g": 8.4,
+    "protein_g": 24.35,
+    "saturated_fat_g": 7.723,
+    "sodium_mg": 6.0,
+    "sugars_g": 4.9
+   },
+   "servings": [
+    {
+     "label": "1 cup",
+     "grams": 146.0,
+     "draft": false
+    },
+    {
+     "label": "1 oz",
+     "grams": 28.35,
+     "draft": false
+    },
+    {
+     "label": "1 peanut",
+     "grams": 1.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [
+    "peanuts"
+   ],
+   "tags": [],
+   "roles": [
+    "nuts"
+   ],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 0,
+   "step": null
+  },
+  {
+   "external_id": "172430",
+   "name": "Peanuts, raw",
+   "usda_name": "Peanuts, all types, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 16.13,
+    "energy_kcal": 567.0,
+    "fat_g": 49.24,
+    "fibre_g": 8.5,
+    "protein_g": 25.8,
+    "saturated_fat_g": 6.279,
+    "sodium_mg": 18.0,
+    "sugars_g": 4.72
+   },
+   "servings": [
+    {
+     "label": "1 oz",
+     "grams": 28.35,
+     "draft": false
+    },
+    {
+     "label": "1 cup",
+     "grams": 146.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [
+    "peanuts"
+   ],
+   "tags": [],
+   "roles": [
+    "nuts"
+   ],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 0,
+   "step": null
+  },
+  {
+   "external_id": "172437",
+   "name": "Pigeon peas (toor dal), cooked",
+   "usda_name": "Pigeon peas (red gram), mature seeds, cooked, boiled, without salt",
+   "state": "cooked",
+   "raw_external_id": "172436",
+   "yield_factor": 3.21,
+   "yield_formula": "protein_mass_balance/1",
+   "per_100g": {
+    "carbs_g": 23.25,
+    "energy_kcal": 121.0,
+    "fat_g": 0.38,
+    "fibre_g": 6.7,
+    "protein_g": 6.76,
+    "saturated_fat_g": 0.083,
+    "sodium_mg": 5.0
+   },
+   "servings": [
+    {
+     "label": "katori",
+     "grams": 150.0,
+     "draft": true,
+     "default": false
+    },
+    {
+     "label": "1 cup",
+     "grams": 168.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [
+    "main"
+   ],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 30,
+   "step": null
+  },
+  {
+   "external_id": "172436",
+   "name": "Pigeon peas (toor dal), raw",
+   "usda_name": "Pigeon peas (red gram), mature seeds, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 62.78,
+    "energy_kcal": 343.0,
+    "fat_g": 1.49,
+    "fibre_g": 15.0,
+    "protein_g": 21.7,
+    "saturated_fat_g": 0.33,
+    "sodium_mg": 17.0
+   },
+   "servings": [
+    {
+     "label": "1 cup",
+     "grams": 205.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "170184",
+   "name": "Pistachios",
+   "usda_name": "Nuts, pistachio nuts, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 27.17,
+    "energy_kcal": 560.0,
+    "fat_g": 45.32,
+    "fibre_g": 10.6,
+    "protein_g": 20.16,
+    "saturated_fat_g": 5.907,
+    "sodium_mg": 1.0,
+    "sugars_g": 7.66
+   },
+   "servings": [
+    {
+     "label": "1 cup",
+     "grams": 123.0,
+     "draft": false
+    },
+    {
+     "label": "1 oz (49 kernels)",
+     "grams": 28.35,
+     "draft": false
+    },
+    {
+     "label": "1 kernel",
+     "grams": 0.7,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [
+    "nuts"
+   ],
+   "tags": [],
+   "roles": [],
+   "region": null,
+   "cost": 3,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "169134",
+   "name": "Pomegranate",
+   "usda_name": "Pomegranates, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 18.7,
+    "energy_kcal": 83.0,
+    "fat_g": 1.17,
+    "fibre_g": 4.0,
+    "protein_g": 1.67,
+    "saturated_fat_g": 0.12,
+    "sodium_mg": 3.0,
+    "sugars_g": 13.67
+   },
+   "servings": [
+    {
+     "label": "0.5 cup arils (seed/juice sacs)",
+     "grams": 87.0,
+     "draft": false
+    },
+    {
+     "label": "1 pomegranate (4\" dia)",
+     "grams": 282.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [
+    "fruit"
+   ],
+   "region": "india",
+   "cost": 2,
+   "prep_min": 5,
+   "step": null
+  },
+  {
+   "external_id": "168249",
+   "name": "Pork tenderloin, raw",
+   "usda_name": "Pork, fresh, loin, tenderloin, separable lean only, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 0.0,
+    "energy_kcal": 109.0,
+    "fat_g": 2.17,
+    "fibre_g": 0.0,
+    "protein_g": 20.95,
+    "saturated_fat_g": 0.698,
+    "sodium_mg": 53.0,
+    "sugars_g": 0.0
+   },
+   "servings": [
+    {
+     "label": "4 oz",
+     "grams": 113.0,
+     "draft": false
+    },
+    {
+     "label": "1 lb",
+     "grams": 453.6,
+     "draft": false
+    },
+    {
+     "label": "1 roast",
+     "grams": 505.0,
+     "draft": false
+    }
+   ],
+   "diet": "meat",
+   "allergens": [],
+   "tags": [
+    "pork"
+   ],
+   "roles": [],
+   "region": null,
+   "cost": 2,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "168250",
+   "name": "Pork tenderloin, roasted",
+   "usda_name": "Pork, fresh, loin, tenderloin, separable lean only, cooked, roasted",
+   "state": "cooked",
+   "raw_external_id": "168249",
+   "yield_factor": 0.8,
+   "yield_formula": "protein_mass_balance/1",
+   "per_100g": {
+    "carbs_g": 0.0,
+    "energy_kcal": 143.0,
+    "fat_g": 3.51,
+    "fibre_g": 0.0,
+    "protein_g": 26.17,
+    "saturated_fat_g": 1.198,
+    "sodium_mg": 57.0,
+    "sugars_g": 0.0
+   },
+   "servings": [
+    {
+     "label": "3 oz",
+     "grams": 85.0,
+     "draft": false
+    },
+    {
+     "label": "1 piece, cooked, excluding refuse (yield from 1 lb raw meat ",
+     "grams": 333.0,
+     "draft": false
+    },
+    {
+     "label": "1 roast",
+     "grams": 402.0,
+     "draft": false
+    }
+   ],
+   "diet": "meat",
+   "allergens": [],
+   "tags": [
+    "pork"
+   ],
+   "roles": [
+    "main"
+   ],
+   "region": null,
+   "cost": 2,
+   "prep_min": 35,
+   "step": null
+  },
+  {
+   "external_id": "170440",
+   "name": "Potato, boiled",
+   "usda_name": "Potatoes, boiled, cooked without skin, flesh, without salt",
+   "state": "cooked",
+   "raw_external_id": "170026",
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 20.01,
+    "energy_kcal": 86.0,
+    "fat_g": 0.1,
+    "fibre_g": 1.8,
+    "protein_g": 1.71,
+    "saturated_fat_g": 0.026,
+    "sodium_mg": 5.0,
+    "sugars_g": 0.89
+   },
+   "servings": [
+    {
+     "label": "0.5 cup",
+     "grams": 78.0,
+     "draft": false
+    },
+    {
+     "label": "1 large (3\" to 4-1/4\" dia.)",
+     "grams": 300.0,
+     "draft": false
+    },
+    {
+     "label": "1 medium (2-1/4\" to 3-1/4\" dia.)",
+     "grams": 167.0,
+     "draft": false
+    },
+    {
+     "label": "1 small (1-3/4\" to 2-1/2\" dia.)",
+     "grams": 125.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [
+    "root"
+   ],
+   "roles": [
+    "grain"
+   ],
+   "region": null,
+   "cost": 1,
+   "prep_min": 25,
+   "step": null
+  },
+  {
+   "external_id": "170026",
+   "name": "Potato, raw",
+   "usda_name": "Potatoes, flesh and skin, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 17.49,
+    "energy_kcal": 77.0,
+    "fat_g": 0.09,
+    "fibre_g": 2.1,
+    "protein_g": 2.05,
+    "saturated_fat_g": 0.025,
+    "sodium_mg": 6.0,
+    "sugars_g": 0.82
+   },
+   "servings": [
+    {
+     "label": "0.5 cup, diced",
+     "grams": 75.0,
+     "draft": false
+    },
+    {
+     "label": "1 Potato large (3\" to 4-1/4\" dia)",
+     "grams": 369.0,
+     "draft": false
+    },
+    {
+     "label": "1 Potato medium (2-1/4\" to 3-1/4\" dia)",
+     "grams": 213.0,
+     "draft": false
+    },
+    {
+     "label": "1 Potato small (1-3/4\" to 2-1/2\" dia)",
+     "grams": 170.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [
+    "root"
+   ],
+   "roles": [],
+   "region": null,
+   "cost": 1,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "175180",
+   "name": "Prawns (shrimp), cooked",
+   "usda_name": "Crustaceans, shrimp, cooked",
+   "state": "cooked",
+   "raw_external_id": "175179",
+   "yield_factor": 0.84,
+   "yield_formula": "protein_mass_balance/1",
+   "per_100g": {
+    "carbs_g": 0.2,
+    "energy_kcal": 99.0,
+    "fat_g": 0.28,
+    "protein_g": 23.98,
+    "saturated_fat_g": 0.056,
+    "sodium_mg": 111.0
+   },
+   "servings": [
+    {
+     "label": "3 oz",
+     "grams": 85.0,
+     "draft": false
+    }
+   ],
+   "diet": "fish",
+   "allergens": [
+    "shellfish"
+   ],
+   "tags": [],
+   "roles": [
+    "main"
+   ],
+   "region": null,
+   "cost": 3,
+   "prep_min": 15,
+   "step": null
+  },
+  {
+   "external_id": "175179",
+   "name": "Prawns (shrimp), raw",
+   "usda_name": "Crustaceans, shrimp, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 0.0,
+    "energy_kcal": 85.0,
+    "fat_g": 0.51,
+    "protein_g": 20.1,
+    "saturated_fat_g": 0.101,
+    "sodium_mg": 119.0
+   },
+   "servings": [
+    {
+     "label": "3 oz",
+     "grams": 85.0,
+     "draft": false
+    }
+   ],
+   "diet": "fish",
+   "allergens": [
+    "shellfish"
+   ],
+   "tags": [],
+   "roles": [],
+   "region": null,
+   "cost": 3,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "170556",
+   "name": "Pumpkin seeds",
+   "usda_name": "Seeds, pumpkin and squash seed kernels, dried",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 10.71,
+    "energy_kcal": 559.0,
+    "fat_g": 49.05,
+    "fibre_g": 6.0,
+    "protein_g": 30.23,
+    "saturated_fat_g": 8.659,
+    "sodium_mg": 7.0,
+    "sugars_g": 1.4
+   },
+   "servings": [
+    {
+     "label": "1 cup",
+     "grams": 129.0,
+     "draft": false
+    },
+    {
+     "label": "1 oz",
+     "grams": 28.35,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [
+    "nuts"
+   ],
+   "region": null,
+   "cost": 2,
+   "prep_min": 0,
+   "step": null
+  },
+  {
+   "external_id": "168448",
+   "name": "Pumpkin, raw",
+   "usda_name": "Pumpkin, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 6.5,
+    "energy_kcal": 26.0,
+    "fat_g": 0.1,
+    "fibre_g": 0.5,
+    "protein_g": 1.0,
+    "saturated_fat_g": 0.052,
+    "sodium_mg": 1.0,
+    "sugars_g": 2.76
+   },
+   "servings": [
+    {
+     "label": "1 cup (1\" cubes)",
+     "grams": 116.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [],
+   "region": null,
+   "cost": 1,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "168917",
+   "name": "Quinoa, cooked",
+   "usda_name": "Quinoa, cooked",
+   "state": "cooked",
+   "raw_external_id": "168874",
+   "yield_factor": 3.21,
+   "yield_formula": "protein_mass_balance/1",
+   "per_100g": {
+    "carbs_g": 21.3,
+    "energy_kcal": 120.0,
+    "fat_g": 1.92,
+    "fibre_g": 2.8,
+    "protein_g": 4.4,
+    "saturated_fat_g": 0.231,
+    "sodium_mg": 7.0,
+    "sugars_g": 0.87
+   },
+   "servings": [
+    {
+     "label": "1 cup",
+     "grams": 185.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [
+    "grain"
+   ],
+   "region": null,
+   "cost": 3,
+   "prep_min": 20,
+   "step": null
+  },
+  {
+   "external_id": "168874",
+   "name": "Quinoa, raw",
+   "usda_name": "Quinoa, uncooked",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 64.16,
+    "energy_kcal": 368.0,
+    "fat_g": 6.07,
+    "fibre_g": 7.0,
+    "protein_g": 14.12,
+    "saturated_fat_g": 0.706,
+    "sodium_mg": 5.0
+   },
+   "servings": [
+    {
+     "label": "1 cup",
+     "grams": 170.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [],
+   "region": null,
+   "cost": 3,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "169276",
+   "name": "Radish (mooli), raw",
+   "usda_name": "Radishes, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 3.4,
+    "energy_kcal": 16.0,
+    "fat_g": 0.1,
+    "fibre_g": 1.6,
+    "protein_g": 0.68,
+    "saturated_fat_g": 0.032,
+    "sodium_mg": 39.0,
+    "sugars_g": 1.86
+   },
+   "servings": [
+    {
+     "label": "1 cup slices",
+     "grams": 116.0,
+     "draft": false
+    },
+    {
+     "label": "1 large (1\" to 1-1/4\" dia)",
+     "grams": 9.0,
+     "draft": false
+    },
+    {
+     "label": "1 medium (3/4\" to 1\" dia)",
+     "grams": 4.5,
+     "draft": false
+    },
+    {
+     "label": "1 slice",
+     "grams": 1.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [
+    "root"
+   ],
+   "roles": [],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "170108",
+   "name": "Red bell pepper, raw",
+   "usda_name": "Peppers, sweet, red, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 6.03,
+    "energy_kcal": 26.0,
+    "fat_g": 0.3,
+    "fibre_g": 2.1,
+    "protein_g": 0.99,
+    "saturated_fat_g": 0.059,
+    "sodium_mg": 4.0,
+    "sugars_g": 4.2
+   },
+   "servings": [
+    {
+     "label": "1 cup, chopped",
+     "grams": 149.0,
+     "draft": false
+    },
+    {
+     "label": "1 cup, sliced",
+     "grams": 92.0,
+     "draft": false
+    },
+    {
+     "label": "1 tablespoon",
+     "grams": 9.3,
+     "draft": false
+    },
+    {
+     "label": "1 large (2-1/4 per pound, approx 3-3/4\" long, 3\" dia.)",
+     "grams": 164.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [],
+   "region": null,
+   "cost": 2,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "169704",
+   "name": "Rice, brown, cooked",
+   "usda_name": "Rice, brown, long-grain, cooked (Includes foods for USDA's Food Distribution Program)",
+   "state": "cooked",
+   "raw_external_id": "169703",
+   "yield_factor": 2.75,
+   "yield_formula": "protein_mass_balance/1",
+   "per_100g": {
+    "carbs_g": 25.58,
+    "energy_kcal": 123.0,
+    "fat_g": 0.97,
+    "fibre_g": 1.6,
+    "protein_g": 2.74,
+    "saturated_fat_g": 0.26,
+    "sodium_mg": 4.0,
+    "sugars_g": 0.24
+   },
+   "servings": [
+    {
+     "label": "katori",
+     "grams": 120.0,
+     "draft": true,
+     "default": false
+    },
+    {
+     "label": "1 cup",
+     "grams": 202.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [
+    "grain"
+   ],
+   "region": null,
+   "cost": 2,
+   "prep_min": 35,
+   "step": null
+  },
+  {
+   "external_id": "169703",
+   "name": "Rice, brown, raw",
+   "usda_name": "Rice, brown, long-grain, raw (Includes foods for USDA's Food Distribution Program)",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 76.25,
+    "energy_kcal": 367.0,
+    "fat_g": 3.2,
+    "fibre_g": 3.6,
+    "protein_g": 7.54,
+    "saturated_fat_g": 0.591,
+    "sodium_mg": 5.0,
+    "sugars_g": 0.66
+   },
+   "servings": [
+    {
+     "label": "1 cup",
+     "grams": 185.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [],
+   "region": null,
+   "cost": 2,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "169757",
+   "name": "Rice, white, cooked",
+   "usda_name": "Rice, white, long-grain, regular, unenriched, cooked without salt",
+   "state": "cooked",
+   "raw_external_id": "169756",
+   "yield_factor": 2.65,
+   "yield_formula": "protein_mass_balance/1",
+   "per_100g": {
+    "carbs_g": 28.17,
+    "energy_kcal": 130.0,
+    "fat_g": 0.28,
+    "fibre_g": 0.4,
+    "protein_g": 2.69,
+    "saturated_fat_g": 0.077,
+    "sodium_mg": 1.0,
+    "sugars_g": 0.05
+   },
+   "servings": [
+    {
+     "label": "katori",
+     "grams": 120.0,
+     "draft": true,
+     "default": false
+    },
+    {
+     "label": "1 cup",
+     "grams": 158.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [
+    "grain"
+   ],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 20,
+   "step": null
+  },
+  {
+   "external_id": "169756",
+   "name": "Rice, white, raw",
+   "usda_name": "Rice, white, long-grain, regular, raw, unenriched",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 79.95,
+    "energy_kcal": 365.0,
+    "fat_g": 0.66,
+    "fibre_g": 1.3,
+    "protein_g": 7.13,
+    "saturated_fat_g": 0.18,
+    "sodium_mg": 5.0,
+    "sugars_g": 0.12
+   },
+   "servings": [
+    {
+     "label": "1 cup",
+     "grams": 185.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "170851",
+   "name": "Ricotta, whole milk",
+   "usda_name": "Cheese, ricotta, whole milk",
+   "state": "as_sold",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 7.27,
+    "energy_kcal": 150.0,
+    "fat_g": 10.18,
+    "fibre_g": 0.0,
+    "protein_g": 7.54,
+    "saturated_fat_g": 6.42,
+    "sodium_mg": 110.0,
+    "sugars_g": 0.27
+   },
+   "servings": [
+    {
+     "label": "0.5 cup",
+     "grams": 124.0,
+     "draft": false
+    },
+    {
+     "label": "1 cup",
+     "grams": 246.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegetarian",
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "roles": [],
+   "region": null,
+   "cost": 2,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "171844",
+   "name": "Roti (chapati), plain",
+   "usda_name": "Bread, chapati or roti, plain, commercially prepared",
+   "state": "as_sold",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 46.36,
+    "energy_kcal": 297.0,
+    "fat_g": 7.45,
+    "fibre_g": 4.9,
+    "protein_g": 11.25,
+    "saturated_fat_g": 1.953,
+    "sodium_mg": 409.0,
+    "sugars_g": 2.72
+   },
+   "servings": [
+    {
+     "label": "roti",
+     "grams": 40.0,
+     "draft": true,
+     "default": true
+    },
+    {
+     "label": "1 piece",
+     "grams": 68.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [
+    "gluten"
+   ],
+   "tags": [],
+   "roles": [
+    "grain",
+    "b_grain"
+   ],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 15,
+   "step": "serving"
+  },
+  {
+   "external_id": "175168",
+   "name": "Salmon, farmed, cooked",
+   "usda_name": "Fish, salmon, Atlantic, farmed, cooked, dry heat",
+   "state": "cooked",
+   "raw_external_id": "175167",
+   "yield_factor": 0.92,
+   "yield_formula": "protein_mass_balance/1",
+   "per_100g": {
+    "carbs_g": 0.0,
+    "energy_kcal": 206.0,
+    "fat_g": 12.35,
+    "fibre_g": 0.0,
+    "protein_g": 22.1,
+    "saturated_fat_g": 2.397,
+    "sodium_mg": 61.0,
+    "sugars_g": 0.0
+   },
+   "servings": [
+    {
+     "label": "3 oz",
+     "grams": 85.0,
+     "draft": false
+    },
+    {
+     "label": "0.5 fillet",
+     "grams": 178.0,
+     "draft": false
+    }
+   ],
+   "diet": "fish",
+   "allergens": [
+    "fish"
+   ],
+   "tags": [],
+   "roles": [
+    "main"
+   ],
+   "region": null,
+   "cost": 3,
+   "prep_min": 20,
+   "step": null
+  },
+  {
+   "external_id": "175167",
+   "name": "Salmon, farmed, raw",
+   "usda_name": "Fish, salmon, Atlantic, farmed, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 0.0,
+    "energy_kcal": 208.0,
+    "fat_g": 13.42,
+    "fibre_g": 0.0,
+    "protein_g": 20.42,
+    "saturated_fat_g": 3.05,
+    "sodium_mg": 59.0,
+    "sugars_g": 0.0
+   },
+   "servings": [
+    {
+     "label": "3 oz",
+     "grams": 85.0,
+     "draft": false
+    },
+    {
+     "label": "0.5 fillet",
+     "grams": 198.0,
+     "draft": false
+    }
+   ],
+   "diet": "fish",
+   "allergens": [
+    "fish"
+   ],
+   "tags": [],
+   "roles": [],
+   "region": null,
+   "cost": 3,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "169715",
+   "name": "Semolina (suji/rava), dry",
+   "usda_name": "Semolina, enriched",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 72.83,
+    "energy_kcal": 360.0,
+    "fat_g": 1.05,
+    "fibre_g": 3.9,
+    "protein_g": 12.68,
+    "saturated_fat_g": 0.15,
+    "sodium_mg": 1.0
+   },
+   "servings": [
+    {
+     "label": "1 cup",
+     "grams": 167.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [
+    "gluten"
+   ],
+   "tags": [],
+   "roles": [
+    "b_grain"
+   ],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 15,
+   "step": null
+  },
+  {
+   "external_id": "170150",
+   "name": "Sesame seeds (til)",
+   "usda_name": "Seeds, sesame seeds, whole, dried",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 23.45,
+    "energy_kcal": 573.0,
+    "fat_g": 49.67,
+    "fibre_g": 11.8,
+    "protein_g": 17.73,
+    "saturated_fat_g": 6.957,
+    "sodium_mg": 11.0,
+    "sugars_g": 0.3
+   },
+   "servings": [
+    {
+     "label": "1 cup",
+     "grams": 144.0,
+     "draft": false
+    },
+    {
+     "label": "1 tbsp",
+     "grams": 9.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [
+    "sesame"
+   ],
+   "tags": [],
+   "roles": [],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "174275",
+   "name": "Soy flour, defatted",
+   "usda_name": "Soy flour, defatted",
+   "state": "as_sold",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 33.92,
+    "energy_kcal": 327.0,
+    "fat_g": 1.22,
+    "fibre_g": 17.5,
+    "protein_g": 51.46,
+    "saturated_fat_g": 0.136,
+    "sodium_mg": 20.0,
+    "sugars_g": 16.42
+   },
+   "servings": [
+    {
+     "label": "1 cup",
+     "grams": 105.0,
+     "draft": false
+    },
+    {
+     "label": "1 tbsp",
+     "grams": 6.6,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [
+    "soy"
+   ],
+   "tags": [],
+   "roles": [],
+   "region": null,
+   "cost": 1,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "175215",
+   "name": "Soy milk, unsweetened",
+   "usda_name": "Soymilk (all flavors), unsweetened, with added calcium, vitamins A and D",
+   "state": "as_sold",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 1.74,
+    "energy_kcal": 33.0,
+    "fat_g": 1.61,
+    "fibre_g": 0.5,
+    "protein_g": 2.86,
+    "saturated_fat_g": 0.206,
+    "sodium_mg": 37.0,
+    "sugars_g": 0.41
+   },
+   "servings": [
+    {
+     "label": "glass",
+     "grams": 250.0,
+     "draft": true,
+     "default": false
+    },
+    {
+     "label": "1 cup",
+     "grams": 243.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [
+    "soy"
+   ],
+   "tags": [],
+   "roles": [
+    "dairy"
+   ],
+   "region": null,
+   "cost": 2,
+   "prep_min": 1,
+   "step": null
+  },
+  {
+   "external_id": "174276",
+   "name": "Soy protein isolate powder",
+   "usda_name": "Soy protein isolate",
+   "state": "as_sold",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 0.0,
+    "energy_kcal": 335.0,
+    "fat_g": 3.39,
+    "fibre_g": 0.0,
+    "protein_g": 88.32,
+    "saturated_fat_g": 0.422,
+    "sodium_mg": 1005.0,
+    "sugars_g": 0.0
+   },
+   "servings": [
+    {
+     "label": "scoop",
+     "grams": 30.0,
+     "draft": true,
+     "default": true
+    },
+    {
+     "label": "1 oz",
+     "grams": 28.35,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [
+    "soy"
+   ],
+   "tags": [],
+   "roles": [
+    "shake"
+   ],
+   "region": null,
+   "cost": 3,
+   "prep_min": 2,
+   "step": null
+  },
+  {
+   "external_id": "174271",
+   "name": "Soybeans, cooked",
+   "usda_name": "Soybeans, mature cooked, boiled, without salt",
+   "state": "cooked",
+   "raw_external_id": "174270",
+   "yield_factor": 2.0,
+   "yield_formula": "protein_mass_balance/1",
+   "per_100g": {
+    "carbs_g": 8.36,
+    "energy_kcal": 172.0,
+    "fat_g": 8.97,
+    "fibre_g": 6.0,
+    "protein_g": 18.21,
+    "saturated_fat_g": 1.297,
+    "sodium_mg": 1.0,
+    "sugars_g": 3.0
+   },
+   "servings": [
+    {
+     "label": "1 cup",
+     "grams": 172.0,
+     "draft": false
+    },
+    {
+     "label": "1 tbsp",
+     "grams": 10.7,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [
+    "soy"
+   ],
+   "tags": [],
+   "roles": [
+    "main"
+   ],
+   "region": null,
+   "cost": 1,
+   "prep_min": 45,
+   "step": null
+  },
+  {
+   "external_id": "174270",
+   "name": "Soybeans, raw",
+   "usda_name": "Soybeans, mature seeds, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 30.16,
+    "energy_kcal": 446.0,
+    "fat_g": 19.94,
+    "fibre_g": 9.3,
+    "protein_g": 36.49,
+    "saturated_fat_g": 2.884,
+    "sodium_mg": 2.0,
+    "sugars_g": 7.33
+   },
+   "servings": [
+    {
+     "label": "1 cup",
+     "grams": 186.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [
+    "soy"
+   ],
+   "tags": [],
+   "roles": [],
+   "region": null,
+   "cost": 1,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "168463",
+   "name": "Spinach (palak), cooked",
+   "usda_name": "Spinach, cooked, boiled, drained, without salt",
+   "state": "cooked",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 3.75,
+    "energy_kcal": 23.0,
+    "fat_g": 0.26,
+    "fibre_g": 2.4,
+    "protein_g": 2.97,
+    "saturated_fat_g": 0.043,
+    "sodium_mg": 70.0,
+    "sugars_g": 0.43
+   },
+   "servings": [
+    {
+     "label": "1 cup",
+     "grams": 180.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [
+    "veg"
+   ],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 15,
+   "step": null
+  },
+  {
+   "external_id": "168462",
+   "name": "Spinach (palak), raw",
+   "usda_name": "Spinach, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 3.63,
+    "energy_kcal": 23.0,
+    "fat_g": 0.39,
+    "fibre_g": 2.2,
+    "protein_g": 2.86,
+    "saturated_fat_g": 0.063,
+    "sodium_mg": 79.0,
+    "sugars_g": 0.42
+   },
+   "servings": [
+    {
+     "label": "1 cup",
+     "grams": 30.0,
+     "draft": false
+    },
+    {
+     "label": "1 bunch",
+     "grams": 340.0,
+     "draft": false
+    },
+    {
+     "label": "1 leaf",
+     "grams": 10.0,
+     "draft": false
+    },
+    {
+     "label": "1 package (10 oz)",
+     "grams": 284.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "172429",
+   "name": "Split peas, cooked",
+   "usda_name": "Peas, split, mature seeds, cooked, boiled, without salt",
+   "state": "cooked",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 21.1,
+    "energy_kcal": 118.0,
+    "fat_g": 0.39,
+    "fibre_g": 8.3,
+    "protein_g": 8.34,
+    "saturated_fat_g": 0.054,
+    "sodium_mg": 2.0,
+    "sugars_g": 2.9
+   },
+   "servings": [
+    {
+     "label": "1 cup",
+     "grams": 196.0,
+     "draft": false
+    },
+    {
+     "label": "1 tbsp",
+     "grams": 12.2,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [
+    "main"
+   ],
+   "region": null,
+   "cost": 1,
+   "prep_min": 35,
+   "step": null
+  },
+  {
+   "external_id": "169655",
+   "name": "Sugar",
+   "usda_name": "Sugars, granulated",
+   "state": "as_sold",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 99.98,
+    "energy_kcal": 387.0,
+    "fat_g": 0.0,
+    "fibre_g": 0.0,
+    "protein_g": 0.0,
+    "saturated_fat_g": 0.0,
+    "sodium_mg": 1.0,
+    "sugars_g": 99.8
+   },
+   "servings": [
+    {
+     "label": "1 serving packet",
+     "grams": 2.8,
+     "draft": false
+    },
+    {
+     "label": "1 tsp",
+     "grams": 4.2,
+     "draft": false
+    },
+    {
+     "label": "1 cup",
+     "grams": 200.0,
+     "draft": false
+    },
+    {
+     "label": "1 serving 1 cube",
+     "grams": 2.3,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [],
+   "region": null,
+   "cost": 1,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "171025",
+   "name": "Sunflower oil",
+   "usda_name": "Oil, sunflower, linoleic, (approx. 65%)",
+   "state": "as_sold",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 0.0,
+    "energy_kcal": 884.0,
+    "fat_g": 100.0,
+    "fibre_g": 0.0,
+    "protein_g": 0.0,
+    "saturated_fat_g": 10.3,
+    "sodium_mg": 0.0,
+    "sugars_g": 0.0
+   },
+   "servings": [
+    {
+     "label": "teaspoon",
+     "grams": 5.0,
+     "draft": true,
+     "default": false
+    },
+    {
+     "label": "1 tbsp",
+     "grams": 13.6,
+     "draft": false
+    },
+    {
+     "label": "1 cup",
+     "grams": 218.0,
+     "draft": false
+    },
+    {
+     "label": "1 tsp",
+     "grams": 4.5,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [
+    "fat"
+   ],
+   "region": null,
+   "cost": 1,
+   "prep_min": 0,
+   "step": null
+  },
+  {
+   "external_id": "170562",
+   "name": "Sunflower seeds",
+   "usda_name": "Seeds, sunflower seed kernels, dried",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 20.0,
+    "energy_kcal": 584.0,
+    "fat_g": 51.46,
+    "fibre_g": 8.6,
+    "protein_g": 20.78,
+    "saturated_fat_g": 4.455,
+    "sodium_mg": 9.0,
+    "sugars_g": 2.62
+   },
+   "servings": [
+    {
+     "label": "1 cup, with hulls, edible yield",
+     "grams": 46.0,
+     "draft": false
+    },
+    {
+     "label": "1 cup",
+     "grams": 140.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [],
+   "region": null,
+   "cost": 2,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "168484",
+   "name": "Sweet potato, boiled",
+   "usda_name": "Sweet potato, cooked, boiled, without skin",
+   "state": "cooked",
+   "raw_external_id": "168482",
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 17.72,
+    "energy_kcal": 76.0,
+    "fat_g": 0.14,
+    "fibre_g": 2.5,
+    "protein_g": 1.37,
+    "saturated_fat_g": 0.031,
+    "sodium_mg": 27.0,
+    "sugars_g": 5.74
+   },
+   "servings": [
+    {
+     "label": "1 cup, mashed",
+     "grams": 328.0,
+     "draft": false
+    },
+    {
+     "label": "1 medium",
+     "grams": 151.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [
+    "root"
+   ],
+   "roles": [
+    "grain"
+   ],
+   "region": null,
+   "cost": 1,
+   "prep_min": 25,
+   "step": null
+  },
+  {
+   "external_id": "168482",
+   "name": "Sweet potato, raw",
+   "usda_name": "Sweet potato, raw, unprepared (Includes foods for USDA's Food Distribution Program)",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 20.12,
+    "energy_kcal": 86.0,
+    "fat_g": 0.05,
+    "fibre_g": 3.0,
+    "protein_g": 1.57,
+    "saturated_fat_g": 0.018,
+    "sodium_mg": 55.0,
+    "sugars_g": 4.18
+   },
+   "servings": [
+    {
+     "label": "1 cup, cubes",
+     "grams": 133.0,
+     "draft": false
+    },
+    {
+     "label": "1 sweetpotato, 5\" long",
+     "grams": 130.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [
+    "root"
+   ],
+   "roles": [],
+   "region": null,
+   "cost": 1,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "175177",
+   "name": "Tilapia, cooked",
+   "usda_name": "Fish, tilapia, cooked, dry heat",
+   "state": "cooked",
+   "raw_external_id": "175176",
+   "yield_factor": 0.77,
+   "yield_formula": "protein_mass_balance/1",
+   "per_100g": {
+    "carbs_g": 0.0,
+    "energy_kcal": 128.0,
+    "fat_g": 2.65,
+    "fibre_g": 0.0,
+    "protein_g": 26.15,
+    "saturated_fat_g": 0.94,
+    "sodium_mg": 56.0,
+    "sugars_g": 0.0
+   },
+   "servings": [
+    {
+     "label": "1 fillet",
+     "grams": 87.0,
+     "draft": false
+    }
+   ],
+   "diet": "fish",
+   "allergens": [
+    "fish"
+   ],
+   "tags": [],
+   "roles": [
+    "main"
+   ],
+   "region": null,
+   "cost": 2,
+   "prep_min": 20,
+   "step": null
+  },
+  {
+   "external_id": "175176",
+   "name": "Tilapia, raw",
+   "usda_name": "Fish, tilapia, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 0.0,
+    "energy_kcal": 96.0,
+    "fat_g": 1.7,
+    "fibre_g": 0.0,
+    "protein_g": 20.08,
+    "saturated_fat_g": 0.585,
+    "sodium_mg": 52.0,
+    "sugars_g": 0.0
+   },
+   "servings": [
+    {
+     "label": "1 fillet",
+     "grams": 116.0,
+     "draft": false
+    }
+   ],
+   "diet": "fish",
+   "allergens": [
+    "fish"
+   ],
+   "tags": [],
+   "roles": [],
+   "region": null,
+   "cost": 2,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "172475",
+   "name": "Tofu, firm",
+   "usda_name": "Tofu, raw, firm, prepared with calcium sulfate",
+   "state": "as_sold",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 2.78,
+    "energy_kcal": 144.0,
+    "fat_g": 8.72,
+    "fibre_g": 2.3,
+    "protein_g": 17.27,
+    "saturated_fat_g": 1.261,
+    "sodium_mg": 14.0
+   },
+   "servings": [
+    {
+     "label": "0.5 cup",
+     "grams": 126.0,
+     "draft": false
+    },
+    {
+     "label": "0.25 block",
+     "grams": 81.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [
+    "soy"
+   ],
+   "tags": [],
+   "roles": [
+    "main",
+    "b_protein"
+   ],
+   "region": null,
+   "cost": 2,
+   "prep_min": 15,
+   "step": null
+  },
+  {
+   "external_id": "170457",
+   "name": "Tomato, raw",
+   "usda_name": "Tomatoes, red, ripe, raw, year round average",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 3.89,
+    "energy_kcal": 18.0,
+    "fat_g": 0.2,
+    "fibre_g": 1.2,
+    "protein_g": 0.88,
+    "saturated_fat_g": 0.028,
+    "sodium_mg": 5.0,
+    "sugars_g": 2.63
+   },
+   "servings": [
+    {
+     "label": "1 cup cherry tomatoes",
+     "grams": 149.0,
+     "draft": false
+    },
+    {
+     "label": "1 cup, chopped or sliced",
+     "grams": 180.0,
+     "draft": false
+    },
+    {
+     "label": "1 Italian tomato",
+     "grams": 62.0,
+     "draft": false
+    },
+    {
+     "label": "1 cherry",
+     "grams": 17.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [
+    "veg"
+   ],
+   "region": null,
+   "cost": 1,
+   "prep_min": 2,
+   "step": null
+  },
+  {
+   "external_id": "173709",
+   "name": "Tuna, light, canned in water",
+   "usda_name": "Fish, tuna, light, canned in water, drained solids (Includes foods for USDA's Food Distribution Program)",
+   "state": "as_sold",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 0.0,
+    "energy_kcal": 86.0,
+    "fat_g": 0.96,
+    "fibre_g": 0.0,
+    "protein_g": 19.44,
+    "saturated_fat_g": 0.211,
+    "sodium_mg": 247.0,
+    "sugars_g": 0.0
+   },
+   "servings": [
+    {
+     "label": "1 oz",
+     "grams": 28.35,
+     "draft": false
+    },
+    {
+     "label": "3 oz",
+     "grams": 85.0,
+     "draft": false
+    },
+    {
+     "label": "1 can",
+     "grams": 165.0,
+     "draft": false
+    },
+    {
+     "label": "1 cup, solid or chunks",
+     "grams": 154.0,
+     "draft": false
+    }
+   ],
+   "diet": "fish",
+   "allergens": [
+    "fish"
+   ],
+   "tags": [],
+   "roles": [
+    "main"
+   ],
+   "region": null,
+   "cost": 2,
+   "prep_min": 2,
+   "step": null
+  },
+  {
+   "external_id": "172231",
+   "name": "Turmeric, ground",
+   "usda_name": "Spices, turmeric, ground",
+   "state": "as_sold",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 67.14,
+    "energy_kcal": 312.0,
+    "fat_g": 3.25,
+    "fibre_g": 22.7,
+    "protein_g": 9.68,
+    "saturated_fat_g": 1.838,
+    "sodium_mg": 27.0,
+    "sugars_g": 3.21
+   },
+   "servings": [
+    {
+     "label": "1 tsp",
+     "grams": 3.0,
+     "draft": false
+    },
+    {
+     "label": "1 tbsp",
+     "grams": 9.4,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [
+    "root"
+   ],
+   "roles": [],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 10,
+   "step": null
+  },
+  {
+   "external_id": "170187",
+   "name": "Walnuts",
+   "usda_name": "Nuts, walnuts, english",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 13.71,
+    "energy_kcal": 654.0,
+    "fat_g": 65.21,
+    "fibre_g": 6.7,
+    "protein_g": 15.23,
+    "saturated_fat_g": 6.126,
+    "sodium_mg": 2.0,
+    "sugars_g": 2.61
+   },
+   "servings": [
+    {
+     "label": "1 cup, chopped",
+     "grams": 117.0,
+     "draft": false
+    },
+    {
+     "label": "1 cup, ground",
+     "grams": 80.0,
+     "draft": false
+    },
+    {
+     "label": "1 cup, in shell, edible yield (7 nuts)",
+     "grams": 28.0,
+     "draft": false
+    },
+    {
+     "label": "1 cup shelled (50 halves)",
+     "grams": 100.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [
+    "nuts"
+   ],
+   "tags": [],
+   "roles": [
+    "nuts"
+   ],
+   "region": null,
+   "cost": 3,
+   "prep_min": 0,
+   "step": null
+  },
+  {
+   "external_id": "167765",
+   "name": "Watermelon",
+   "usda_name": "Watermelon, raw",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 7.55,
+    "energy_kcal": 30.0,
+    "fat_g": 0.15,
+    "fibre_g": 0.4,
+    "protein_g": 0.61,
+    "saturated_fat_g": 0.016,
+    "sodium_mg": 1.0,
+    "sugars_g": 6.2
+   },
+   "servings": [
+    {
+     "label": "1 cup, balls",
+     "grams": 154.0,
+     "draft": false
+    },
+    {
+     "label": "1 cup, diced",
+     "grams": 152.0,
+     "draft": false
+    },
+    {
+     "label": "1 melon (15\" long x 7-1/2\" dia)",
+     "grams": 4518.0,
+     "draft": false
+    },
+    {
+     "label": "1 wedge (approx 1/16 of melon)",
+     "grams": 286.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [],
+   "tags": [],
+   "roles": [
+    "fruit"
+   ],
+   "region": null,
+   "cost": 1,
+   "prep_min": 2,
+   "step": null
+  },
+  {
+   "external_id": "173180",
+   "name": "Whey protein powder",
+   "usda_name": "Beverages, Protein powder whey based",
+   "state": "as_sold",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 6.25,
+    "energy_kcal": 352.0,
+    "fat_g": 1.56,
+    "fibre_g": 3.1,
+    "protein_g": 78.13,
+    "saturated_fat_g": 0.781,
+    "sodium_mg": 156.0,
+    "sugars_g": 0.0
+   },
+   "servings": [
+    {
+     "label": "scoop",
+     "grams": 30.0,
+     "draft": true,
+     "default": true
+    },
+    {
+     "label": "0.33 cup",
+     "grams": 32.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegetarian",
+   "allergens": [
+    "dairy"
+   ],
+   "tags": [],
+   "roles": [
+    "shake"
+   ],
+   "region": null,
+   "cost": 3,
+   "prep_min": 2,
+   "step": null
+  },
+  {
+   "external_id": "168893",
+   "name": "Whole wheat flour (atta)",
+   "usda_name": "Wheat flour, whole-grain (Includes foods for USDA's Food Distribution Program)",
+   "state": "raw",
+   "raw_external_id": null,
+   "yield_factor": null,
+   "yield_formula": null,
+   "per_100g": {
+    "carbs_g": 71.97,
+    "energy_kcal": 340.0,
+    "fat_g": 2.5,
+    "fibre_g": 10.7,
+    "protein_g": 13.21,
+    "saturated_fat_g": 0.43,
+    "sodium_mg": 2.0,
+    "sugars_g": 0.41
+   },
+   "servings": [
+    {
+     "label": "1 cup",
+     "grams": 120.0,
+     "draft": false
+    }
+   ],
+   "diet": "vegan",
+   "allergens": [
+    "gluten"
+   ],
+   "tags": [],
+   "roles": [],
+   "region": "india",
+   "cost": 1,
+   "prep_min": 10,
+   "step": null
+  }
+ ]
+}

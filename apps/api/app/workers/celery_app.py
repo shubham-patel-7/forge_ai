@@ -1,4 +1,4 @@
-"""Celery application. M1 tasks: data export and purging deleted accounts."""
+"""Celery application: data export, account purge, operation pruning, weekly maintenance."""
 
 from celery import Celery
 from celery.schedules import crontab
@@ -24,6 +24,14 @@ celery_app.conf.update(
         "purge-deleted-accounts": {
             "task": "forge.purge_deleted_accounts",
             "schedule": crontab(hour=3, minute=15),
-        }
+        },
+        "prune-client-operations": {
+            "task": "forge.prune_client_operations",
+            "schedule": crontab(hour=3, minute=45),
+        },
+        "weekly-maintenance": {
+            "task": "forge.weekly_maintenance",
+            "schedule": crontab(hour=4, minute=30, day_of_week=1),
+        },
     },
 )

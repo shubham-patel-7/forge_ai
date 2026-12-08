@@ -156,8 +156,9 @@ def test_draft_content_is_hidden_outside_local_and_test(
 
 
 def test_data_sources_are_public(client: TestClient) -> None:
-    (source,) = client.get(f"{V1}/data-sources").json()
-    assert source["name"] == "FORGE original" and source["licence"]
+    sources = {s["name"]: s for s in client.get(f"{V1}/data-sources").json()}
+    assert "FORGE original" in sources
+    assert all(s["licence"] and s["attribution_text"] for s in sources.values())
 
 
 def test_custom_exercises_are_private_and_not_duplicates(client: TestClient) -> None:

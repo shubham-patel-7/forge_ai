@@ -35,6 +35,7 @@ from app.modules.exercises.schemas import (
     ExerciseUpdate,
     MuscleActivation,
 )
+from app.science import get_science_defaults
 
 
 def summary(row: Exercise, found: repo.Details) -> ExerciseSummary:
@@ -50,6 +51,9 @@ def summary(row: Exercise, found: repo.Details) -> ExerciseSummary:
         is_custom=custom,
         is_favourite=found.favourite,
         review_status="custom" if custom else row.review_status,
+        rir_floor=get_science_defaults().rail("min_rir_heavy_barbell_without_spotter")
+        if row.heavy_barbell
+        else 0,
     )
 
 
